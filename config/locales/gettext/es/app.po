@@ -1,14 +1,14 @@
-# Spanish translations for pwpush package.
-# Copyright (C) 2026 pwpush
-# This file is distributed under the same license as the pwpush package.
+# Spanish translations for pwpush-oss package.
+# Copyright (C) 2026 pwpush-oss
+# This file is distributed under the same license as the pwpush-oss package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush 1.0\n"
+"Project-Id-Version: pwpush-oss 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-11-28 19:36+0100\n"
-"PO-Revision-Date: 2026-11-28 18:36+0000\n"
+"POT-Creation-Date: 2026-11-29 13:38+0100\n"
+"PO-Revision-Date: 2026-11-29 12:38+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
@@ -815,14 +815,18 @@ msgstr ""
 "es push y tareas de procesamiento del sistema"
 
 #: ../../../app/views/admin/index.html.erb:312
+msgid "🗄️ Explore Database:"
+msgstr "🗄️ Explorar base de datos:"
+
+#: ../../../app/views/admin/index.html.erb:312
 msgid "Direct access to users, pushes, audit logs, and file storage records"
 msgstr ""
 "Acceso directo a usuarios, notificaciones push, registros de auditoría y regis"
 "tros de almacenamiento de archivos"
 
-#: ../../../app/views/admin/index.html.erb:312
-msgid "🗄️ Explore Database:"
-msgstr "🗄️ Explorar base de datos:"
+#: ../../../app/views/admin/index.html.erb:313
+msgid "📈 View System Stats:"
+msgstr "📈 Ver estadísticas del sistema:"
 
 #: ../../../app/views/admin/index.html.erb:313
 msgid "Monitor user activity, push counts, and audit log entries"
@@ -830,19 +834,15 @@ msgstr ""
 "Supervisar la actividad del usuario, el recuento de notificaciones push y las "
 "entradas del registro de auditoría."
 
-#: ../../../app/views/admin/index.html.erb:313
-msgid "📈 View System Stats:"
-msgstr "📈 Ver estadísticas del sistema:"
+#: ../../../app/views/admin/index.html.erb:314
+msgid "🔍 Track Activity:"
+msgstr "🔍 Seguimiento de actividad:"
 
 #: ../../../app/views/admin/index.html.erb:314
 msgid "Review audit logs to understand system usage and security events"
 msgstr ""
 "Revise los registros de auditoría para comprender el uso del sistema y los eve"
 "ntos de seguridad."
-
-#: ../../../app/views/admin/index.html.erb:314
-msgid "🔍 Track Activity:"
-msgstr "🔍 Seguimiento de actividad:"
 
 #: ../../../app/views/admin/users/index.html.erb:25
 msgid "Manage administrator accounts and privileges"
@@ -1001,6 +1001,17 @@ msgid "IP Address:"
 msgstr "Dirección IP:"
 
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
+#: ../../../app/views/audit_logs/_log_creation.html.erb:10
+#: ../../../app/views/audit_logs/_log_edit.html.erb:10
+#: ../../../app/views/audit_logs/_log_expire.html.erb:10
+#: ../../../app/views/audit_logs/_log_failed_passphrase.html.erb:10
+#: ../../../app/views/audit_logs/_log_failed_view.html.erb:10
+#: ../../../app/views/audit_logs/_log_owner_view.html.erb:11
+#: ../../../app/views/audit_logs/_log_view.html.erb:10
+msgid "User Agent:"
+msgstr "Agente de usuario:"
+
+#: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:13
 #: ../../../app/views/audit_logs/_log_creation.html.erb:10
 #: ../../../app/views/audit_logs/_log_creation.html.erb:12
@@ -1019,17 +1030,6 @@ msgstr "Dirección IP:"
 #: ../../../app/views/pushes/audit.html.erb:20
 msgid "None"
 msgstr "Ninguna"
-
-#: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
-#: ../../../app/views/audit_logs/_log_creation.html.erb:10
-#: ../../../app/views/audit_logs/_log_edit.html.erb:10
-#: ../../../app/views/audit_logs/_log_expire.html.erb:10
-#: ../../../app/views/audit_logs/_log_failed_passphrase.html.erb:10
-#: ../../../app/views/audit_logs/_log_failed_view.html.erb:10
-#: ../../../app/views/audit_logs/_log_owner_view.html.erb:11
-#: ../../../app/views/audit_logs/_log_view.html.erb:10
-msgid "User Agent:"
-msgstr "Agente de usuario:"
 
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:13
 #: ../../../app/views/audit_logs/_log_creation.html.erb:12
@@ -1067,12 +1067,12 @@ msgid "Error:"
 msgstr "Error:"
 
 #: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
-msgid "Not yet"
-msgstr "Aún no"
-
-#: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
 msgid "Proceed At:"
 msgstr "Proceda en:"
+
+#: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
+msgid "Not yet"
+msgstr "Aún no"
 
 #: ../../../app/views/audit_logs/_log_edit.html.erb:3
 msgid "Edited on %{date} by %{user}"
@@ -1245,7 +1245,7 @@ msgid "Disable two-factor authentication"
 msgstr "Desactivar la autenticación de dos factores"
 
 #: ../../../app/views/devise/registrations/edit.html.erb:71
-#: ../../../app/views/devise/registrations/token.html.erb:59
+#: ../../../app/views/devise/registrations/token.html.erb:93
 #: ../../../app/views/pushes/show.html.erb:115
 msgid "Are you sure?"
 msgstr "¿Estás seguro?"
@@ -1274,30 +1274,51 @@ msgstr ""
 "Asegúrese de mantener este token seguro. Proporciona acceso completo a su cuen"
 "ta."
 
-#: ../../../app/views/devise/registrations/token.html.erb:16
+#: ../../../app/views/devise/registrations/token.html.erb:26
+msgid "Copy this token now. It will not be shown again."
+msgstr "Copia este token ahora. No se mostrará de nuevo."
+
+#: ../../../app/views/devise/registrations/token.html.erb:29
 #: ../../../app/views/pushes/show.html.erb:4
 #: ../../../app/views/pushes/show.html.erb:64
 msgid "Copied!"
 msgstr "¡Copiado!"
 
-#: ../../../app/views/devise/registrations/token.html.erb:17
+#: ../../../app/views/devise/registrations/token.html.erb:30
+#: ../../../app/views/devise/registrations/token.html.erb:55
 msgid "Current Token"
 msgstr "Token actual"
 
-#: ../../../app/views/devise/registrations/token.html.erb:18
+#: ../../../app/views/devise/registrations/token.html.erb:31
 msgid "Your API token is blurred out.  Click below to reveal it."
 msgstr "Su token API está borroso. Haga clic a continuación para revelarlo."
 
-#: ../../../app/views/devise/registrations/token.html.erb:35
-#: ../../../app/views/devise/registrations/token.html.erb:41
+#: ../../../app/views/devise/registrations/token.html.erb:50
+msgid ""
+"Your existing API token still works, but it cannot be displayed. Generate a ne"
+"w token if you need to copy it."
+msgstr ""
+"Tu token de API actual sigue funcionando, pero no se puede mostrar. Genera un "
+"nuevo token si necesitas copiarlo."
+
+#: ../../../app/views/devise/registrations/token.html.erb:56
+msgid ""
+"Only a hint of this token is stored. Generate a new token if you need to copy "
+"the full value."
+msgstr ""
+"Solo se almacena una pista de este token. Genere un nuevo token si necesita co"
+"piar el valor completo."
+
+#: ../../../app/views/devise/registrations/token.html.erb:69
+#: ../../../app/views/devise/registrations/token.html.erb:75
 msgid "Regenerate Token"
 msgstr "Regenerar Token"
 
-#: ../../../app/views/devise/registrations/token.html.erb:37
+#: ../../../app/views/devise/registrations/token.html.erb:71
 msgid "To delete this token and regenerate a new one, use the button below."
 msgstr "Para eliminar este token y regenerar uno nuevo, use el botón a continuación."
 
-#: ../../../app/views/devise/registrations/token.html.erb:38
+#: ../../../app/views/devise/registrations/token.html.erb:72
 msgid ""
 "Note that this will invalidate any tools that may be using the existing key an"
 "d will have to be updated with the new token."
@@ -1305,23 +1326,23 @@ msgstr ""
 "Tenga en cuenta que esto invalidará cualquier herramienta que pueda estar usan"
 "do la clave existente y deberá actualizarse con el nuevo token."
 
-#: ../../../app/views/devise/registrations/token.html.erb:52
+#: ../../../app/views/devise/registrations/token.html.erb:86
 msgid "Delete and generate a new API token?"
 msgstr "¿Eliminar y generar un nuevo token de API?"
 
-#: ../../../app/views/devise/registrations/token.html.erb:56
+#: ../../../app/views/devise/registrations/token.html.erb:90
 msgid "This will delete this token and "
 msgstr "Esto eliminará este token y"
 
-#: ../../../app/views/devise/registrations/token.html.erb:57
+#: ../../../app/views/devise/registrations/token.html.erb:91
 msgid "invalidate any tools that may be using it"
 msgstr "invalidar cualquier herramienta que pueda estar usándolo"
 
-#: ../../../app/views/devise/registrations/token.html.erb:58
+#: ../../../app/views/devise/registrations/token.html.erb:92
 msgid "A new token will be generated in its place."
 msgstr "Se generará un nuevo token en su lugar."
 
-#: ../../../app/views/devise/registrations/token.html.erb:62
+#: ../../../app/views/devise/registrations/token.html.erb:96
 #: ../../../app/views/madmin/application/_form.html.erb:212
 #: ../../../app/views/madmin/users/_form.html.erb:82
 #: ../../../app/views/pushes/audit.html.erb:220
@@ -1330,15 +1351,9 @@ msgstr "Se generará un nuevo token en su lugar."
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: ../../../app/views/devise/registrations/token.html.erb:63
+#: ../../../app/views/devise/registrations/token.html.erb:97
 msgid "Delete & Regenerate"
 msgstr "Eliminar y regenerar"
-
-#: ../../../app/views/devise/registrations/token.html.erb:63
-#: ../../../app/views/pushes/audit.html.erb:221
-#: ../../../app/views/pushes/show.html.erb:119
-msgid "Processing..."
-msgstr "Procesando…"
 
 #: ../../../app/views/devise/sessions/new.html.erb:12
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:29
@@ -1392,16 +1407,16 @@ msgid "Data Explorer - Administration - Password Pusher"
 msgstr "Explorador de datos - Administración - Generador de contraseñas"
 
 #: ../../../app/views/layouts/madmin/application.html.erb:29
+msgid "Staging Environment"
+msgstr "Entorno de preparación"
+
+#: ../../../app/views/layouts/madmin/application.html.erb:29
 msgid ""
 "This is a staging site for testing and data is reset frequently. Please use %{"
 "production_link} unless you are testing new features."
 msgstr ""
 "Este es un entorno de pruebas y los datos se reinician con frecuencia. Utilice"
 " %{production_link} a menos que esté probando nuevas funciones."
-
-#: ../../../app/views/layouts/madmin/application.html.erb:29
-msgid "Staging Environment"
-msgstr "Entorno de preparación"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:23
@@ -1453,23 +1468,23 @@ msgstr "Eliminación automática de las notificaciones caducadas de la base de d
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
-msgid "Handling file uploads and any post-processing tasks."
-msgstr "Gestión de la carga de archivos y cualquier tarea de postprocesamiento."
-
-#:
-#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
 msgid "File processing"
 msgstr "Procesamiento de archivos"
 
 #:
-#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
-msgid "Recording system events and user actions"
-msgstr "Registro de eventos del sistema y acciones del usuario"
+#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
+msgid "Handling file uploads and any post-processing tasks."
+msgstr "Gestión de la carga de archivos y cualquier tarea de postprocesamiento."
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
 msgid "Audit logging"
 msgstr "Registro de auditoría"
+
+#:
+#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
+msgid "Recording system events and user actions"
+msgstr "Registro de eventos del sistema y acciones del usuario"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:62
@@ -1629,14 +1644,14 @@ msgid "Database %{status}"
 msgstr "Base de datos %{status}"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:21
-#: ../../../app/views/madmin/dashboard/show.html.erb:210
-msgid "Disconnected"
-msgstr "Desconectado"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:21
 #: ../../../app/views/madmin/dashboard/show.html.erb:205
 msgid "Connected"
 msgstr "Conectado"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:21
+#: ../../../app/views/madmin/dashboard/show.html.erb:210
+msgid "Disconnected"
+msgstr "Desconectado"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:27
 #: ../../../app/views/madmin/dashboard/show.html.erb:237
@@ -1648,6 +1663,10 @@ msgid "Direct Database Access"
 msgstr "Acceso directo a la base de datos"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:43
+msgid "Warning:"
+msgstr "Advertencia:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:43
 msgid ""
 "This interface provides direct access to your production database. All changes"
 " are immediate and irreversible. Exercise extreme caution when modifying recor"
@@ -1656,10 +1675,6 @@ msgstr ""
 "Esta interfaz proporciona acceso directo a su base de datos de producción. Tod"
 "os los cambios son inmediatos e irreversibles. Extreme las precauciones al mod"
 "ificar registros."
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:43
-msgid "Warning:"
-msgstr "Advertencia:"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:46
 msgid "Recommendation:"
@@ -1700,14 +1715,14 @@ msgstr ""
 "os."
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:69
+msgid "Pushes:"
+msgstr "Empuja:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:69
 msgid "Monitor password pushes, view expiration status, and track usage"
 msgstr ""
 "Supervisa los envíos de contraseñas, consulta el estado de caducidad y realiza"
 " un seguimiento del uso."
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:69
-msgid "Pushes:"
-msgstr "Empuja:"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:70
 msgid "Audit Logs:"
@@ -1724,20 +1739,20 @@ msgid "🔧 Common Tasks"
 msgstr "🔧 Tareas comunes"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:76
-msgid "Impersonate users to troubleshoot issues"
-msgstr "Suplantar la identidad de los usuarios para solucionar problemas"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:76
 msgid "User Support:"
 msgstr "Soporte al usuario:"
 
-#: ../../../app/views/madmin/dashboard/show.html.erb:77
-msgid "Remove expired pushes or inactive accounts"
-msgstr "Eliminar notificaciones caducadas o cuentas inactivas"
+#: ../../../app/views/madmin/dashboard/show.html.erb:76
+msgid "Impersonate users to troubleshoot issues"
+msgstr "Suplantar la identidad de los usuarios para solucionar problemas"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:77
 msgid "Data Cleanup:"
 msgstr "Limpieza de datos:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:77
+msgid "Remove expired pushes or inactive accounts"
+msgstr "Eliminar notificaciones caducadas o cuentas inactivas"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:78
 msgid "Security Review:"
@@ -1748,12 +1763,12 @@ msgid "Check audit logs for suspicious activity"
 msgstr "Revise los registros de auditoría en busca de actividad sospechosa."
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:79
-msgid "Analyze usage patterns and system health"
-msgstr "Analizar los patrones de uso y el estado del sistema"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:79
 msgid "Analytics:"
 msgstr "Analítica:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:79
+msgid "Analyze usage patterns and system health"
+msgstr "Analizar los patrones de uso y el estado del sistema"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:99
 msgid "Core Data"
@@ -2261,14 +2276,14 @@ msgid "Authenticated endpoints:"
 msgstr "Puntos finales autenticados:"
 
 #: ../../../app/views/pages/api.html.erb:25
+msgid "Anonymous access setting:"
+msgstr "Configuración de acceso anónimo:"
+
+#: ../../../app/views/pages/api.html.erb:25
 msgid "When anonymous pushes are disabled, API endpoints require authentication."
 msgstr ""
 "Cuando se desactivan las notificaciones push anónimas, los puntos finales de l"
 "a API requieren autenticación."
-
-#: ../../../app/views/pages/api.html.erb:25
-msgid "Anonymous access setting:"
-msgstr "Configuración de acceso anónimo:"
 
 #: ../../../app/views/pages/api.html.erb:32
 msgid "Base URL"
@@ -2558,18 +2573,18 @@ msgstr ""
 "na."
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
-msgid "Supported Locales"
-msgstr "Localidades compatibles"
-
-#: ../../../app/views/pages/api.html.erb:179
 msgid ""
 "Optional locale for the push creation email. See the list of available locales"
 " in the"
 msgstr ""
 "Idioma opcional para el correo electrónico de creación de notificaciones push."
 " Consulte la lista de idiomas disponibles en el"
+
+#: ../../../app/views/pages/api.html.erb:179
+#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:326
+msgid "Supported Locales"
+msgstr "Localidades compatibles"
 
 #: ../../../app/views/pages/api.html.erb:184
 msgid "OSS vs Pro: Expiration Fields"
@@ -2629,14 +2644,14 @@ msgstr ""
 "quiere autenticación y propiedad."
 
 #: ../../../app/views/pages/api.html.erb:238
-msgid "Returns up to 50 entries per page."
-msgstr "Devuelve hasta 50 entradas por página."
-
-#: ../../../app/views/pages/api.html.erb:238
 #: ../../../app/views/pages/api.html.erb:260
 #: ../../../app/views/pages/api.html.erb:272
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "Opcional, entero, valor predeterminado 1, rango válido de 1 a 200."
+
+#: ../../../app/views/pages/api.html.erb:238
+msgid "Returns up to 50 entries per page."
+msgstr "Devuelve hasta 50 entradas por página."
 
 #: ../../../app/views/pages/api.html.erb:239
 #: ../../../app/views/pages/api.html.erb:261
@@ -3098,22 +3113,15 @@ msgstr "Un registro de auditoría de la actividad estará disponible."
 #: ../../../app/views/pushes/_form.html.erb:222
 #: ../../../app/views/pushes/_qr_form.html.erb:204
 #: ../../../app/views/pushes/_url_form.html.erb:140
-msgid "Update Push"
-msgstr "Actualización Push"
+msgid "Updating..."
+msgstr "Actualizando..."
 
 #: ../../../app/views/pushes/_files_form.html.erb:192
 #: ../../../app/views/pushes/_form.html.erb:222
 #: ../../../app/views/pushes/_qr_form.html.erb:204
 #: ../../../app/views/pushes/_url_form.html.erb:140
-msgid "Updating..."
-msgstr "Actualizando..."
-
-#: ../../../app/views/pushes/_files_form.html.erb:194
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
-msgid "Push It!"
-msgstr "¡Compartir!"
+msgid "Update Push"
+msgstr "Actualización Push"
 
 #: ../../../app/views/pushes/_files_form.html.erb:194
 #: ../../../app/views/pushes/_form.html.erb:224
@@ -3121,6 +3129,13 @@ msgstr "¡Compartir!"
 #: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Pushing..."
 msgstr "Emprendedor..."
+
+#: ../../../app/views/pushes/_files_form.html.erb:194
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
+msgid "Push It!"
+msgstr "¡Compartir!"
 
 #: ../../../app/views/pushes/_form.html.erb:1
 msgid "Securely Send a Password"
@@ -3465,6 +3480,11 @@ msgstr ""
 "El registro de auditoría (incluidos los intentos de visualización futuros) se "
 "mantendrá en el futuro."
 
+#: ../../../app/views/pushes/audit.html.erb:221
+#: ../../../app/views/pushes/show.html.erb:119
+msgid "Processing..."
+msgstr "Procesando…"
+
 #: ../../../app/views/pushes/audit.html.erb:234
 msgid "Activity Log"
 msgstr "Registro de actividad"
@@ -3629,12 +3649,12 @@ msgid "Viewers cannot delete this push."
 msgstr "Los espectadores no pueden eliminar esta notificación."
 
 #: ../../../app/views/pushes/preview.html.erb:91
-msgid "1-click preliminary retrieval step"
-msgstr "Paso de recuperación preliminar con 1 clic"
-
-#: ../../../app/views/pushes/preview.html.erb:91
 msgid "Includes a"
 msgstr "Incluye un"
+
+#: ../../../app/views/pushes/preview.html.erb:91
+msgid "1-click preliminary retrieval step"
+msgstr "Paso de recuperación preliminar con 1 clic"
 
 #: ../../../app/views/pushes/preview.html.erb:103
 msgid "View This Push"
