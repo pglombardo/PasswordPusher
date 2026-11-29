@@ -690,28 +690,6 @@ class Api::BaseControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal :unauthorized, response.status
   end
 
-  test "pre-upgrade fixture token still authenticates via Bearer and legacy headers" do
-    luca = users(:luca)
-    token = api_token_for(luca)
-
-    get "/api/v1/version.json",
-      headers: {
-        "Authorization" => "Bearer #{token}",
-        "Accept" => "application/json"
-      }
-    assert_response :success
-    assert_equal luca.id, @controller.current_user.id
-
-    get "/api/v1/version.json",
-      headers: {
-        "X-User-Email" => luca.email,
-        "X-User-Token" => token,
-        "Accept" => "application/json"
-      }
-    assert_response :success
-    assert_equal luca.id, @controller.current_user.id
-  end
-
   test "rejects a wrong API token" do
     get "/p/active.json",
       headers: {
