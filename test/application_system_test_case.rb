@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "timeout"
+require_relative "capybara_chrome_reset_patch"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Register a custom driver that respects CHROME_BIN environment variable.
