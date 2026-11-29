@@ -213,10 +213,16 @@ class PushesHelperTest < ActionView::TestCase
 
   test "knobs_expiration_count_label uses Latvian plural categories" do
     I18n.with_locale(:lv) do
-      # gettext Day/Days: n=1 form 1, n=2 form 2, n=10 form 0 (translation.io).
-      assert_equal "1 Diena", knobs_expiration_count_label("Day", "Days", 1)
-      assert_equal "2 Dienas", knobs_expiration_count_label("Day", "Days", 2)
-      assert_equal "10 Diena", knobs_expiration_count_label("Day", "Days", 10)
+      # lv Plural-Forms: nplurals=3;
+      # plural=(n%10==0||n%100>=11&&n%100<=19)?0:((n%10==1&&n%100!=11)?1:2)
+      # Translation.io Day/Days: msgstr[0]="dienām" msgstr[1]="dienas" msgstr[2]="dienām"
+      assert_equal "1 dienas", knobs_expiration_count_label("Day", "Days", 1)   # form 1
+      assert_equal "21 dienas", knobs_expiration_count_label("Day", "Days", 21) # form 1
+      assert_equal "2 dienām", knobs_expiration_count_label("Day", "Days", 2)   # form 2
+      assert_equal "5 dienām", knobs_expiration_count_label("Day", "Days", 5)   # form 2
+      assert_equal "10 dienām", knobs_expiration_count_label("Day", "Days", 10) # form 0
+      assert_equal "11 dienām", knobs_expiration_count_label("Day", "Days", 11) # form 0
+      assert_equal "20 dienām", knobs_expiration_count_label("Day", "Days", 20) # form 0
     end
   end
 
