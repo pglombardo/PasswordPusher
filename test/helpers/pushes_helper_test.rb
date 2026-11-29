@@ -213,10 +213,24 @@ class PushesHelperTest < ActionView::TestCase
 
   test "knobs_expiration_count_label uses Latvian plural categories" do
     I18n.with_locale(:lv) do
-      # gettext Day/Days: n=1 form 1, n=2 form 2, n=10 form 0 (translation.io).
-      assert_equal "1 Diena", knobs_expiration_count_label("Day", "Days", 1)
-      assert_equal "2 Dienas", knobs_expiration_count_label("Day", "Days", 2)
-      assert_equal "10 Diena", knobs_expiration_count_label("Day", "Days", 10)
+      # Latvian gettext Plural-Forms (nplurals=3), same buckets as CLDR:
+      #   0 (zero): n%10==0 || (n%100>=11 && n%100<=19)  # 10, 11, 20
+      #   1 (one):  n%10==1 && n%100!=11                 # 1, 21
+      #   2 (other): otherwise                           # 2, 5
+      # Assert n_ index routing, not Translation.io's current words.
+      # 1 and 21 sharing a form is the Latvian "one" rule (English would split them).
+      one = n_("Day", "Days", 1)
+      other = n_("Day", "Days", 2)
+      zero = n_("Day", "Days", 10)
+
+      assert_equal one, n_("Day", "Days", 21)
+      assert_equal other, n_("Day", "Days", 5)
+      assert_equal zero, n_("Day", "Days", 20)
+      assert_equal zero, n_("Day", "Days", 11)
+
+      assert_equal "1 #{one}", knobs_expiration_count_label("Day", "Days", 1)
+      assert_equal "2 #{other}", knobs_expiration_count_label("Day", "Days", 2)
+      assert_equal "10 #{zero}", knobs_expiration_count_label("Day", "Days", 10)
     end
   end
 

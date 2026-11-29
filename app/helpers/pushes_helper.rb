@@ -15,8 +15,10 @@ module PushesHelper
   end
 
   # Label for a single expiration count, e.g. "1 Day" / "5 Days".
-  # Uses the capitalized Day/Days (and View/Views) gettext pair, not the
-  # lowercase day/days strings used in sentence context.
+  # Uses the capitalized Day/Days (and View/Views) gettext pair via n_(),
+  # not the lowercase day/days strings used in sentence context.
+  # n_() applies the locale's gettext Plural-Forms (Latvian: 3 forms,
+  # zero/one/other). The words themselves come from Translation.io.
   def knobs_expiration_count_label(singular, plural, count)
     n = count.to_i
     "#{n} #{n_(singular, plural, n)}"
