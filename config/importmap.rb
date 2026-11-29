@@ -6,15 +6,15 @@ pin "application"
 pin "@hotwired/turbo-rails", to: "turbo.min.js", preload: true
 pin "@hotwired/stimulus", to: "stimulus.min.js", preload: true
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js", preload: true
-pin "@rails/activestorage", to: "@rails--activestorage.js" # @8.1.300
-pin "bootstrap" # @5.3.8
+pin "@rails/activestorage", to: "@rails--activestorage.js" # @8.1.401
+pin "bootstrap" # @5.3.9
 pin_all_from "app/javascript/controllers", under: "controllers"
-pin "@fontsource/roboto", to: "@fontsource--roboto.js" # @5.2.10
-pin "@fontsource/roboto-mono", to: "@fontsource--roboto-mono.js" # @5.2.9
-pin "@fontsource/roboto-slab", to: "@fontsource--roboto-slab.js" # @5.2.8
-pin "@rails/actioncable", to: "@rails--actioncable.js" # @8.1.300
+pin "@fontsource/roboto", to: "@fontsource--roboto.js" # @5.3.0
+pin "@fontsource/roboto-mono", to: "@fontsource--roboto-mono.js" # @5.3.0
+pin "@fontsource/roboto-slab", to: "@fontsource--roboto-slab.js" # @5.3.0
+pin "@rails/actioncable", to: "@rails--actioncable.js" # @8.1.401
 pin "clipboard" # @2.0.11
-pin "js-cookie" # @3.0.7
+pin "js-cookie" # @3.0.8
 pin "local-time" # @3.0.3
 pin "local_time_locales", to: "local_time_locales.js"
 pin "spoiler_alert", to: "spoiler_alert.js"
