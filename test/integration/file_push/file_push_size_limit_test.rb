@@ -55,7 +55,7 @@ class FilePushSizeLimitTest < ActionDispatch::IntegrationTest
           files: [fixture_file_upload("monkey.png", "image/png")]
         }
       },
-      headers: {"X-User-Email": @luca.email, "X-User-Token": @luca.authentication_token}
+      headers: {"X-User-Email": @luca.email, "X-User-Token": api_token_for(@luca)}
 
     assert_response :unprocessable_content
     body = JSON.parse(@response.body)
@@ -73,7 +73,7 @@ class FilePushSizeLimitTest < ActionDispatch::IntegrationTest
           files: [fixture_file_upload("monkey.png", "image/png")]
         }
       },
-      headers: {"Authorization" => "Bearer #{@luca.authentication_token}"}
+      headers: {"Authorization" => "Bearer #{api_token_for(@luca)}"}
 
     assert_response :unprocessable_content
     body = JSON.parse(@response.body)
@@ -91,7 +91,7 @@ class FilePushSizeLimitTest < ActionDispatch::IntegrationTest
           files: [fixture_file_upload("monkey.png", "image/png")]
         }
       },
-      headers: {"Authorization" => "Bearer #{@luca.authentication_token}"}
+      headers: {"Authorization" => "Bearer #{api_token_for(@luca)}"}
 
     assert_response :unprocessable_content
     body = JSON.parse(@response.body)
@@ -109,7 +109,7 @@ class FilePushSizeLimitTest < ActionDispatch::IntegrationTest
           files: [fixture_file_upload("test-file.txt", "text/plain")]
         }
       },
-      headers: {"Authorization" => "Bearer #{@luca.authentication_token}"}
+      headers: {"Authorization" => "Bearer #{api_token_for(@luca)}"}
 
     assert_response :created
   end
