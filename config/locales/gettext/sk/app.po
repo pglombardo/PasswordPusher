@@ -1,14 +1,14 @@
-# Slovak translations for pwpush package.
-# Copyright (C) 2026 pwpush
-# This file is distributed under the same license as the pwpush package.
+# Slovak translations for pwpush-oss package.
+# Copyright (C) 2026 pwpush-oss
+# This file is distributed under the same license as the pwpush-oss package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush 1.0\n"
+"Project-Id-Version: pwpush-oss 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-11-28 19:36+0100\n"
-"PO-Revision-Date: 2026-11-28 18:36+0000\n"
+"POT-Creation-Date: 2026-11-29 13:38+0100\n"
+"PO-Revision-Date: 2026-11-29 12:38+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
@@ -805,14 +805,18 @@ msgid "Track email notifications, push cleanup, and system processing tasks"
 msgstr "Sledovanie e-mailových oznámení, čistenia push a úloh spracovania systému"
 
 #: ../../../app/views/admin/index.html.erb:312
+msgid "🗄️ Explore Database:"
+msgstr "🗄️ Preskúmajte databázu:"
+
+#: ../../../app/views/admin/index.html.erb:312
 msgid "Direct access to users, pushes, audit logs, and file storage records"
 msgstr ""
 "Priamy prístup k používateľom, tlačeniam, protokolom auditu a záznamom o uklad"
 "aní súborov"
 
-#: ../../../app/views/admin/index.html.erb:312
-msgid "🗄️ Explore Database:"
-msgstr "🗄️ Preskúmajte databázu:"
+#: ../../../app/views/admin/index.html.erb:313
+msgid "📈 View System Stats:"
+msgstr "📈 Zobraziť systémové štatistiky:"
 
 #: ../../../app/views/admin/index.html.erb:313
 msgid "Monitor user activity, push counts, and audit log entries"
@@ -820,19 +824,15 @@ msgstr ""
 "Monitorovanie aktivity používateľov, počtov tlačidiel a záznamov v denníku aud"
 "itu"
 
-#: ../../../app/views/admin/index.html.erb:313
-msgid "📈 View System Stats:"
-msgstr "📈 Zobraziť systémové štatistiky:"
+#: ../../../app/views/admin/index.html.erb:314
+msgid "🔍 Track Activity:"
+msgstr "🔍 Sledovanie aktivity:"
 
 #: ../../../app/views/admin/index.html.erb:314
 msgid "Review audit logs to understand system usage and security events"
 msgstr ""
 "Preskúmanie protokolov auditu s cieľom pochopiť používanie systému a bezpečnos"
 "tné udalosti"
-
-#: ../../../app/views/admin/index.html.erb:314
-msgid "🔍 Track Activity:"
-msgstr "🔍 Sledovanie aktivity:"
 
 #: ../../../app/views/admin/users/index.html.erb:25
 msgid "Manage administrator accounts and privileges"
@@ -991,6 +991,17 @@ msgid "IP Address:"
 msgstr "IP adresa:"
 
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
+#: ../../../app/views/audit_logs/_log_creation.html.erb:10
+#: ../../../app/views/audit_logs/_log_edit.html.erb:10
+#: ../../../app/views/audit_logs/_log_expire.html.erb:10
+#: ../../../app/views/audit_logs/_log_failed_passphrase.html.erb:10
+#: ../../../app/views/audit_logs/_log_failed_view.html.erb:10
+#: ../../../app/views/audit_logs/_log_owner_view.html.erb:11
+#: ../../../app/views/audit_logs/_log_view.html.erb:10
+msgid "User Agent:"
+msgstr "Používateľský agent:"
+
+#: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:13
 #: ../../../app/views/audit_logs/_log_creation.html.erb:10
 #: ../../../app/views/audit_logs/_log_creation.html.erb:12
@@ -1009,17 +1020,6 @@ msgstr "IP adresa:"
 #: ../../../app/views/pushes/audit.html.erb:20
 msgid "None"
 msgstr "Žiadne"
-
-#: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
-#: ../../../app/views/audit_logs/_log_creation.html.erb:10
-#: ../../../app/views/audit_logs/_log_edit.html.erb:10
-#: ../../../app/views/audit_logs/_log_expire.html.erb:10
-#: ../../../app/views/audit_logs/_log_failed_passphrase.html.erb:10
-#: ../../../app/views/audit_logs/_log_failed_view.html.erb:10
-#: ../../../app/views/audit_logs/_log_owner_view.html.erb:11
-#: ../../../app/views/audit_logs/_log_view.html.erb:10
-msgid "User Agent:"
-msgstr "Používateľský agent:"
 
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:13
 #: ../../../app/views/audit_logs/_log_creation.html.erb:12
@@ -1057,12 +1057,12 @@ msgid "Error:"
 msgstr "Chyba:"
 
 #: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
-msgid "Not yet"
-msgstr "Zatiaľ nie"
-
-#: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
 msgid "Proceed At:"
 msgstr "Pokračujte na:"
+
+#: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
+msgid "Not yet"
+msgstr "Zatiaľ nie"
 
 #: ../../../app/views/audit_logs/_log_edit.html.erb:3
 msgid "Edited on %{date} by %{user}"
@@ -1225,7 +1225,7 @@ msgid "Disable two-factor authentication"
 msgstr "Zakázanie dvojfaktorového overovania"
 
 #: ../../../app/views/devise/registrations/edit.html.erb:71
-#: ../../../app/views/devise/registrations/token.html.erb:59
+#: ../../../app/views/devise/registrations/token.html.erb:93
 #: ../../../app/views/pushes/show.html.erb:115
 msgid "Are you sure?"
 msgstr "Ste si istý?"
@@ -1252,30 +1252,51 @@ msgstr ""
 msgid "Make sure to keep this token secure.  It provides full access to your account."
 msgstr "Uistite sa, že je tento token bezpečný.  Poskytuje úplný prístup k vášmu účtu."
 
-#: ../../../app/views/devise/registrations/token.html.erb:16
+#: ../../../app/views/devise/registrations/token.html.erb:26
+msgid "Copy this token now. It will not be shown again."
+msgstr "Tento token si teraz skopírujte. Už sa viac nezobrazí."
+
+#: ../../../app/views/devise/registrations/token.html.erb:29
 #: ../../../app/views/pushes/show.html.erb:4
 #: ../../../app/views/pushes/show.html.erb:64
 msgid "Copied!"
 msgstr "Skopírované!"
 
-#: ../../../app/views/devise/registrations/token.html.erb:17
+#: ../../../app/views/devise/registrations/token.html.erb:30
+#: ../../../app/views/devise/registrations/token.html.erb:55
 msgid "Current Token"
 msgstr "Aktuálny žetón"
 
-#: ../../../app/views/devise/registrations/token.html.erb:18
+#: ../../../app/views/devise/registrations/token.html.erb:31
 msgid "Your API token is blurred out.  Click below to reveal it."
 msgstr "Váš token API je rozmazaný.  Kliknutím nižšie ho odhalíte."
 
-#: ../../../app/views/devise/registrations/token.html.erb:35
-#: ../../../app/views/devise/registrations/token.html.erb:41
+#: ../../../app/views/devise/registrations/token.html.erb:50
+msgid ""
+"Your existing API token still works, but it cannot be displayed. Generate a ne"
+"w token if you need to copy it."
+msgstr ""
+"Váš súčasný token API stále funguje, ale nie je možné ho zobraziť. Ak ho potre"
+"bujete skopírovať, vygenerujte si nový token."
+
+#: ../../../app/views/devise/registrations/token.html.erb:56
+msgid ""
+"Only a hint of this token is stored. Generate a new token if you need to copy "
+"the full value."
+msgstr ""
+"Ukladá sa len časť tohto tokenu. Ak potrebujete skopírovať celú hodnotu, vygen"
+"erujte nový token."
+
+#: ../../../app/views/devise/registrations/token.html.erb:69
+#: ../../../app/views/devise/registrations/token.html.erb:75
 msgid "Regenerate Token"
 msgstr "Regenerovať žetón"
 
-#: ../../../app/views/devise/registrations/token.html.erb:37
+#: ../../../app/views/devise/registrations/token.html.erb:71
 msgid "To delete this token and regenerate a new one, use the button below."
 msgstr "Ak chcete tento token odstrániť a vygenerovať nový, použite tlačidlo nižšie."
 
-#: ../../../app/views/devise/registrations/token.html.erb:38
+#: ../../../app/views/devise/registrations/token.html.erb:72
 msgid ""
 "Note that this will invalidate any tools that may be using the existing key an"
 "d will have to be updated with the new token."
@@ -1283,23 +1304,23 @@ msgstr ""
 "Upozorňujeme, že sa tým zneplatnia všetky nástroje, ktoré môžu používať existu"
 "júci kľúč a budú musieť byť aktualizované pomocou nového tokenu."
 
-#: ../../../app/views/devise/registrations/token.html.erb:52
+#: ../../../app/views/devise/registrations/token.html.erb:86
 msgid "Delete and generate a new API token?"
 msgstr "Odstrániť a vygenerovať nový token API?"
 
-#: ../../../app/views/devise/registrations/token.html.erb:56
+#: ../../../app/views/devise/registrations/token.html.erb:90
 msgid "This will delete this token and "
 msgstr "Tým sa tento token odstráni a "
 
-#: ../../../app/views/devise/registrations/token.html.erb:57
+#: ../../../app/views/devise/registrations/token.html.erb:91
 msgid "invalidate any tools that may be using it"
 msgstr "znefunkčniť všetky nástroje, ktoré ho môžu používať"
 
-#: ../../../app/views/devise/registrations/token.html.erb:58
+#: ../../../app/views/devise/registrations/token.html.erb:92
 msgid "A new token will be generated in its place."
 msgstr "Namiesto neho sa vygeneruje nový token."
 
-#: ../../../app/views/devise/registrations/token.html.erb:62
+#: ../../../app/views/devise/registrations/token.html.erb:96
 #: ../../../app/views/madmin/application/_form.html.erb:212
 #: ../../../app/views/madmin/users/_form.html.erb:82
 #: ../../../app/views/pushes/audit.html.erb:220
@@ -1308,15 +1329,9 @@ msgstr "Namiesto neho sa vygeneruje nový token."
 msgid "Cancel"
 msgstr "Zrušiť"
 
-#: ../../../app/views/devise/registrations/token.html.erb:63
+#: ../../../app/views/devise/registrations/token.html.erb:97
 msgid "Delete & Regenerate"
 msgstr "Odstrániť a regenerovať"
-
-#: ../../../app/views/devise/registrations/token.html.erb:63
-#: ../../../app/views/pushes/audit.html.erb:221
-#: ../../../app/views/pushes/show.html.erb:119
-msgid "Processing..."
-msgstr "Spracovanie..."
 
 #: ../../../app/views/devise/sessions/new.html.erb:12
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:29
@@ -1370,16 +1385,16 @@ msgid "Data Explorer - Administration - Password Pusher"
 msgstr "Prieskumník údajov - Administrácia - Tlačiareň hesiel"
 
 #: ../../../app/views/layouts/madmin/application.html.erb:29
+msgid "Staging Environment"
+msgstr "Inscenačné prostredie"
+
+#: ../../../app/views/layouts/madmin/application.html.erb:29
 msgid ""
 "This is a staging site for testing and data is reset frequently. Please use %{"
 "production_link} unless you are testing new features."
 msgstr ""
 "Ide o miesto na testovanie a údaje sa často obnovujú. Ak netestujete nové funk"
 "cie, používajte %{production_link}."
-
-#: ../../../app/views/layouts/madmin/application.html.erb:29
-msgid "Staging Environment"
-msgstr "Inscenačné prostredie"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:23
@@ -1427,23 +1442,23 @@ msgstr "Automatické odstraňovanie vypršaných tlačení z databázy"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
-msgid "Handling file uploads and any post-processing tasks."
-msgstr "Spracovanie odosielania súborov a akýchkoľvek úloh následného spracovania."
-
-#:
-#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
 msgid "File processing"
 msgstr "Spracovanie súborov"
 
 #:
-#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
-msgid "Recording system events and user actions"
-msgstr "Zaznamenávanie systémových udalostí a akcií používateľa"
+#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
+msgid "Handling file uploads and any post-processing tasks."
+msgstr "Spracovanie odosielania súborov a akýchkoľvek úloh následného spracovania."
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
 msgid "Audit logging"
 msgstr "Zaznamenávanie auditov"
+
+#:
+#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
+msgid "Recording system events and user actions"
+msgstr "Zaznamenávanie systémových udalostí a akcií používateľa"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:62
@@ -1603,14 +1618,14 @@ msgid "Database %{status}"
 msgstr "Databáza %{status}"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:21
-#: ../../../app/views/madmin/dashboard/show.html.erb:210
-msgid "Disconnected"
-msgstr "Odpojené"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:21
 #: ../../../app/views/madmin/dashboard/show.html.erb:205
 msgid "Connected"
 msgstr "Pripojené"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:21
+#: ../../../app/views/madmin/dashboard/show.html.erb:210
+msgid "Disconnected"
+msgstr "Odpojené"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:27
 #: ../../../app/views/madmin/dashboard/show.html.erb:237
@@ -1622,6 +1637,10 @@ msgid "Direct Database Access"
 msgstr "Priamy prístup k databáze"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:43
+msgid "Warning:"
+msgstr "Varovanie:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:43
 msgid ""
 "This interface provides direct access to your production database. All changes"
 " are immediate and irreversible. Exercise extreme caution when modifying recor"
@@ -1629,10 +1648,6 @@ msgid ""
 msgstr ""
 "Toto rozhranie poskytuje priamy prístup k vašej produkčnej databáze. Všetky zm"
 "eny sú okamžité a nezvratné. Pri úprave záznamov buďte mimoriadne opatrní."
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:43
-msgid "Warning:"
-msgstr "Varovanie:"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:46
 msgid "Recommendation:"
@@ -1673,14 +1688,14 @@ msgstr ""
 "ení"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:69
+msgid "Pushes:"
+msgstr "Tlačí:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:69
 msgid "Monitor password pushes, view expiration status, and track usage"
 msgstr ""
 "Sledovanie posunov hesiel, zobrazenie stavu vypršania platnosti a sledovanie p"
 "oužívania"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:69
-msgid "Pushes:"
-msgstr "Tlačí:"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:70
 msgid "Audit Logs:"
@@ -1695,20 +1710,20 @@ msgid "🔧 Common Tasks"
 msgstr "🔧 Spoločné úlohy"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:76
-msgid "Impersonate users to troubleshoot issues"
-msgstr "Vydávanie sa za používateľov na riešenie problémov"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:76
 msgid "User Support:"
 msgstr "Podpora používateľov:"
 
-#: ../../../app/views/madmin/dashboard/show.html.erb:77
-msgid "Remove expired pushes or inactive accounts"
-msgstr "Odstránenie vypršaných tlačí alebo neaktívnych účtov"
+#: ../../../app/views/madmin/dashboard/show.html.erb:76
+msgid "Impersonate users to troubleshoot issues"
+msgstr "Vydávanie sa za používateľov na riešenie problémov"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:77
 msgid "Data Cleanup:"
 msgstr "Čistenie údajov:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:77
+msgid "Remove expired pushes or inactive accounts"
+msgstr "Odstránenie vypršaných tlačí alebo neaktívnych účtov"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:78
 msgid "Security Review:"
@@ -1719,12 +1734,12 @@ msgid "Check audit logs for suspicious activity"
 msgstr "Kontrola protokolov auditu na podozrivú aktivitu"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:79
-msgid "Analyze usage patterns and system health"
-msgstr "Analýza modelov používania a stavu systému"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:79
 msgid "Analytics:"
 msgstr "Analýza:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:79
+msgid "Analyze usage patterns and system health"
+msgstr "Analýza modelov používania a stavu systému"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:99
 msgid "Core Data"
@@ -2227,12 +2242,12 @@ msgid "Authenticated endpoints:"
 msgstr "Overené koncové body:"
 
 #: ../../../app/views/pages/api.html.erb:25
-msgid "When anonymous pushes are disabled, API endpoints require authentication."
-msgstr "Ak sú anonymné odoslania zakázané, koncové body API vyžadujú overenie."
-
-#: ../../../app/views/pages/api.html.erb:25
 msgid "Anonymous access setting:"
 msgstr "Nastavenie anonymného prístupu:"
+
+#: ../../../app/views/pages/api.html.erb:25
+msgid "When anonymous pushes are disabled, API endpoints require authentication."
+msgstr "Ak sú anonymné odoslania zakázané, koncové body API vyžadujú overenie."
 
 #: ../../../app/views/pages/api.html.erb:32
 msgid "Base URL"
@@ -2519,18 +2534,18 @@ msgstr ""
 " vyžaduje overenie."
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
-msgid "Supported Locales"
-msgstr "Podporované jazykové prostredia"
-
-#: ../../../app/views/pages/api.html.erb:179
 msgid ""
 "Optional locale for the push creation email. See the list of available locales"
 " in the"
 msgstr ""
 "Voliteľné národné prostredie pre e-mail o vytvorení push notifikácie. Zoznam d"
 "ostupných národných prostredí nájdete v"
+
+#: ../../../app/views/pages/api.html.erb:179
+#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:326
+msgid "Supported Locales"
+msgstr "Podporované jazykové prostredia"
 
 #: ../../../app/views/pages/api.html.erb:184
 msgid "OSS vs Pro: Expiration Fields"
@@ -2589,14 +2604,14 @@ msgstr ""
 "tvo."
 
 #: ../../../app/views/pages/api.html.erb:238
-msgid "Returns up to 50 entries per page."
-msgstr "Zobrazí až 50 záznamov na stránku."
-
-#: ../../../app/views/pages/api.html.erb:238
 #: ../../../app/views/pages/api.html.erb:260
 #: ../../../app/views/pages/api.html.erb:272
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "nepovinné, celé číslo, predvolené 1, platný rozsah 1 až 200"
+
+#: ../../../app/views/pages/api.html.erb:238
+msgid "Returns up to 50 entries per page."
+msgstr "Zobrazí až 50 záznamov na stránku."
 
 #: ../../../app/views/pages/api.html.erb:239
 #: ../../../app/views/pages/api.html.erb:261
@@ -3045,22 +3060,15 @@ msgstr "K dispozícii bude auditný denník aktivít."
 #: ../../../app/views/pushes/_form.html.erb:222
 #: ../../../app/views/pushes/_qr_form.html.erb:204
 #: ../../../app/views/pushes/_url_form.html.erb:140
-msgid "Update Push"
-msgstr "Aktualizácia Push"
+msgid "Updating..."
+msgstr "Aktualizácia..."
 
 #: ../../../app/views/pushes/_files_form.html.erb:192
 #: ../../../app/views/pushes/_form.html.erb:222
 #: ../../../app/views/pushes/_qr_form.html.erb:204
 #: ../../../app/views/pushes/_url_form.html.erb:140
-msgid "Updating..."
-msgstr "Aktualizácia..."
-
-#: ../../../app/views/pushes/_files_form.html.erb:194
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
-msgid "Push It!"
-msgstr "Push It!"
+msgid "Update Push"
+msgstr "Aktualizácia Push"
 
 #: ../../../app/views/pushes/_files_form.html.erb:194
 #: ../../../app/views/pushes/_form.html.erb:224
@@ -3068,6 +3076,13 @@ msgstr "Push It!"
 #: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Pushing..."
 msgstr "Tlačenie..."
+
+#: ../../../app/views/pushes/_files_form.html.erb:194
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
+msgid "Push It!"
+msgstr "Push It!"
 
 #: ../../../app/views/pushes/_form.html.erb:1
 msgid "Securely Send a Password"
@@ -3411,6 +3426,11 @@ msgstr ""
 "Protokol o audite (vrátane budúcich pokusov o zobrazenie) sa bude uchovávať aj"
 " v budúcnosti."
 
+#: ../../../app/views/pushes/audit.html.erb:221
+#: ../../../app/views/pushes/show.html.erb:119
+msgid "Processing..."
+msgstr "Spracovanie..."
+
 #: ../../../app/views/pushes/audit.html.erb:234
 msgid "Activity Log"
 msgstr "Denník aktivít"
@@ -3575,12 +3595,12 @@ msgid "Viewers cannot delete this push."
 msgstr "Diváci nemôžu tento push vymazať."
 
 #: ../../../app/views/pushes/preview.html.erb:91
-msgid "1-click preliminary retrieval step"
-msgstr "krok predbežného vyhľadávania na 1 kliknutie"
-
-#: ../../../app/views/pushes/preview.html.erb:91
 msgid "Includes a"
 msgstr "Zahŕňa"
+
+#: ../../../app/views/pushes/preview.html.erb:91
+msgid "1-click preliminary retrieval step"
+msgstr "krok predbežného vyhľadávania na 1 kliknutie"
 
 #: ../../../app/views/pushes/preview.html.erb:103
 msgid "View This Push"

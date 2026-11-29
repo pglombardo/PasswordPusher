@@ -1,14 +1,14 @@
-# Norwegian translations for pwpush package.
-# Copyright (C) 2026 pwpush
-# This file is distributed under the same license as the pwpush package.
+# Norwegian translations for pwpush-oss package.
+# Copyright (C) 2026 pwpush-oss
+# This file is distributed under the same license as the pwpush-oss package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush 1.0\n"
+"Project-Id-Version: pwpush-oss 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-11-28 19:36+0100\n"
-"PO-Revision-Date: 2026-11-28 18:36+0000\n"
+"POT-Creation-Date: 2026-11-29 13:38+0100\n"
+"PO-Revision-Date: 2026-11-29 12:38+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Norwegian\n"
 "Language: no\n"
@@ -788,12 +788,16 @@ msgid "Track email notifications, push cleanup, and system processing tasks"
 msgstr "Spor e-postvarsler, push-opprydding og systembehandlingsoppgaver"
 
 #: ../../../app/views/admin/index.html.erb:312
+msgid "🗄️ Explore Database:"
+msgstr "🗄️ Utforsk databasen:"
+
+#: ../../../app/views/admin/index.html.erb:312
 msgid "Direct access to users, pushes, audit logs, and file storage records"
 msgstr "Direkte tilgang til brukere, pushes, revisjonslogger og fillagringsposter"
 
-#: ../../../app/views/admin/index.html.erb:312
-msgid "🗄️ Explore Database:"
-msgstr "🗄️ Utforsk databasen:"
+#: ../../../app/views/admin/index.html.erb:313
+msgid "📈 View System Stats:"
+msgstr "📈 Se systemstatistikk:"
 
 #: ../../../app/views/admin/index.html.erb:313
 msgid "Monitor user activity, push counts, and audit log entries"
@@ -801,17 +805,13 @@ msgstr ""
 "Overvåk brukeraktivitet, antall push-meldinger og oppføringer i revisjonslogge"
 "n"
 
-#: ../../../app/views/admin/index.html.erb:313
-msgid "📈 View System Stats:"
-msgstr "📈 Se systemstatistikk:"
+#: ../../../app/views/admin/index.html.erb:314
+msgid "🔍 Track Activity:"
+msgstr "🔍 Spor aktivitet:"
 
 #: ../../../app/views/admin/index.html.erb:314
 msgid "Review audit logs to understand system usage and security events"
 msgstr "Gjennomgå revisjonslogger for å forstå systembruk og sikkerhetshendelser"
-
-#: ../../../app/views/admin/index.html.erb:314
-msgid "🔍 Track Activity:"
-msgstr "🔍 Spor aktivitet:"
 
 #: ../../../app/views/admin/users/index.html.erb:25
 msgid "Manage administrator accounts and privileges"
@@ -970,6 +970,17 @@ msgid "IP Address:"
 msgstr "IP-adresse:"
 
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
+#: ../../../app/views/audit_logs/_log_creation.html.erb:10
+#: ../../../app/views/audit_logs/_log_edit.html.erb:10
+#: ../../../app/views/audit_logs/_log_expire.html.erb:10
+#: ../../../app/views/audit_logs/_log_failed_passphrase.html.erb:10
+#: ../../../app/views/audit_logs/_log_failed_view.html.erb:10
+#: ../../../app/views/audit_logs/_log_owner_view.html.erb:11
+#: ../../../app/views/audit_logs/_log_view.html.erb:10
+msgid "User Agent:"
+msgstr "Brukeragent:"
+
+#: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:13
 #: ../../../app/views/audit_logs/_log_creation.html.erb:10
 #: ../../../app/views/audit_logs/_log_creation.html.erb:12
@@ -988,17 +999,6 @@ msgstr "IP-adresse:"
 #: ../../../app/views/pushes/audit.html.erb:20
 msgid "None"
 msgstr "Ingen"
-
-#: ../../../app/views/audit_logs/_log_admin_view.html.erb:11
-#: ../../../app/views/audit_logs/_log_creation.html.erb:10
-#: ../../../app/views/audit_logs/_log_edit.html.erb:10
-#: ../../../app/views/audit_logs/_log_expire.html.erb:10
-#: ../../../app/views/audit_logs/_log_failed_passphrase.html.erb:10
-#: ../../../app/views/audit_logs/_log_failed_view.html.erb:10
-#: ../../../app/views/audit_logs/_log_owner_view.html.erb:11
-#: ../../../app/views/audit_logs/_log_view.html.erb:10
-msgid "User Agent:"
-msgstr "Brukeragent:"
 
 #: ../../../app/views/audit_logs/_log_admin_view.html.erb:13
 #: ../../../app/views/audit_logs/_log_creation.html.erb:12
@@ -1036,12 +1036,12 @@ msgid "Error:"
 msgstr "Feil:"
 
 #: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
-msgid "Not yet"
-msgstr "Ikke ennå"
-
-#: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
 msgid "Proceed At:"
 msgstr "Fortsett på:"
+
+#: ../../../app/views/audit_logs/_log_creation_email_send.html.erb:49
+msgid "Not yet"
+msgstr "Ikke ennå"
 
 #: ../../../app/views/audit_logs/_log_edit.html.erb:3
 msgid "Edited on %{date} by %{user}"
@@ -1210,7 +1210,7 @@ msgid "Disable two-factor authentication"
 msgstr "Deaktiver tofaktorautentisering"
 
 #: ../../../app/views/devise/registrations/edit.html.erb:71
-#: ../../../app/views/devise/registrations/token.html.erb:59
+#: ../../../app/views/devise/registrations/token.html.erb:93
 #: ../../../app/views/pushes/show.html.erb:115
 msgid "Are you sure?"
 msgstr "Er du sikker?"
@@ -1237,30 +1237,51 @@ msgstr ""
 msgid "Make sure to keep this token secure.  It provides full access to your account."
 msgstr "Sørg for å holde dette tokenet sikkert. Det gir full tilgang til kontoen din."
 
-#: ../../../app/views/devise/registrations/token.html.erb:16
+#: ../../../app/views/devise/registrations/token.html.erb:26
+msgid "Copy this token now. It will not be shown again."
+msgstr "Kopier denne tokenen nå. Den vil ikke vises igjen."
+
+#: ../../../app/views/devise/registrations/token.html.erb:29
 #: ../../../app/views/pushes/show.html.erb:4
 #: ../../../app/views/pushes/show.html.erb:64
 msgid "Copied!"
 msgstr "Kopiert!"
 
-#: ../../../app/views/devise/registrations/token.html.erb:17
+#: ../../../app/views/devise/registrations/token.html.erb:30
+#: ../../../app/views/devise/registrations/token.html.erb:55
 msgid "Current Token"
 msgstr "Gjeldende token"
 
-#: ../../../app/views/devise/registrations/token.html.erb:18
+#: ../../../app/views/devise/registrations/token.html.erb:31
 msgid "Your API token is blurred out.  Click below to reveal it."
 msgstr "API-tokenet ditt er uskarpt. Klikk nedenfor for å avsløre det."
 
-#: ../../../app/views/devise/registrations/token.html.erb:35
-#: ../../../app/views/devise/registrations/token.html.erb:41
+#: ../../../app/views/devise/registrations/token.html.erb:50
+msgid ""
+"Your existing API token still works, but it cannot be displayed. Generate a ne"
+"w token if you need to copy it."
+msgstr ""
+"Din eksisterende API-token fungerer fortsatt, men den kan ikke vises. Generer "
+"en ny token hvis du trenger å kopiere den."
+
+#: ../../../app/views/devise/registrations/token.html.erb:56
+msgid ""
+"Only a hint of this token is stored. Generate a new token if you need to copy "
+"the full value."
+msgstr ""
+"Bare et hint av denne tokenen er lagret. Generer en ny token hvis du trenger å"
+" kopiere hele verdien."
+
+#: ../../../app/views/devise/registrations/token.html.erb:69
+#: ../../../app/views/devise/registrations/token.html.erb:75
 msgid "Regenerate Token"
 msgstr "Regenerer token"
 
-#: ../../../app/views/devise/registrations/token.html.erb:37
+#: ../../../app/views/devise/registrations/token.html.erb:71
 msgid "To delete this token and regenerate a new one, use the button below."
 msgstr "For å slette dette tokenet og gjenskape et nytt, bruk knappen nedenfor."
 
-#: ../../../app/views/devise/registrations/token.html.erb:38
+#: ../../../app/views/devise/registrations/token.html.erb:72
 msgid ""
 "Note that this will invalidate any tools that may be using the existing key an"
 "d will have to be updated with the new token."
@@ -1268,23 +1289,23 @@ msgstr ""
 "Merk at dette vil ugyldiggjøre alle verktøy som kan bruke den eksisterende nøk"
 "kelen og må oppdateres med det nye tokenet."
 
-#: ../../../app/views/devise/registrations/token.html.erb:52
+#: ../../../app/views/devise/registrations/token.html.erb:86
 msgid "Delete and generate a new API token?"
 msgstr "Vil du slette og generere et nytt API-token?"
 
-#: ../../../app/views/devise/registrations/token.html.erb:56
+#: ../../../app/views/devise/registrations/token.html.erb:90
 msgid "This will delete this token and "
 msgstr "Dette vil slette dette tokenet og"
 
-#: ../../../app/views/devise/registrations/token.html.erb:57
+#: ../../../app/views/devise/registrations/token.html.erb:91
 msgid "invalidate any tools that may be using it"
 msgstr "ugyldiggjøre eventuelle verktøy som bruker den"
 
-#: ../../../app/views/devise/registrations/token.html.erb:58
+#: ../../../app/views/devise/registrations/token.html.erb:92
 msgid "A new token will be generated in its place."
 msgstr "Et nytt token vil bli generert i stedet."
 
-#: ../../../app/views/devise/registrations/token.html.erb:62
+#: ../../../app/views/devise/registrations/token.html.erb:96
 #: ../../../app/views/madmin/application/_form.html.erb:212
 #: ../../../app/views/madmin/users/_form.html.erb:82
 #: ../../../app/views/pushes/audit.html.erb:220
@@ -1293,15 +1314,9 @@ msgstr "Et nytt token vil bli generert i stedet."
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: ../../../app/views/devise/registrations/token.html.erb:63
+#: ../../../app/views/devise/registrations/token.html.erb:97
 msgid "Delete & Regenerate"
 msgstr "Slett og regenerer"
-
-#: ../../../app/views/devise/registrations/token.html.erb:63
-#: ../../../app/views/pushes/audit.html.erb:221
-#: ../../../app/views/pushes/show.html.erb:119
-msgid "Processing..."
-msgstr "Behandler..."
 
 #: ../../../app/views/devise/sessions/new.html.erb:12
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:29
@@ -1355,16 +1370,16 @@ msgid "Data Explorer - Administration - Password Pusher"
 msgstr "Datautforsker – Administrasjon – Passordsender"
 
 #: ../../../app/views/layouts/madmin/application.html.erb:29
+msgid "Staging Environment"
+msgstr "Staging-miljø"
+
+#: ../../../app/views/layouts/madmin/application.html.erb:29
 msgid ""
 "This is a staging site for testing and data is reset frequently. Please use %{"
 "production_link} unless you are testing new features."
 msgstr ""
 "Dette er et teststed, og dataene tilbakestilles ofte. Bruk %{production_link} "
 "med mindre du tester nye funksjoner."
-
-#: ../../../app/views/layouts/madmin/application.html.erb:29
-msgid "Staging Environment"
-msgstr "Staging-miljø"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:23
@@ -1412,23 +1427,23 @@ msgstr "Fjerner utløpte pushes automatisk fra databasen"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
-msgid "Handling file uploads and any post-processing tasks."
-msgstr "Håndtering av filopplastinger og eventuelle etterbehandlingsoppgaver."
-
-#:
-#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
 msgid "File processing"
 msgstr "Filbehandling"
 
 #:
-#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
-msgid "Recording system events and user actions"
-msgstr "Registrering av systemhendelser og brukerhandlinger"
+#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:58
+msgid "Handling file uploads and any post-processing tasks."
+msgstr "Håndtering av filopplastinger og eventuelle etterbehandlingsoppgaver."
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
 msgid "Audit logging"
 msgstr "Revisjonslogging"
+
+#:
+#: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:59
+msgid "Recording system events and user actions"
+msgstr "Registrering av systemhendelser og brukerhandlinger"
 
 #:
 #: ../../../app/views/layouts/mission_control/jobs/_application_selection.html.erb:62
@@ -1588,14 +1603,14 @@ msgid "Database %{status}"
 msgstr "Database %{status}"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:21
-#: ../../../app/views/madmin/dashboard/show.html.erb:210
-msgid "Disconnected"
-msgstr "Frakoblet"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:21
 #: ../../../app/views/madmin/dashboard/show.html.erb:205
 msgid "Connected"
 msgstr "Tilkoblet"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:21
+#: ../../../app/views/madmin/dashboard/show.html.erb:210
+msgid "Disconnected"
+msgstr "Frakoblet"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:27
 #: ../../../app/views/madmin/dashboard/show.html.erb:237
@@ -1607,6 +1622,10 @@ msgid "Direct Database Access"
 msgstr "Direkte databasetilgang"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:43
+msgid "Warning:"
+msgstr "Advarsel:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:43
 msgid ""
 "This interface provides direct access to your production database. All changes"
 " are immediate and irreversible. Exercise extreme caution when modifying recor"
@@ -1615,10 +1634,6 @@ msgstr ""
 "Dette grensesnittet gir direkte tilgang til produksjonsdatabasen din. Alle end"
 "ringer er umiddelbare og kan ikke angres. Vær ekstremt forsiktig når du endrer"
 " poster."
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:43
-msgid "Warning:"
-msgstr "Advarsel:"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:46
 msgid "Recommendation:"
@@ -1657,12 +1672,12 @@ msgid "View user accounts, check registration dates, and manage permissions"
 msgstr "Vis brukerkontoer, sjekk registreringsdatoer og administrer tillatelser"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:69
-msgid "Monitor password pushes, view expiration status, and track usage"
-msgstr "Overvåk passordoverføringer, se utløpsstatus og spor bruk"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:69
 msgid "Pushes:"
 msgstr "Trykker:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:69
+msgid "Monitor password pushes, view expiration status, and track usage"
+msgstr "Overvåk passordoverføringer, se utløpsstatus og spor bruk"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:70
 msgid "Audit Logs:"
@@ -1677,20 +1692,20 @@ msgid "🔧 Common Tasks"
 msgstr "🔧 Vanlige oppgaver"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:76
-msgid "Impersonate users to troubleshoot issues"
-msgstr "Utgi deg for å være bruker for å feilsøke problemer"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:76
 msgid "User Support:"
 msgstr "Brukerstøtte:"
 
-#: ../../../app/views/madmin/dashboard/show.html.erb:77
-msgid "Remove expired pushes or inactive accounts"
-msgstr "Fjern utløpte pushes eller inaktive kontoer"
+#: ../../../app/views/madmin/dashboard/show.html.erb:76
+msgid "Impersonate users to troubleshoot issues"
+msgstr "Utgi deg for å være bruker for å feilsøke problemer"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:77
 msgid "Data Cleanup:"
 msgstr "Dataopprydding:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:77
+msgid "Remove expired pushes or inactive accounts"
+msgstr "Fjern utløpte pushes eller inaktive kontoer"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:78
 msgid "Security Review:"
@@ -1701,12 +1716,12 @@ msgid "Check audit logs for suspicious activity"
 msgstr "Sjekk revisjonslogger for mistenkelig aktivitet"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:79
-msgid "Analyze usage patterns and system health"
-msgstr "Analyser bruksmønstre og systemhelse"
-
-#: ../../../app/views/madmin/dashboard/show.html.erb:79
 msgid "Analytics:"
 msgstr "Analyse:"
+
+#: ../../../app/views/madmin/dashboard/show.html.erb:79
+msgid "Analyze usage patterns and system health"
+msgstr "Analyser bruksmønstre og systemhelse"
 
 #: ../../../app/views/madmin/dashboard/show.html.erb:99
 msgid "Core Data"
@@ -2199,12 +2214,12 @@ msgid "Authenticated endpoints:"
 msgstr "Autentiserte endepunkter:"
 
 #: ../../../app/views/pages/api.html.erb:25
-msgid "When anonymous pushes are disabled, API endpoints require authentication."
-msgstr "Når anonyme pushes er deaktivert, krever API-endepunkter autentisering."
-
-#: ../../../app/views/pages/api.html.erb:25
 msgid "Anonymous access setting:"
 msgstr "Innstilling for anonym tilgang:"
+
+#: ../../../app/views/pages/api.html.erb:25
+msgid "When anonymous pushes are disabled, API endpoints require authentication."
+msgstr "Når anonyme pushes er deaktivert, krever API-endepunkter autentisering."
 
 #: ../../../app/views/pages/api.html.erb:32
 msgid "Base URL"
@@ -2489,18 +2504,18 @@ msgstr ""
 "s."
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
-msgid "Supported Locales"
-msgstr "Støttede språkinnstillinger"
-
-#: ../../../app/views/pages/api.html.erb:179
 msgid ""
 "Optional locale for the push creation email. See the list of available locales"
 " in the"
 msgstr ""
 "Valgfri språkinnstilling for e-posten om oppretting av push-meldingen. Se list"
 "en over tilgjengelige språkinnstillinger i"
+
+#: ../../../app/views/pages/api.html.erb:179
+#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:326
+msgid "Supported Locales"
+msgstr "Støttede språkinnstillinger"
 
 #: ../../../app/views/pages/api.html.erb:184
 msgid "OSS vs Pro: Expiration Fields"
@@ -2558,14 +2573,14 @@ msgstr ""
 "s."
 
 #: ../../../app/views/pages/api.html.erb:238
-msgid "Returns up to 50 entries per page."
-msgstr "Returnerer opptil 50 oppføringer per side."
-
-#: ../../../app/views/pages/api.html.erb:238
 #: ../../../app/views/pages/api.html.erb:260
 #: ../../../app/views/pages/api.html.erb:272
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "valgfritt, heltall, standard 1, gyldig område 1 til 200"
+
+#: ../../../app/views/pages/api.html.erb:238
+msgid "Returns up to 50 entries per page."
+msgstr "Returnerer opptil 50 oppføringer per side."
 
 #: ../../../app/views/pages/api.html.erb:239
 #: ../../../app/views/pages/api.html.erb:261
@@ -3005,22 +3020,15 @@ msgstr "En revisjonslogg over aktivitet vil være tilgjengelig."
 #: ../../../app/views/pushes/_form.html.erb:222
 #: ../../../app/views/pushes/_qr_form.html.erb:204
 #: ../../../app/views/pushes/_url_form.html.erb:140
-msgid "Update Push"
-msgstr "Oppdater Push"
+msgid "Updating..."
+msgstr "Oppdaterer..."
 
 #: ../../../app/views/pushes/_files_form.html.erb:192
 #: ../../../app/views/pushes/_form.html.erb:222
 #: ../../../app/views/pushes/_qr_form.html.erb:204
 #: ../../../app/views/pushes/_url_form.html.erb:140
-msgid "Updating..."
-msgstr "Oppdaterer..."
-
-#: ../../../app/views/pushes/_files_form.html.erb:194
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
-msgid "Push It!"
-msgstr "Push den!"
+msgid "Update Push"
+msgstr "Oppdater Push"
 
 #: ../../../app/views/pushes/_files_form.html.erb:194
 #: ../../../app/views/pushes/_form.html.erb:224
@@ -3028,6 +3036,13 @@ msgstr "Push den!"
 #: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Pushing..."
 msgstr "Pusher..."
+
+#: ../../../app/views/pushes/_files_form.html.erb:194
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
+msgid "Push It!"
+msgstr "Push den!"
 
 #: ../../../app/views/pushes/_form.html.erb:1
 msgid "Securely Send a Password"
@@ -3370,6 +3385,11 @@ msgstr ""
 "Revisjonsloggen (inkludert fremtidige forsøk på visninger) vil fortsatt oppret"
 "tholdes fremover."
 
+#: ../../../app/views/pushes/audit.html.erb:221
+#: ../../../app/views/pushes/show.html.erb:119
+msgid "Processing..."
+msgstr "Behandler..."
+
 #: ../../../app/views/pushes/audit.html.erb:234
 msgid "Activity Log"
 msgstr "Aktivitetslogg"
@@ -3532,12 +3552,12 @@ msgid "Viewers cannot delete this push."
 msgstr "Seere kan ikke slette denne pushen."
 
 #: ../../../app/views/pushes/preview.html.erb:91
-msgid "1-click preliminary retrieval step"
-msgstr "1-klikks foreløpig gjenfinningstrinn"
-
-#: ../../../app/views/pushes/preview.html.erb:91
 msgid "Includes a"
 msgstr "Inkluderer en"
+
+#: ../../../app/views/pushes/preview.html.erb:91
+msgid "1-click preliminary retrieval step"
+msgstr "1-klikks foreløpig gjenfinningstrinn"
 
 #: ../../../app/views/pushes/preview.html.erb:103
 msgid "View This Push"
