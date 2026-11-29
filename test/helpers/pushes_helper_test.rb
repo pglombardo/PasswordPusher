@@ -213,16 +213,24 @@ class PushesHelperTest < ActionView::TestCase
 
   test "knobs_expiration_count_label uses Latvian plural categories" do
     I18n.with_locale(:lv) do
-      # lv Plural-Forms: nplurals=3;
-      # plural=(n%10==0||n%100>=11&&n%100<=19)?0:((n%10==1&&n%100!=11)?1:2)
-      # Translation.io Day/Days: msgstr[0]="dienām" msgstr[1]="dienas" msgstr[2]="dienām"
-      assert_equal "1 dienas", knobs_expiration_count_label("Day", "Days", 1)   # form 1
-      assert_equal "21 dienas", knobs_expiration_count_label("Day", "Days", 21) # form 1
-      assert_equal "2 dienām", knobs_expiration_count_label("Day", "Days", 2)   # form 2
-      assert_equal "5 dienām", knobs_expiration_count_label("Day", "Days", 5)   # form 2
-      assert_equal "10 dienām", knobs_expiration_count_label("Day", "Days", 10) # form 0
-      assert_equal "11 dienām", knobs_expiration_count_label("Day", "Days", 11) # form 0
-      assert_equal "20 dienām", knobs_expiration_count_label("Day", "Days", 20) # form 0
+      # Latvian gettext Plural-Forms (nplurals=3), same buckets as CLDR:
+      #   0 (zero): n%10==0 || (n%100>=11 && n%100<=19)  # 10, 11, 20
+      #   1 (one):  n%10==1 && n%100!=11                 # 1, 21
+      #   2 (other): otherwise                           # 2, 5
+      # Assert n_ index routing, not Translation.io's current words.
+      # 1 and 21 sharing a form is the Latvian "one" rule (English would split them).
+      one = n_("Day", "Days", 1)
+      other = n_("Day", "Days", 2)
+      zero = n_("Day", "Days", 10)
+
+      assert_equal one, n_("Day", "Days", 21)
+      assert_equal other, n_("Day", "Days", 5)
+      assert_equal zero, n_("Day", "Days", 20)
+      assert_equal zero, n_("Day", "Days", 11)
+
+      assert_equal "1 #{one}", knobs_expiration_count_label("Day", "Days", 1)
+      assert_equal "2 #{other}", knobs_expiration_count_label("Day", "Days", 2)
+      assert_equal "10 #{zero}", knobs_expiration_count_label("Day", "Days", 10)
     end
   end
 
