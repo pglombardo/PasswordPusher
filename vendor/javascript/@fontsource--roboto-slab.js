@@ -1,4 +1,4 @@
-// @fontsource/roboto-slab@5.2.8 downloaded from https://ga.jspm.io/npm:@fontsource/roboto-slab@5.2.8/index.css
+// @fontsource/roboto-slab@5.3.0 downloaded from https://ga.jspm.io/npm:@fontsource/roboto-slab@5.3.0/index.css
 
 /* roboto-slab-cyrillic-ext-400-normal */
 @font-face {
