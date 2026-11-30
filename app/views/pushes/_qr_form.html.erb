@@ -98,6 +98,7 @@
                 <div class="fw-medium mb-3"><em class="bi bi-clock me-1"></em><%= _('Expire secret link and delete after:') %></div>
                 <div class='row align-items-center mb-2'>
                     <div class='col'>
+                        <%= label_tag "push_expire_after_days", _('Expiration in days'), class: "visually-hidden" %>
                         <%= range_field_tag("push_expire_after_days", @push.persisted? ? @push.days_remaining : @push.settings_for_kind.expire_after_days_default,
                                             { :name => "push[expire_after_days]",
                                               :class => "form-range",
@@ -114,6 +115,7 @@
                 </div>
                 <div class='row align-items-center mb-2'>
                     <div class='col'>
+                        <%= label_tag "push_expire_after_views", _('Expiration in views'), class: "visually-hidden" %>
                         <%= range_field_tag("push_expire_after_views", @push.persisted? ? @push.views_remaining : @push.settings_for_kind.expire_after_views_default,
                                             { :name => "push[expire_after_views]",
                                                 :class => "form-range",
