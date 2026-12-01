@@ -197,6 +197,13 @@ Deploy your own instance without setting up a server. You pay the provider direc
       Run it on managed ZopCloud or in an AWS or GCP account you already own.
     </td>
   </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://noderings.com/deploy/password-pusher"><img alt="Deploy on NodeRings" height="48" src="https://noderings.com/badges/deploy-on-noderings.svg"></a><br>
+      <a href="https://noderings.com/deploy/password-pusher"><strong>NodeRings</strong></a><br>
+      NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Password Pusher is installed on first boot.
+    </td>
+  </tr>
 </table>
 
 Railway and Fly.io are not marketplace buttons. Launch from their dashboard or CLI using the config in this repo:
