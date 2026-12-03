@@ -158,12 +158,17 @@ Deploy your own instance without setting up a server. You pay the provider direc
       One-click Docker deploy on a Hostinger VPS. Hostinger maintains the application template.
     </td>
     <td align="center" valign="top" width="33%">
+      <a href="https://noderings.com/deploy/password-pusher"><img alt="Deploy on NodeRings" height="48" src="https://noderings.com/badges/deploy-on-noderings.svg"></a><br>
+      <a href="https://noderings.com/deploy/password-pusher"><strong>NodeRings</strong></a><br>
+      NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Password Pusher is installed on first boot.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
       <a href="https://pethost.dev/templates/password-pusher/"><img alt="Deploy on Pethost" width="232" height="48" src="https://pethost.dev/button.svg"></a><br>
       <a href="https://pethost.dev/templates/password-pusher/"><strong>Pethost</strong></a><br>
       A one-click template on a server of your own plan, with SQLite in a volume and nightly backups.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://www.pikapods.com/pods?run=pwpush"><img alt="Run on PikaPods" width="221" height="48" src="https://www.pikapods.com/static/run-button.svg"></a><br>
       <a href="https://www.pikapods.com/pods?run=pwpush"><strong>PikaPods</strong></a><br>
@@ -174,13 +179,13 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://podway.io/start?app=password-pusher&amp;ref=docs-pwpush"><strong>Podway</strong></a><br>
       Runs Password Pusher on its own small machine with HTTPS, nightly backups and safe weekly updates.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://app.railyard.run/deploy?repo=https://github.com/pglombardo/PasswordPusher"><img alt="Deploy to Railyard" width="204" height="48" src="https://app.railyard.run/deploy/badge"></a><br>
       <a href="https://app.railyard.run/deploy?repo=https://github.com/pglombardo/PasswordPusher"><strong>Railyard</strong></a><br>
       Free, BYO-server PaaS. Deploys to a server in your own DigitalOcean, Hetzner, Vultr or AWS account, reading the Dockerfile here directly.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://render.com/deploy?repo=https://github.com/pglombardo/PasswordPusher"><img alt="Deploy to Render" width="184" height="48" src="https://render.com/images/deploy-to-render-button.svg"></a><br>
       <a href="https://render.com/deploy?repo=https://github.com/pglombardo/PasswordPusher"><strong>Render</strong></a><br>
@@ -191,17 +196,12 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://www.simafri.com/en/guides/self-host-password-pusher/"><strong>Simafri</strong></a><br>
       Managed VPS that Simafri runs, with system updates, 24/7 monitoring and encrypted nightly backups, and a tested guide for Docker Compose with PostgreSQL.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://zop.dev/zopday/app/deploy?image=pglombardo/pwpush:latest&amp;port=5100&amp;name=pwpush&amp;utm_source=github&amp;utm_medium=one_click&amp;utm_content=passwordpusher"><img alt="Deploy to ZopDay" width="225" height="48" src="https://zop.dev/deploytozopday-inkhard.svg"></a><br>
       <a href="https://zop.dev/zopday/oss?utm_source=github&amp;utm_medium=one_click&amp;utm_content=passwordpusher"><strong>ZopDay</strong></a><br>
       Run it on managed ZopCloud or in an AWS or GCP account you already own.
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
-      <a href="https://noderings.com/deploy/password-pusher"><img alt="Deploy on NodeRings" height="48" src="https://noderings.com/badges/deploy-on-noderings.svg"></a><br>
-      <a href="https://noderings.com/deploy/password-pusher"><strong>NodeRings</strong></a><br>
-      NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Password Pusher is installed on first boot.
     </td>
   </tr>
 </table>
