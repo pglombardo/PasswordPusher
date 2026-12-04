@@ -685,6 +685,35 @@ files:
   #
   direct_upload_urls_expire_in: 1 hour
 
+  # Multipart Upload Part Size (S3-compatible storage only)
+  #
+  # default: 16MB
+  #
+  # Browser uploads to S3, MinIO, Wasabi, R2, Spaces, and other S3-compatible
+  # services split files into parts of this size and PUT each part directly to
+  # the bucket. Must be at least 10MB (S3 requires 5MB for every part except the
+  # last; 10MB keeps a 100GB file under S3's 10,000-part limit). Files smaller
+  # than this size keep the existing single PUT direct-upload path.
+  #
+  # Local disk, Google Cloud Storage, and Azure Blob are unchanged.
+  #
+  # Environment variable override:
+  # PWP__FILES__MULTIPART_PART_SIZE='16MB'
+  #
+  multipart_part_size: '16MB'
+
+  # Multipart Upload Concurrency (S3-compatible storage only)
+  #
+  # default: 4
+  #
+  # How many part PUTs the browser issues in parallel. Raise on fast links;
+  # lower if the client or provider throttles. Allowed range: 1-16.
+  #
+  # Environment variable override:
+  # PWP__FILES__MULTIPART_CONCURRENCY=4
+  #
+  multipart_concurrency: 4
+
   # File Storage
   #
   # Password Pusher can store uploaded files into Amazon S3, Google Cloud Services
@@ -697,6 +726,13 @@ files:
   #   * minio    - use Minio S3 (and provide 's3' credentials below)
   #   * google   - use Google Cloud Storage (and provide 'gcs' credentials below)
   #   * microsoft - use Microsoft Azure Storage (and provide 'as' credentials below)
+  #
+  # S3-compatible backends (amazon, minio, and the providers in storage.yml)
+  # support browser multipart uploads for large files. The bucket must allow
+  # CORS PUT and HEAD from your Password Pusher origin, and must ExposeHeaders
+  # ETag (the browser reads ETag after each part). Add a lifecycle rule that
+  # aborts incomplete multipart uploads after a day so abandoned parts do not
+  # sit in the bucket. See the README "Large file uploads" section.
   #
   # Environment variable override:
   # PWP__FILES__STORAGE='local'

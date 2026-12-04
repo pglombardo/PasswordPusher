@@ -13,6 +13,8 @@ end
 # Also fail boot on a max_file_size typo so it cannot silently disable the cap.
 Rails.application.config.after_initialize do
   Pwpush::FileLimits.max_file_size_bytes
+  Pwpush::Multipart.part_size_bytes
+  Pwpush::Multipart.concurrency
 
   next unless Settings.files&.storage.to_s == "microsoft"
 

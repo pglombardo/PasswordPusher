@@ -115,7 +115,11 @@ x-env: &x-env
     # PWP__FILES__MAX_FILE_SIZE: "100GB"          # 0 or unlimited to disable; binary units (1GB = 1024^3)
     # PWP__FILES__BLOB_URLS_EXPIRE_IN: "5 minutes" # signed download URLs (keep short)
     # PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN: "1 hour" # signed upload PUT URLs (#5084)
+    # PWP__FILES__MULTIPART_PART_SIZE: "16MB"   # S3-compatible only; min 10MB
+    # PWP__FILES__MULTIPART_CONCURRENCY: "4"    # parallel browser part PUTs
     # S3: PWP__FILES__S3__ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, BUCKET
+    # S3 CORS must allow PUT, HEAD and ExposeHeaders ETag; add a lifecycle
+    # rule to abort incomplete multipart uploads (see README).
     # GCS: PWP__FILES__GCS__PROJECT, CREDENTIALS, BUCKET, IAM, GSA_EMAIL
     # Azure: PWP__FILES__AS__STORAGE_ACCOUNT_NAME, STORAGE_ACCESS_KEY, CONTAINER
     #   azure-blob 0.10+ signs SAS as sv=2024-05-04 (Put Blob up to 5000 MiB; see #1208)
