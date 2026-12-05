@@ -3,11 +3,13 @@
 # Purges Active Storage blobs that were never attached to a record, after a
 # retention window long enough for in-progress uploads to finish.
 #
-# Direct-upload PUT URLs expire in Settings.files.direct_upload_urls_expire_in
-# (default 1 hour). Multipart uploads create an unattached blob at start and
-# attach it when the push is saved, which can take longer for large files.
-# Two days is comfortably beyond those flows. The first run after deploying
-# this may enqueue a backlog of old unattached blobs.
+# Uses ActiveStorage::Blob.unattached (activestorage/app/models/active_storage/blob.rb,
+# activestorage 8.1.4.1) with created_at older than RETENTION_PERIOD. Direct-upload
+# PUT URLs expire in Settings.files.direct_upload_urls_expire_in (default 1 hour).
+# Multipart uploads create an unattached blob at start and attach it when the
+# push is saved, which can take longer for large files. Two days is comfortably
+# beyond those flows. The first run after deploying this may enqueue a backlog
+# of old unattached blobs. Re-check on Rails upgrades.
 class UnattachedBlobPurge
   RETENTION_PERIOD = 2.days
 
@@ -18,7 +20,9 @@ class UnattachedBlobPurge
   def call
     count = 0
     scope.find_each do |blob|
-      blob.purge_later
+      next unless blob.attachments.none?
+
+      PurgeUnattachedBlobJob.perform_later(blob)
       count += 1
     end
     count

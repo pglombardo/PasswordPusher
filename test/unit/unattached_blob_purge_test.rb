@@ -20,7 +20,7 @@ class UnattachedBlobPurgeTest < ActiveSupport::TestCase
     end
     fresh_blob = create_blob("fresh.txt")
 
-    perform_enqueued_jobs only: ActiveStorage::PurgeJob do
+    perform_enqueued_jobs only: PurgeUnattachedBlobJob do
       UnattachedBlobPurge.call
     end
 
@@ -31,7 +31,7 @@ class UnattachedBlobPurgeTest < ActiveSupport::TestCase
   test "keeps unattached blobs newer than the retention window" do
     fresh_blob = create_blob("fresh.txt")
 
-    perform_enqueued_jobs only: ActiveStorage::PurgeJob do
+    perform_enqueued_jobs only: PurgeUnattachedBlobJob do
       UnattachedBlobPurge.call
     end
 
@@ -47,11 +47,28 @@ class UnattachedBlobPurgeTest < ActiveSupport::TestCase
     push = Push.create!(kind: :file, payload: "note")
     push.files.attach(attached_blob)
 
-    perform_enqueued_jobs only: ActiveStorage::PurgeJob do
+    perform_enqueued_jobs only: PurgeUnattachedBlobJob do
       UnattachedBlobPurge.call
     end
 
     assert ActiveStorage::Blob.exists?(attached_blob.id)
+    assert push.reload.files.attached?
+  end
+
+  test "does not purge a blob that is attached after selection and before perform" do
+    blob = nil
+    travel_to 3.days.ago do
+      blob = create_blob("race.txt")
+    end
+
+    UnattachedBlobPurge.call
+
+    push = Push.create!(kind: :file, payload: "note")
+    push.files.attach(blob)
+
+    perform_enqueued_jobs only: PurgeUnattachedBlobJob
+
+    assert ActiveStorage::Blob.exists?(blob.id)
     assert push.reload.files.attached?
   end
 
@@ -61,7 +78,7 @@ class UnattachedBlobPurgeTest < ActiveSupport::TestCase
       old_blob = create_blob("job-old.txt")
     end
 
-    perform_enqueued_jobs only: ActiveStorage::PurgeJob do
+    perform_enqueued_jobs only: PurgeUnattachedBlobJob do
       PurgeUnattachedBlobsJob.perform_now
     end
 
