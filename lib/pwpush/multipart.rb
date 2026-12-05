@@ -7,16 +7,6 @@ module Pwpush
   # Wasabi, R2, Spaces, …). Local disk, GCS, and Azure keep the existing
   # single-PUT Active Storage direct upload path.
   module Multipart
-    S3_SERVICE_NAMES = %w[
-      amazon
-      minio
-      backblaze_b2
-      cloudflare_r2
-      digitalocean_spaces
-      linode_object_storage
-      wasabi
-    ].freeze
-
     MIN_PART_SIZE = 10.megabytes
     MAX_PARTS = 10_000
     MAX_PART_SIZE = 5.gigabytes
@@ -27,6 +17,7 @@ module Pwpush
     USER_METADATA_KEY = "multipart_user_id"
     UPLOAD_ID_METADATA_KEY = "multipart_upload_id"
     PART_SIZE_METADATA_KEY = "multipart_part_size"
+    COMPLETED_METADATA_KEY = "multipart_completed"
 
     module_function
 

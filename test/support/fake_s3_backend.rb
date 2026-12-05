@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 class FakeS3Backend
-  attr_reader :uploads, :completed, :aborted, :signed_parts
+  attr_reader :uploads, :completed, :aborted, :signed_parts, :deleted
+  attr_accessor :next_content_length, :next_checksum
 
   def initialize
     @uploads = {}
     @completed = []
     @aborted = []
     @signed_parts = []
+    @deleted = []
     @objects = {}
   end
 
@@ -29,7 +31,10 @@ class FakeS3Backend
 
   def complete_upload(key:, upload_id:, parts:)
     @completed << {key: key, upload_id: upload_id, parts: parts}
-    @objects[key] = true
+    @objects[key] = {
+      content_length: next_content_length,
+      checksum: next_checksum
+    }
   end
 
   def abort_upload(key:, upload_id:)
@@ -38,6 +43,15 @@ class FakeS3Backend
   end
 
   def object_exists?(key)
-    @objects[key] == true
+    @objects.key?(key)
+  end
+
+  def head_object(key)
+    @objects[key]
+  end
+
+  def delete_object(key)
+    @deleted << key
+    @objects.delete(key)
   end
 end

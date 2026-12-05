@@ -171,22 +171,18 @@ module Pwpush
         normalized = normalize_parts(parts)
         assert_complete_parts!(normalized)
 
-        if Multipart.backend.object_exists?(blob.key)
-          return as_json.merge(completed: true)
+        unless Multipart.backend.object_exists?(blob.key)
+          Multipart.backend.complete_upload(
+            key: blob.key,
+            upload_id: upload_id,
+            parts: normalized
+          )
         end
 
-        Multipart.backend.complete_upload(
-          key: blob.key,
-          upload_id: upload_id,
-          parts: normalized
-        )
-
-        blob.update!(
-          metadata: blob.metadata.merge(
-            "multipart_completed" => true
-          )
-        )
+        record_completed_object!
         as_json.merge(completed: true)
+      rescue Error
+        raise
       rescue => error
         raise error unless self.class.aws_s3_error?(error)
 
@@ -220,6 +216,50 @@ module Pwpush
         }.sort_by { |part| part[:part_number] }
       rescue ArgumentError, TypeError
         raise Error, I18n._("Uploaded parts are invalid.")
+      end
+
+      def record_completed_object!
+        info = Multipart.backend.head_object(blob.key)
+        actual_size = parse_content_length(info)
+
+        unless actual_size == blob.byte_size
+          discard_stored_object!
+          raise Error, I18n._("The uploaded file does not match the expected size.")
+        end
+
+        unless FileLimits.allowed_byte_size?(actual_size)
+          discard_stored_object!
+          raise Error, FileLimits.too_large_message(filename: blob.filename.to_s)
+        end
+
+        attrs = {
+          byte_size: actual_size,
+          metadata: blob.metadata.merge(COMPLETED_METADATA_KEY => true)
+        }
+        checksum = info.is_a?(Hash) ? info[:checksum].presence : nil
+        attrs[:checksum] = checksum if checksum
+        blob.update!(attrs)
+      end
+
+      def parse_content_length(info)
+        Integer(info.fetch(:content_length))
+      rescue ArgumentError, TypeError, KeyError, NoMethodError
+        nil
+      end
+
+      def discard_stored_object!
+        begin
+          Multipart.backend.delete_object(blob.key)
+        rescue => error
+          raise error unless self.class.aws_s3_error?(error)
+        end
+        begin
+          Multipart.backend.abort_upload(key: blob.key, upload_id: upload_id)
+        rescue => error
+          raise error unless self.class.aws_s3_error?(error) || self.class.aws_s3_missing_upload?(error)
+        end
+      ensure
+        blob.purge if blob.persisted?
       end
 
       def assert_complete_parts!(parts)

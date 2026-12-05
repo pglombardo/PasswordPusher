@@ -93,9 +93,60 @@ class Pwpush::Multipart::SessionTest < ActiveSupport::TestCase
         {part_number: 1, etag: "a"},
         {part_number: 2, etag: "b"}
       ]
+      @backend.next_content_length = session.blob.byte_size
       session.complete!(parts)
       session.complete!(parts)
       assert_equal 1, @backend.completed.size
+      assert session.blob.reload.metadata["multipart_completed"]
+    end
+  end
+
+  test "complete persists size and checksum from the stored object" do
+    with_multipart do
+      session = Pwpush::Multipart::Session.create!(
+        user: @user,
+        filename: "secret.bin",
+        byte_size: 20.megabytes,
+        content_type: "application/octet-stream"
+      )
+      checksum = Digest::MD5.base64digest("secret.bin")
+      @backend.next_content_length = session.blob.byte_size
+      @backend.next_checksum = checksum
+      session.complete!(
+        [
+          {part_number: 1, etag: "a"},
+          {part_number: 2, etag: "b"}
+        ]
+      )
+      session.blob.reload
+      assert_equal 20.megabytes, session.blob.byte_size
+      assert_equal checksum, session.blob.checksum
+      assert session.blob.metadata["multipart_completed"]
+    end
+  end
+
+  test "complete fails when the stored object is larger than the blob size" do
+    with_multipart do
+      session = Pwpush::Multipart::Session.create!(
+        user: @user,
+        filename: "secret.bin",
+        byte_size: 20.megabytes,
+        content_type: "application/octet-stream"
+      )
+      blob_id = session.blob.id
+      key = session.blob.key
+      @backend.next_content_length = session.blob.byte_size + 1024
+      error = assert_raises(Pwpush::Multipart::Session::Error) do
+        session.complete!(
+          [
+            {part_number: 1, etag: "a"},
+            {part_number: 2, etag: "b"}
+          ]
+        )
+      end
+      assert_includes error.message, "expected size"
+      assert_includes @backend.deleted, key
+      assert_nil ActiveStorage::Blob.find_by(id: blob_id)
     end
   end
 

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "base64"
+
 module Pwpush
   module Multipart
     # Thin wrapper around the Active Storage S3 client for multipart APIs.
@@ -57,6 +59,18 @@ module Pwpush
         service.exist?(key)
       end
 
+      def head_object(key)
+        response = client.head_object(bucket: bucket_name, key: key)
+        {
+          content_length: response.content_length,
+          checksum: checksum_from_head(response)
+        }
+      end
+
+      def delete_object(key)
+        service.delete(key)
+      end
+
       private
 
       def service
@@ -78,6 +92,17 @@ module Pwpush
       def quoted_etag(etag)
         value = etag.to_s.delete_prefix('"').delete_suffix('"')
         %("#{value}")
+      end
+
+      def checksum_from_head(response)
+        sha = response.respond_to?(:checksum_sha256) ? response.checksum_sha256 : nil
+        return sha if sha.present?
+
+        etag = response.etag.to_s.delete_prefix('"').delete_suffix('"')
+        return if etag.blank? || etag.include?("-")
+        return unless etag.match?(/\A[0-9a-fA-F]{32}\z/)
+
+        Base64.strict_encode64([etag].pack("H*"))
       end
     end
   end

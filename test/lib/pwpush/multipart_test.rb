@@ -13,14 +13,6 @@ class Pwpush::MultipartTest < ActiveSupport::TestCase
     assert_not Pwpush::Multipart.s3_service?
   end
 
-  test "s3 storage names include minio and amazon" do
-    assert_includes Pwpush::Multipart::S3_SERVICE_NAMES, "minio"
-    assert_includes Pwpush::Multipart::S3_SERVICE_NAMES, "amazon"
-    assert_not_includes Pwpush::Multipart::S3_SERVICE_NAMES, "local"
-    assert_not_includes Pwpush::Multipart::S3_SERVICE_NAMES, "google"
-    assert_not_includes Pwpush::Multipart::S3_SERVICE_NAMES, "microsoft"
-  end
-
   test "default part size is 16MB" do
     assert_equal 16.megabytes, Pwpush::Multipart.part_size_bytes
   end
