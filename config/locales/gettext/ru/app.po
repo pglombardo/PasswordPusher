@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pwpush-oss 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-11-29 16:58+0100\n"
-"PO-Revision-Date: 2026-11-29 15:58+0000\n"
+"POT-Creation-Date: 2026-12-05 16:29+0100\n"
+"PO-Revision-Date: 2026-12-05 15:29+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Russian\n"
 "Language: ru\n"
@@ -87,6 +87,22 @@ msgstr ""
 "Требуется двухфакторная аутентификация. Пожалуйста, настройте ее, чтобы продол"
 "жить."
 
+#: ../../../app/controllers/multipart_uploads_controller.rb:13
+#: ../../../app/controllers/multipart_uploads_controller.rb:18
+msgid "Too many requests. Please try again in a minute."
+msgstr "Слишком много запросов. Пожалуйста, повторите попытку через минуту."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:59
+#: ../../../app/controllers/pushes_controller.rb:558
+#: ../../../app/models/push.rb:341
+msgid "File pushes are disabled."
+msgstr "Проталкивание файлов отключено."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../lib/pwpush/multipart/session.rb:85
+msgid "Multipart uploads are not available."
+msgstr "Загрузка нескольких файлов одновременно недоступна."
+
 #: ../../../app/controllers/pushes_controller.rb:109
 msgid ""
 "That passphrase is incorrect.  Please try again or contact the person or organ"
@@ -113,7 +129,7 @@ msgid "must be at least %{count} (views already consumed + 1)."
 msgstr "должно быть не менее %{count} (уже использованные просмотры + 1)."
 
 #: ../../../app/controllers/pushes_controller.rb:242
-#: ../../../app/models/push.rb:128
+#: ../../../app/models/push.rb:129
 msgid "You can only attach up to %{count} files per push."
 msgstr "За одно нажатие можно прикрепить не более %{count} файлов."
 
@@ -167,20 +183,15 @@ msgstr "Панель push не доступна при отключенных л
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "При отключенном входе в систему толчки файлов недоступны."
 
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:319
-msgid "File pushes are disabled."
-msgstr "Проталкивание файлов отключено."
-
 #: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:323
+#: ../../../app/models/push.rb:345
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "Проталкивание URL отключено."
 
 #: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:327
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -382,31 +393,35 @@ msgstr ""
 "Вы можете уведомить до %{count} адресатов по электронной почте; при этом вы уж"
 "е отправили письма %{total_count} адресатам"
 
-#: ../../../app/models/push.rb:149 ../../../app/models/push.rb:167
-#: ../../../app/models/push.rb:181
+#: ../../../app/models/push.rb:153
+msgid "File upload is incomplete."
+msgstr "Загрузка файла не завершена."
+
+#: ../../../app/models/push.rb:171 ../../../app/models/push.rb:189
+#: ../../../app/models/push.rb:203
 msgid "Payload is required."
 msgstr "Необходима полезная нагрузка."
 
-#: ../../../app/models/push.rb:154
+#: ../../../app/models/push.rb:176
 msgid "The payload is too large.  You can only push up to %{count} bytes."
 msgstr "Полезная нагрузка слишком велика.  Вы можете передать только до %{count} байт."
 
-#: ../../../app/models/push.rb:164 ../../../test/models/url_test.rb:68
+#: ../../../app/models/push.rb:186 ../../../test/models/url_test.rb:68
 #: ../../../test/models/url_test.rb:78 ../../../test/models/url_test.rb:88
 msgid "must be a valid HTTP or HTTPS URL."
 msgstr "должен быть действительным HTTP или HTTPS URL."
 
-#: ../../../app/models/push.rb:178
+#: ../../../app/models/push.rb:200
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr ""
 "Полезная нагрузка QR-кода слишком велика.  Вы можете передать только %{count} "
 "байт."
 
-#: ../../../app/models/push.rb:370
+#: ../../../app/models/push.rb:392
 msgid "are not available for expired pushes"
 msgstr "не доступны для push-уведомлений, срок действия которых истек"
 
-#: ../../../app/models/push.rb:371
+#: ../../../app/models/push.rb:393
 msgid "is not available for expired pushes"
 msgstr "не доступно для отправленных сообщений, срок действия которых истек"
 
@@ -2972,13 +2987,13 @@ msgid "Securely Send Files"
 msgstr "Безопасная отправка файлов"
 
 #: ../../../app/views/pushes/_files_form.html.erb:10
-#: ../../../app/views/pushes/_files_form.html.erb:151
+#: ../../../app/views/pushes/_files_form.html.erb:162
 #: ../../../app/views/pushes/_form.html.erb:10
-#: ../../../app/views/pushes/_form.html.erb:184
+#: ../../../app/views/pushes/_form.html.erb:186
 #: ../../../app/views/pushes/_qr_form.html.erb:10
-#: ../../../app/views/pushes/_qr_form.html.erb:166
+#: ../../../app/views/pushes/_qr_form.html.erb:168
 #: ../../../app/views/pushes/_url_form.html.erb:10
-#: ../../../app/views/pushes/_url_form.html.erb:102
+#: ../../../app/views/pushes/_url_form.html.erb:104
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:143
 msgid "Save"
 msgstr "Сохранить"
@@ -3002,108 +3017,130 @@ msgstr "Вы уверены, что хотите удалить этот фай�
 msgid "Add Files..."
 msgstr "Добавить файлы..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:76
+#: ../../../app/views/pushes/_files_form.html.erb:70
+msgid "Cancel upload"
+msgstr "Отменить загрузку"
+
+#: ../../../app/views/pushes/_files_form.html.erb:71
+msgid "Uploading..."
+msgstr "Загрузка..."
+
+#: ../../../app/views/pushes/_files_form.html.erb:85
 msgid "You can upload up to %{count} files per push."
 msgstr "Вы можете загрузить до %{count} файлов для одного отправления."
 
-#: ../../../app/views/pushes/_files_form.html.erb:78
+#: ../../../app/views/pushes/_files_form.html.erb:87
 msgid "Maximum size per file is %{size}."
 msgstr "Максимальный размер одного файла составляет %{size}."
 
-#: ../../../app/views/pushes/_files_form.html.erb:84
+#: ../../../app/views/pushes/_files_form.html.erb:93
 #: ../../../app/views/pushes/_form.html.erb:118
 #: ../../../app/views/pushes/_qr_form.html.erb:98
 #: ../../../app/views/pushes/_url_form.html.erb:42
 msgid "Expire secret link and delete after:"
 msgstr "Секретная ссылка просрочится и удалится после:"
 
-#: ../../../app/views/pushes/_files_form.html.erb:118
-#: ../../../app/views/pushes/_form.html.erb:151
-#: ../../../app/views/pushes/_qr_form.html.erb:131
-#: ../../../app/views/pushes/_url_form.html.erb:77
+#: ../../../app/views/pushes/_files_form.html.erb:96
+#: ../../../app/views/pushes/_form.html.erb:121
+#: ../../../app/views/pushes/_qr_form.html.erb:101
+#: ../../../app/views/pushes/_url_form.html.erb:45
+msgid "Expiration in days"
+msgstr "Срок годности в днях"
+
+#: ../../../app/views/pushes/_files_form.html.erb:114
+#: ../../../app/views/pushes/_form.html.erb:138
+#: ../../../app/views/pushes/_qr_form.html.erb:118
+#: ../../../app/views/pushes/_url_form.html.erb:63
+msgid "Expiration in views"
+msgstr "Истечение срока действия в просмотрах"
+
+#: ../../../app/views/pushes/_files_form.html.erb:129
+#: ../../../app/views/pushes/_form.html.erb:153
+#: ../../../app/views/pushes/_qr_form.html.erb:133
+#: ../../../app/views/pushes/_url_form.html.erb:79
 #: ../../../app/views/pushes/print_preview.html.erb:16
 msgid "(whichever comes first)"
 msgstr "(в зависимости от того, что наступит раньше)"
 
-#: ../../../app/views/pushes/_files_form.html.erb:132
-#: ../../../app/views/pushes/_form.html.erb:165
-#: ../../../app/views/pushes/_qr_form.html.erb:146
-#: ../../../app/views/pushes/_url_form.html.erb:92
+#: ../../../app/views/pushes/_files_form.html.erb:143
+#: ../../../app/views/pushes/_form.html.erb:167
+#: ../../../app/views/pushes/_qr_form.html.erb:148
+#: ../../../app/views/pushes/_url_form.html.erb:94
 msgid "Use a 1-click retrieval step"
 msgstr "Используйте механизм исправления доступа в 1 клик"
 
-#: ../../../app/views/pushes/_files_form.html.erb:133
-#: ../../../app/views/pushes/_form.html.erb:166
-#: ../../../app/views/pushes/_qr_form.html.erb:147
+#: ../../../app/views/pushes/_files_form.html.erb:144
+#: ../../../app/views/pushes/_form.html.erb:168
+#: ../../../app/views/pushes/_qr_form.html.erb:149
 #: ../../../app/views/pushes/audit.html.erb:70
 msgid "Helps to avoid chat systems and URL scanners from eating up views."
 msgstr "Помогает избежать того, что системы чатов и сканеры URL уменьшают просмотры."
 
-#: ../../../app/views/pushes/_files_form.html.erb:141
-#: ../../../app/views/pushes/_form.html.erb:174
-#: ../../../app/views/pushes/_qr_form.html.erb:156
+#: ../../../app/views/pushes/_files_form.html.erb:152
+#: ../../../app/views/pushes/_form.html.erb:176
+#: ../../../app/views/pushes/_qr_form.html.erb:158
 msgid "Allow immediate deletion"
 msgstr "Разрешить немедленное удаление"
 
-#: ../../../app/views/pushes/_files_form.html.erb:142
-#: ../../../app/views/pushes/_form.html.erb:175
-#: ../../../app/views/pushes/_qr_form.html.erb:157
+#: ../../../app/views/pushes/_files_form.html.erb:153
+#: ../../../app/views/pushes/_form.html.erb:177
+#: ../../../app/views/pushes/_qr_form.html.erb:159
 msgid "Allow users to delete this push once retrieved."
 msgstr "Разрешить пользователям удалять отправление после получения."
 
-#: ../../../app/views/pushes/_files_form.html.erb:151
-#: ../../../app/views/pushes/_form.html.erb:184
-#: ../../../app/views/pushes/_qr_form.html.erb:166
-#: ../../../app/views/pushes/_url_form.html.erb:102
+#: ../../../app/views/pushes/_files_form.html.erb:162
+#: ../../../app/views/pushes/_form.html.erb:186
+#: ../../../app/views/pushes/_qr_form.html.erb:168
+#: ../../../app/views/pushes/_url_form.html.erb:104
 msgid "the above settings as the page default."
 msgstr "вышеуказанные настройки в качестве параметров страницы по умолчанию."
 
-#: ../../../app/views/pushes/_files_form.html.erb:161
-#: ../../../app/views/pushes/_files_form.html.erb:184
-#: ../../../app/views/pushes/_form.html.erb:194
-#: ../../../app/views/pushes/_form.html.erb:204
-#: ../../../app/views/pushes/_qr_form.html.erb:176
-#: ../../../app/views/pushes/_qr_form.html.erb:186
-#: ../../../app/views/pushes/_url_form.html.erb:112
-#: ../../../app/views/pushes/_url_form.html.erb:122
+#: ../../../app/views/pushes/_files_form.html.erb:172
+#: ../../../app/views/pushes/_files_form.html.erb:195
+#: ../../../app/views/pushes/_form.html.erb:196
+#: ../../../app/views/pushes/_form.html.erb:206
+#: ../../../app/views/pushes/_qr_form.html.erb:178
+#: ../../../app/views/pushes/_qr_form.html.erb:188
+#: ../../../app/views/pushes/_url_form.html.erb:114
+#: ../../../app/views/pushes/_url_form.html.erb:124
 msgid "Optional"
 msgstr "Необязательно"
 
-#: ../../../app/views/pushes/_files_form.html.erb:164
-#: ../../../app/views/pushes/_form.html.erb:197
-#: ../../../app/views/pushes/_qr_form.html.erb:179
-#: ../../../app/views/pushes/_url_form.html.erb:115
+#: ../../../app/views/pushes/_files_form.html.erb:175
+#: ../../../app/views/pushes/_form.html.erb:199
+#: ../../../app/views/pushes/_qr_form.html.erb:181
+#: ../../../app/views/pushes/_url_form.html.erb:117
 msgid "A name shown in the dashboard, notifications and emails."
 msgstr "Имя, отображаемое на приборной панели, в уведомлениях и электронных письмах."
 
-#: ../../../app/views/pushes/_files_form.html.erb:169
+#: ../../../app/views/pushes/_files_form.html.erb:180
 msgid "Message"
 msgstr "Сообщение"
 
-#: ../../../app/views/pushes/_files_form.html.erb:172
+#: ../../../app/views/pushes/_files_form.html.erb:183
 msgid "Optional: A message to be included with the push"
 msgstr "Необязательно: Сообщение, которое будет добавлено в отправление"
 
-#: ../../../app/views/pushes/_files_form.html.erb:176
+#: ../../../app/views/pushes/_files_form.html.erb:187
 msgid "Encrypted and visible to the receiving party"
 msgstr "Зашифрован и виден принимающей стороне"
 
-#: ../../../app/views/pushes/_files_form.html.erb:181
-#: ../../../app/views/pushes/_form.html.erb:201
-#: ../../../app/views/pushes/_qr_form.html.erb:183
-#: ../../../app/views/pushes/_url_form.html.erb:119
+#: ../../../app/views/pushes/_files_form.html.erb:192
+#: ../../../app/views/pushes/_form.html.erb:203
+#: ../../../app/views/pushes/_qr_form.html.erb:185
+#: ../../../app/views/pushes/_url_form.html.erb:121
 #: ../../../app/views/pushes/index.html.erb:35
 msgid "Note"
 msgstr "Примечание"
 
-#: ../../../app/views/pushes/_files_form.html.erb:187
-#: ../../../app/views/pushes/_form.html.erb:207
-#: ../../../app/views/pushes/_qr_form.html.erb:189
-#: ../../../app/views/pushes/_url_form.html.erb:125
+#: ../../../app/views/pushes/_files_form.html.erb:198
+#: ../../../app/views/pushes/_form.html.erb:209
+#: ../../../app/views/pushes/_qr_form.html.erb:191
+#: ../../../app/views/pushes/_url_form.html.erb:127
 msgid "Encrypted and visible only to you"
 msgstr "Зашифрованы и виден только вам"
 
-#: ../../../app/views/pushes/_files_form.html.erb:192
+#: ../../../app/views/pushes/_files_form.html.erb:203
 msgid ""
 "Once expired, all files and content of the push will be deleted immediately an"
 "d entirely."
@@ -3111,36 +3148,36 @@ msgstr ""
 "По истечении срока действия все файлы и содержимое отправления будут немедленн"
 "о и полностью удалены."
 
-#: ../../../app/views/pushes/_files_form.html.erb:193
-#: ../../../app/views/pushes/_url_form.html.erb:131
+#: ../../../app/views/pushes/_files_form.html.erb:204
+#: ../../../app/views/pushes/_url_form.html.erb:133
 msgid "An audit log of activity will be available."
 msgstr "Будет доступен журнал аудита деятельности."
 
-#: ../../../app/views/pushes/_files_form.html.erb:202
-#: ../../../app/views/pushes/_form.html.erb:222
-#: ../../../app/views/pushes/_qr_form.html.erb:204
-#: ../../../app/views/pushes/_url_form.html.erb:140
+#: ../../../app/views/pushes/_files_form.html.erb:213
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Updating..."
 msgstr "Обновление..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:202
-#: ../../../app/views/pushes/_form.html.erb:222
-#: ../../../app/views/pushes/_qr_form.html.erb:204
-#: ../../../app/views/pushes/_url_form.html.erb:140
+#: ../../../app/views/pushes/_files_form.html.erb:213
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Update Push"
 msgstr "Обновить пуш"
 
-#: ../../../app/views/pushes/_files_form.html.erb:204
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
+#: ../../../app/views/pushes/_files_form.html.erb:215
+#: ../../../app/views/pushes/_form.html.erb:226
+#: ../../../app/views/pushes/_qr_form.html.erb:208
+#: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Pushing..."
 msgstr "Толкать..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:204
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
+#: ../../../app/views/pushes/_files_form.html.erb:215
+#: ../../../app/views/pushes/_form.html.erb:226
+#: ../../../app/views/pushes/_qr_form.html.erb:208
+#: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Push It!"
 msgstr "Отправить!"
 
@@ -3200,8 +3237,8 @@ msgstr "Сгенерировать пароль"
 msgid "Configure Generator"
 msgstr "Настройка генератора"
 
-#: ../../../app/views/pushes/_form.html.erb:212
-#: ../../../app/views/pushes/_qr_form.html.erb:194
+#: ../../../app/views/pushes/_form.html.erb:214
+#: ../../../app/views/pushes/_qr_form.html.erb:196
 msgid ""
 "Tip: Only enter a password into the box. Other identifying information can com"
 "promise security."
@@ -3209,8 +3246,8 @@ msgstr ""
 "Совет: Вводите в поле только пароль. Другая идентификационная информация может"
 " нарушить безопасность."
 
-#: ../../../app/views/pushes/_form.html.erb:213
-#: ../../../app/views/pushes/_qr_form.html.erb:195
+#: ../../../app/views/pushes/_form.html.erb:215
+#: ../../../app/views/pushes/_qr_form.html.erb:197
 msgid ""
 "All passwords are encrypted prior to storage and are available to only those w"
 "ith the secret link. Once expired, encrypted passwords are unequivocally delet"
@@ -3280,19 +3317,19 @@ msgstr "Перенаправление URL-адресов"
 msgid "Enter the URL to redirect to..."
 msgstr "Введите URL для перенаправления..."
 
-#: ../../../app/views/pushes/_url_form.html.erb:93
+#: ../../../app/views/pushes/_url_form.html.erb:95
 msgid "Helps to avoid chat systems and URL scanners from eating up redirects."
 msgstr ""
 "Помогает избежать того, что системы чатов и сканеры URL уменьшают перенаправле"
 "ния."
 
-#: ../../../app/views/pushes/_url_form.html.erb:130
+#: ../../../app/views/pushes/_url_form.html.erb:132
 msgid "A secret URL will be generated that will redirect to the URL specified."
 msgstr ""
 "Будет сгенерирован секретный URL, который будет перенаправлять на указанный UR"
 "L."
 
-#: ../../../app/views/pushes/_url_form.html.erb:131
+#: ../../../app/views/pushes/_url_form.html.erb:133
 msgid "Upon expiration, the push URL will be deleted entirely."
 msgstr "По истечении срока действия отправка URL будет полностью удалена."
 
@@ -4345,3 +4382,61 @@ msgstr "Значение %{name} должно находиться в диапа
 #: ../../../lib/pwpush/generator/wordlists.rb:29
 msgid "Word list missing for %{language}"
 msgstr "Отсутствует список слов для %{language}"
+
+#: ../../../lib/pwpush/multipart/session.rb:25
+#: ../../../lib/pwpush/multipart/session.rb:27
+msgid "File size is invalid."
+msgstr "Размер файла не соответствует требованиям."
+
+#: ../../../lib/pwpush/multipart/session.rb:33
+msgid "A filename is required."
+msgstr "Необходимо указать имя файла."
+
+#: ../../../lib/pwpush/multipart/session.rb:70
+msgid "Could not start the upload. Please try again."
+msgstr "Не удалось начать загрузку. Попробуйте ещё раз."
+
+#: ../../../lib/pwpush/multipart/session.rb:77
+#: ../../../lib/pwpush/multipart/session.rb:81
+#: ../../../lib/pwpush/multipart/session.rb:109
+#: ../../../lib/pwpush/multipart/session.rb:111
+msgid "Upload not found."
+msgstr "Файл не найден."
+
+#: ../../../lib/pwpush/multipart/session.rb:110
+msgid "This upload has already been attached."
+msgstr "Этот файл уже прикреплён."
+
+#: ../../../lib/pwpush/multipart/session.rb:146
+msgid "No parts were requested."
+msgstr "Запчастей не запрашивалось."
+
+#: ../../../lib/pwpush/multipart/session.rb:147
+msgid "Too many parts requested at once."
+msgstr "Запрошено слишком много деталей сразу."
+
+#: ../../../lib/pwpush/multipart/session.rb:167
+msgid "Part numbers are invalid."
+msgstr "Номера деталей неверны."
+
+#: ../../../lib/pwpush/multipart/session.rb:190
+msgid "Could not complete the upload. Please try again."
+msgstr "Не удалось завершить загрузку. Пожалуйста, попробуйте ещё раз."
+
+#: ../../../lib/pwpush/multipart/session.rb:205
+msgid "Part number is out of range."
+msgstr "Номер детали выходит за пределы допустимого диапазона."
+
+#: ../../../lib/pwpush/multipart/session.rb:218
+msgid "Uploaded parts are invalid."
+msgstr "Загруженные детали недействительны."
+
+#: ../../../lib/pwpush/multipart/session.rb:227
+msgid "The uploaded file does not match the expected size."
+msgstr "Размер загруженного файла не соответствует ожидаемому."
+
+#: ../../../lib/pwpush/multipart/session.rb:266
+#: ../../../lib/pwpush/multipart/session.rb:269
+#: ../../../lib/pwpush/multipart/session.rb:270
+msgid "Uploaded parts are incomplete."
+msgstr "Загруженные детали являются неполными."

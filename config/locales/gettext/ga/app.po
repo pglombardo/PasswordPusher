@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pwpush-oss 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-11-29 16:58+0100\n"
-"PO-Revision-Date: 2026-11-29 15:58+0000\n"
+"POT-Creation-Date: 2026-12-05 16:29+0100\n"
+"PO-Revision-Date: 2026-12-05 15:29+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Irish\n"
 "Language: ga\n"
@@ -79,6 +79,22 @@ msgstr "Cuirtear faighteoir(í) leis an scuaine le seoladh."
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "Tá fíordheimhniú dhá fhachtóir ag teastáil. Socraigh é le leanúint ar aghaidh."
 
+#: ../../../app/controllers/multipart_uploads_controller.rb:13
+#: ../../../app/controllers/multipart_uploads_controller.rb:18
+msgid "Too many requests. Please try again in a minute."
+msgstr "An iomarca iarratas. Déan iarracht arís i gceann nóiméid."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:59
+#: ../../../app/controllers/pushes_controller.rb:558
+#: ../../../app/models/push.rb:341
+msgid "File pushes are disabled."
+msgstr "Tá brú comhad díchumasaithe."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../lib/pwpush/multipart/session.rb:85
+msgid "Multipart uploads are not available."
+msgstr "Níl uaslódálacha ilchodacha ar fáil."
+
 #: ../../../app/controllers/pushes_controller.rb:109
 msgid ""
 "That passphrase is incorrect.  Please try again or contact the person or organ"
@@ -105,7 +121,7 @@ msgid "must be at least %{count} (views already consumed + 1)."
 msgstr "ní mór a bheith ar a laghad %{count} (radhairc atá úsáidte cheana féin + 1)."
 
 #: ../../../app/controllers/pushes_controller.rb:242
-#: ../../../app/models/push.rb:128
+#: ../../../app/models/push.rb:129
 msgid "You can only attach up to %{count} files per push."
 msgstr "Ní féidir leat ach suas le %{count} comhad a cheangal in aghaidh an bhrú."
 
@@ -159,20 +175,15 @@ msgstr "Níl an painéal brú ar fáil agus logálacha isteach díchumasaithe."
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "Ní féidir comhaid a bhrú amach nuair atá logáil isteach díchumasaithe."
 
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:319
-msgid "File pushes are disabled."
-msgstr "Tá brú comhad díchumasaithe."
-
 #: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:323
+#: ../../../app/models/push.rb:345
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "Tá brúnna URL díchumasaithe."
 
 #: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:327
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -372,31 +383,35 @@ msgstr ""
 "Is féidir leat fógra a thabhairt do suas le %{count} ríomhphost(anna) agus tá "
 "ríomhphoist seolta agat cheana féin chuig %{total_count} faighteoir"
 
-#: ../../../app/models/push.rb:149 ../../../app/models/push.rb:167
-#: ../../../app/models/push.rb:181
+#: ../../../app/models/push.rb:153
+msgid "File upload is incomplete."
+msgstr "Tá uaslódáil an chomhaid neamhchríochnaithe."
+
+#: ../../../app/models/push.rb:171 ../../../app/models/push.rb:189
+#: ../../../app/models/push.rb:203
 msgid "Payload is required."
 msgstr "Tá ualach ag teastáil."
 
-#: ../../../app/models/push.rb:154
+#: ../../../app/models/push.rb:176
 msgid "The payload is too large.  You can only push up to %{count} bytes."
 msgstr "Tá an t-ualach ró-mhór. Ní féidir leat ach suas le %{count} beart a bhrú."
 
-#: ../../../app/models/push.rb:164 ../../../test/models/url_test.rb:68
+#: ../../../app/models/push.rb:186 ../../../test/models/url_test.rb:68
 #: ../../../test/models/url_test.rb:78 ../../../test/models/url_test.rb:88
 msgid "must be a valid HTTP or HTTPS URL."
 msgstr "ní mór gur URL HTTP nó HTTPS bailí é."
 
-#: ../../../app/models/push.rb:178
+#: ../../../app/models/push.rb:200
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr ""
 "Tá ualach an chóid QR ró-mhór. Ní féidir leat ach suas le %{count} beart a bhr"
 "ú."
 
-#: ../../../app/models/push.rb:370
+#: ../../../app/models/push.rb:392
 msgid "are not available for expired pushes"
 msgstr "níl siad ar fáil le haghaidh brúnna atá imithe in éag"
 
-#: ../../../app/models/push.rb:371
+#: ../../../app/models/push.rb:393
 msgid "is not available for expired pushes"
 msgstr "níl sé ar fáil le haghaidh brúnna atá imithe in éag"
 
@@ -2942,13 +2957,13 @@ msgid "Securely Send Files"
 msgstr "Seol Comhaid go Slán"
 
 #: ../../../app/views/pushes/_files_form.html.erb:10
-#: ../../../app/views/pushes/_files_form.html.erb:151
+#: ../../../app/views/pushes/_files_form.html.erb:162
 #: ../../../app/views/pushes/_form.html.erb:10
-#: ../../../app/views/pushes/_form.html.erb:184
+#: ../../../app/views/pushes/_form.html.erb:186
 #: ../../../app/views/pushes/_qr_form.html.erb:10
-#: ../../../app/views/pushes/_qr_form.html.erb:166
+#: ../../../app/views/pushes/_qr_form.html.erb:168
 #: ../../../app/views/pushes/_url_form.html.erb:10
-#: ../../../app/views/pushes/_url_form.html.erb:102
+#: ../../../app/views/pushes/_url_form.html.erb:104
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:143
 msgid "Save"
 msgstr "Sábháil"
@@ -2972,110 +2987,132 @@ msgstr "An bhfuil tú cinnte gur mian leat an comhad seo a scriosadh?"
 msgid "Add Files..."
 msgstr "Cuir Comhaid leis..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:76
+#: ../../../app/views/pushes/_files_form.html.erb:70
+msgid "Cancel upload"
+msgstr "Cealaigh an uaslódáil"
+
+#: ../../../app/views/pushes/_files_form.html.erb:71
+msgid "Uploading..."
+msgstr "Ag uaslódáil..."
+
+#: ../../../app/views/pushes/_files_form.html.erb:85
 msgid "You can upload up to %{count} files per push."
 msgstr "Is féidir leat suas le %{count} comhad a uaslódáil in aghaidh an bhrú."
 
-#: ../../../app/views/pushes/_files_form.html.erb:78
+#: ../../../app/views/pushes/_files_form.html.erb:87
 msgid "Maximum size per file is %{size}."
 msgstr "Is é %{size} an méid uasta in aghaidh an chomhaid."
 
-#: ../../../app/views/pushes/_files_form.html.erb:84
+#: ../../../app/views/pushes/_files_form.html.erb:93
 #: ../../../app/views/pushes/_form.html.erb:118
 #: ../../../app/views/pushes/_qr_form.html.erb:98
 #: ../../../app/views/pushes/_url_form.html.erb:42
 msgid "Expire secret link and delete after:"
 msgstr "Cuir an nasc rúnda in éag agus scrios tar éis:"
 
-#: ../../../app/views/pushes/_files_form.html.erb:118
-#: ../../../app/views/pushes/_form.html.erb:151
-#: ../../../app/views/pushes/_qr_form.html.erb:131
-#: ../../../app/views/pushes/_url_form.html.erb:77
+#: ../../../app/views/pushes/_files_form.html.erb:96
+#: ../../../app/views/pushes/_form.html.erb:121
+#: ../../../app/views/pushes/_qr_form.html.erb:101
+#: ../../../app/views/pushes/_url_form.html.erb:45
+msgid "Expiration in days"
+msgstr "Dáta éaga i laethanta"
+
+#: ../../../app/views/pushes/_files_form.html.erb:114
+#: ../../../app/views/pushes/_form.html.erb:138
+#: ../../../app/views/pushes/_qr_form.html.erb:118
+#: ../../../app/views/pushes/_url_form.html.erb:63
+msgid "Expiration in views"
+msgstr "Dáta éaga i radharcanna"
+
+#: ../../../app/views/pushes/_files_form.html.erb:129
+#: ../../../app/views/pushes/_form.html.erb:153
+#: ../../../app/views/pushes/_qr_form.html.erb:133
+#: ../../../app/views/pushes/_url_form.html.erb:79
 #: ../../../app/views/pushes/print_preview.html.erb:16
 msgid "(whichever comes first)"
 msgstr "(cibé acu a thagann ar dtús)"
 
-#: ../../../app/views/pushes/_files_form.html.erb:132
-#: ../../../app/views/pushes/_form.html.erb:165
-#: ../../../app/views/pushes/_qr_form.html.erb:146
-#: ../../../app/views/pushes/_url_form.html.erb:92
+#: ../../../app/views/pushes/_files_form.html.erb:143
+#: ../../../app/views/pushes/_form.html.erb:167
+#: ../../../app/views/pushes/_qr_form.html.erb:148
+#: ../../../app/views/pushes/_url_form.html.erb:94
 msgid "Use a 1-click retrieval step"
 msgstr "Bain úsáid as céim aisghabhála 1-cliceáil"
 
-#: ../../../app/views/pushes/_files_form.html.erb:133
-#: ../../../app/views/pushes/_form.html.erb:166
-#: ../../../app/views/pushes/_qr_form.html.erb:147
+#: ../../../app/views/pushes/_files_form.html.erb:144
+#: ../../../app/views/pushes/_form.html.erb:168
+#: ../../../app/views/pushes/_qr_form.html.erb:149
 #: ../../../app/views/pushes/audit.html.erb:70
 msgid "Helps to avoid chat systems and URL scanners from eating up views."
 msgstr ""
 "Cabhraíonn sé le córais comhrá agus scanóirí URL a sheachaint ó radharcanna a "
 "ithe."
 
-#: ../../../app/views/pushes/_files_form.html.erb:141
-#: ../../../app/views/pushes/_form.html.erb:174
-#: ../../../app/views/pushes/_qr_form.html.erb:156
+#: ../../../app/views/pushes/_files_form.html.erb:152
+#: ../../../app/views/pushes/_form.html.erb:176
+#: ../../../app/views/pushes/_qr_form.html.erb:158
 msgid "Allow immediate deletion"
 msgstr "Ceadaigh scriosadh láithreach"
 
-#: ../../../app/views/pushes/_files_form.html.erb:142
-#: ../../../app/views/pushes/_form.html.erb:175
-#: ../../../app/views/pushes/_qr_form.html.erb:157
+#: ../../../app/views/pushes/_files_form.html.erb:153
+#: ../../../app/views/pushes/_form.html.erb:177
+#: ../../../app/views/pushes/_qr_form.html.erb:159
 msgid "Allow users to delete this push once retrieved."
 msgstr "Ceadaigh d'úsáideoirí an bhrú seo a scriosadh a luaithe a aisghabhfar é."
 
-#: ../../../app/views/pushes/_files_form.html.erb:151
-#: ../../../app/views/pushes/_form.html.erb:184
-#: ../../../app/views/pushes/_qr_form.html.erb:166
-#: ../../../app/views/pushes/_url_form.html.erb:102
+#: ../../../app/views/pushes/_files_form.html.erb:162
+#: ../../../app/views/pushes/_form.html.erb:186
+#: ../../../app/views/pushes/_qr_form.html.erb:168
+#: ../../../app/views/pushes/_url_form.html.erb:104
 msgid "the above settings as the page default."
 msgstr "na socruithe thuas mar réamhshocrú an leathanaigh."
 
-#: ../../../app/views/pushes/_files_form.html.erb:161
-#: ../../../app/views/pushes/_files_form.html.erb:184
-#: ../../../app/views/pushes/_form.html.erb:194
-#: ../../../app/views/pushes/_form.html.erb:204
-#: ../../../app/views/pushes/_qr_form.html.erb:176
-#: ../../../app/views/pushes/_qr_form.html.erb:186
-#: ../../../app/views/pushes/_url_form.html.erb:112
-#: ../../../app/views/pushes/_url_form.html.erb:122
+#: ../../../app/views/pushes/_files_form.html.erb:172
+#: ../../../app/views/pushes/_files_form.html.erb:195
+#: ../../../app/views/pushes/_form.html.erb:196
+#: ../../../app/views/pushes/_form.html.erb:206
+#: ../../../app/views/pushes/_qr_form.html.erb:178
+#: ../../../app/views/pushes/_qr_form.html.erb:188
+#: ../../../app/views/pushes/_url_form.html.erb:114
+#: ../../../app/views/pushes/_url_form.html.erb:124
 msgid "Optional"
 msgstr "Roghnach"
 
-#: ../../../app/views/pushes/_files_form.html.erb:164
-#: ../../../app/views/pushes/_form.html.erb:197
-#: ../../../app/views/pushes/_qr_form.html.erb:179
-#: ../../../app/views/pushes/_url_form.html.erb:115
+#: ../../../app/views/pushes/_files_form.html.erb:175
+#: ../../../app/views/pushes/_form.html.erb:199
+#: ../../../app/views/pushes/_qr_form.html.erb:181
+#: ../../../app/views/pushes/_url_form.html.erb:117
 msgid "A name shown in the dashboard, notifications and emails."
 msgstr "Ainm a thaispeántar sa phainéal rialaithe, i bhfógraí agus i ríomhphoist."
 
-#: ../../../app/views/pushes/_files_form.html.erb:169
+#: ../../../app/views/pushes/_files_form.html.erb:180
 msgid "Message"
 msgstr "Teachtaireacht"
 
-#: ../../../app/views/pushes/_files_form.html.erb:172
+#: ../../../app/views/pushes/_files_form.html.erb:183
 msgid "Optional: A message to be included with the push"
 msgstr "Roghnach: Teachtaireacht le cur san áireamh leis an mbrú"
 
-#: ../../../app/views/pushes/_files_form.html.erb:176
+#: ../../../app/views/pushes/_files_form.html.erb:187
 msgid "Encrypted and visible to the receiving party"
 msgstr "Criptithe agus infheicthe ag an bpáirtí a fhaigheann é"
 
-#: ../../../app/views/pushes/_files_form.html.erb:181
-#: ../../../app/views/pushes/_form.html.erb:201
-#: ../../../app/views/pushes/_qr_form.html.erb:183
-#: ../../../app/views/pushes/_url_form.html.erb:119
+#: ../../../app/views/pushes/_files_form.html.erb:192
+#: ../../../app/views/pushes/_form.html.erb:203
+#: ../../../app/views/pushes/_qr_form.html.erb:185
+#: ../../../app/views/pushes/_url_form.html.erb:121
 #: ../../../app/views/pushes/index.html.erb:35
 msgid "Note"
 msgstr "Nóta"
 
-#: ../../../app/views/pushes/_files_form.html.erb:187
-#: ../../../app/views/pushes/_form.html.erb:207
-#: ../../../app/views/pushes/_qr_form.html.erb:189
-#: ../../../app/views/pushes/_url_form.html.erb:125
+#: ../../../app/views/pushes/_files_form.html.erb:198
+#: ../../../app/views/pushes/_form.html.erb:209
+#: ../../../app/views/pushes/_qr_form.html.erb:191
+#: ../../../app/views/pushes/_url_form.html.erb:127
 msgid "Encrypted and visible only to you"
 msgstr "Criptithe agus le feiceáil agatsa amháin"
 
-#: ../../../app/views/pushes/_files_form.html.erb:192
+#: ../../../app/views/pushes/_files_form.html.erb:203
 msgid ""
 "Once expired, all files and content of the push will be deleted immediately an"
 "d entirely."
@@ -3083,36 +3120,36 @@ msgstr ""
 "Nuair a bheidh sé imithe in éag, scriosfar gach comhad agus ábhar an bhrú láit"
 "hreach agus go hiomlán."
 
-#: ../../../app/views/pushes/_files_form.html.erb:193
-#: ../../../app/views/pushes/_url_form.html.erb:131
+#: ../../../app/views/pushes/_files_form.html.erb:204
+#: ../../../app/views/pushes/_url_form.html.erb:133
 msgid "An audit log of activity will be available."
 msgstr "Beidh log iniúchta gníomhaíochta ar fáil."
 
-#: ../../../app/views/pushes/_files_form.html.erb:202
-#: ../../../app/views/pushes/_form.html.erb:222
-#: ../../../app/views/pushes/_qr_form.html.erb:204
-#: ../../../app/views/pushes/_url_form.html.erb:140
+#: ../../../app/views/pushes/_files_form.html.erb:213
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Updating..."
 msgstr "Ag nuashonrú..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:202
-#: ../../../app/views/pushes/_form.html.erb:222
-#: ../../../app/views/pushes/_qr_form.html.erb:204
-#: ../../../app/views/pushes/_url_form.html.erb:140
+#: ../../../app/views/pushes/_files_form.html.erb:213
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Update Push"
 msgstr "Nuashonrú Brú"
 
-#: ../../../app/views/pushes/_files_form.html.erb:204
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
+#: ../../../app/views/pushes/_files_form.html.erb:215
+#: ../../../app/views/pushes/_form.html.erb:226
+#: ../../../app/views/pushes/_qr_form.html.erb:208
+#: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Pushing..."
 msgstr "Ag brú..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:204
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
+#: ../../../app/views/pushes/_files_form.html.erb:215
+#: ../../../app/views/pushes/_form.html.erb:226
+#: ../../../app/views/pushes/_qr_form.html.erb:208
+#: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Push It!"
 msgstr "Brúigh é!"
 
@@ -3172,8 +3209,8 @@ msgstr "Gin Pasfhocal"
 msgid "Configure Generator"
 msgstr "Cumraigh an Gineadóir"
 
-#: ../../../app/views/pushes/_form.html.erb:212
-#: ../../../app/views/pushes/_qr_form.html.erb:194
+#: ../../../app/views/pushes/_form.html.erb:214
+#: ../../../app/views/pushes/_qr_form.html.erb:196
 msgid ""
 "Tip: Only enter a password into the box. Other identifying information can com"
 "promise security."
@@ -3181,8 +3218,8 @@ msgstr ""
 "Leid: Ná cuir isteach ach pasfhocal sa bhosca. Is féidir le faisnéis aitheanta"
 "is eile an tslándáil a chur i mbaol."
 
-#: ../../../app/views/pushes/_form.html.erb:213
-#: ../../../app/views/pushes/_qr_form.html.erb:195
+#: ../../../app/views/pushes/_form.html.erb:215
+#: ../../../app/views/pushes/_qr_form.html.erb:197
 msgid ""
 "All passwords are encrypted prior to storage and are available to only those w"
 "ith the secret link. Once expired, encrypted passwords are unequivocally delet"
@@ -3252,17 +3289,17 @@ msgstr "Atreorú URL"
 msgid "Enter the URL to redirect to..."
 msgstr "Cuir isteach an URL le hathsheoladh chuici..."
 
-#: ../../../app/views/pushes/_url_form.html.erb:93
+#: ../../../app/views/pushes/_url_form.html.erb:95
 msgid "Helps to avoid chat systems and URL scanners from eating up redirects."
 msgstr ""
 "Cabhraíonn sé le córais comhrá agus scanóirí URL a sheachaint ó atreoruithe a "
 "ithe."
 
-#: ../../../app/views/pushes/_url_form.html.erb:130
+#: ../../../app/views/pushes/_url_form.html.erb:132
 msgid "A secret URL will be generated that will redirect to the URL specified."
 msgstr "Ginfear URL rúnda a atreoróidh chuig an URL sonraithe."
 
-#: ../../../app/views/pushes/_url_form.html.erb:131
+#: ../../../app/views/pushes/_url_form.html.erb:133
 msgid "Upon expiration, the push URL will be deleted entirely."
 msgstr "Nuair a bheidh an dáta éaga, scriosfar an URL brúite go hiomlán."
 
@@ -4324,3 +4361,61 @@ msgstr "Ní mór %{name} a bheith idir %{min} agus %{max}."
 #: ../../../lib/pwpush/generator/wordlists.rb:29
 msgid "Word list missing for %{language}"
 msgstr "Liosta focal ar iarraidh le haghaidh %{language}"
+
+#: ../../../lib/pwpush/multipart/session.rb:25
+#: ../../../lib/pwpush/multipart/session.rb:27
+msgid "File size is invalid."
+msgstr "Tá méid an chomhaid neamhbhailí."
+
+#: ../../../lib/pwpush/multipart/session.rb:33
+msgid "A filename is required."
+msgstr "Tá ainm comhaid ag teastáil."
+
+#: ../../../lib/pwpush/multipart/session.rb:70
+msgid "Could not start the upload. Please try again."
+msgstr "Níorbh fhéidir an t-uaslódáil a thosú. Déan iarracht arís."
+
+#: ../../../lib/pwpush/multipart/session.rb:77
+#: ../../../lib/pwpush/multipart/session.rb:81
+#: ../../../lib/pwpush/multipart/session.rb:109
+#: ../../../lib/pwpush/multipart/session.rb:111
+msgid "Upload not found."
+msgstr "Níor aimsíodh an uaslódáil."
+
+#: ../../../lib/pwpush/multipart/session.rb:110
+msgid "This upload has already been attached."
+msgstr "Tá an uaslódáil seo ceangailte cheana féin."
+
+#: ../../../lib/pwpush/multipart/session.rb:146
+msgid "No parts were requested."
+msgstr "Níor iarradh aon chodanna."
+
+#: ../../../lib/pwpush/multipart/session.rb:147
+msgid "Too many parts requested at once."
+msgstr "An iomarca páirteanna iarrtha ag an am céanna."
+
+#: ../../../lib/pwpush/multipart/session.rb:167
+msgid "Part numbers are invalid."
+msgstr "Tá uimhreacha páirte neamhbhailí."
+
+#: ../../../lib/pwpush/multipart/session.rb:190
+msgid "Could not complete the upload. Please try again."
+msgstr "Níorbh fhéidir an uaslódáil a chríochnú. Déan iarracht arís."
+
+#: ../../../lib/pwpush/multipart/session.rb:205
+msgid "Part number is out of range."
+msgstr "Tá uimhir na coda lasmuigh den raon."
+
+#: ../../../lib/pwpush/multipart/session.rb:218
+msgid "Uploaded parts are invalid."
+msgstr "Tá na codanna uaslódáilte neamhbhailí."
+
+#: ../../../lib/pwpush/multipart/session.rb:227
+msgid "The uploaded file does not match the expected size."
+msgstr "Níl an comhad uaslódáilte den mhéid a bhfuiltear ag súil leis."
+
+#: ../../../lib/pwpush/multipart/session.rb:266
+#: ../../../lib/pwpush/multipart/session.rb:269
+#: ../../../lib/pwpush/multipart/session.rb:270
+msgid "Uploaded parts are incomplete."
+msgstr "Tá na codanna uaslódáilte neamhiomlán."

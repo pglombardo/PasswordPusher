@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pwpush-oss 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-11-29 16:58+0100\n"
-"PO-Revision-Date: 2026-11-29 15:58+0000\n"
+"POT-Creation-Date: 2026-12-05 16:29+0100\n"
+"PO-Revision-Date: 2026-12-05 15:29+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Icelandic\n"
 "Language: is\n"
@@ -80,6 +80,22 @@ msgstr ""
 "Tvíþátta auðkenning er nauðsynleg. Vinsamlegast settu hana upp til að halda áf"
 "ram."
 
+#: ../../../app/controllers/multipart_uploads_controller.rb:13
+#: ../../../app/controllers/multipart_uploads_controller.rb:18
+msgid "Too many requests. Please try again in a minute."
+msgstr "Of margar beiðnir. Reyndu aftur eftir smástund."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:59
+#: ../../../app/controllers/pushes_controller.rb:558
+#: ../../../app/models/push.rb:341
+msgid "File pushes are disabled."
+msgstr "Skráaflutningar eru óvirkir."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../lib/pwpush/multipart/session.rb:85
+msgid "Multipart uploads are not available."
+msgstr "Ekki er hægt að hlaða upp mörgum hlutum."
+
 #: ../../../app/controllers/pushes_controller.rb:109
 msgid ""
 "That passphrase is incorrect.  Please try again or contact the person or organ"
@@ -106,7 +122,7 @@ msgid "must be at least %{count} (views already consumed + 1)."
 msgstr "verður að vera að minnsta kosti %{count} (áhorf þegar notað + 1)."
 
 #: ../../../app/controllers/pushes_controller.rb:242
-#: ../../../app/models/push.rb:128
+#: ../../../app/models/push.rb:129
 msgid "You can only attach up to %{count} files per push."
 msgstr "Þú getur aðeins hengt allt að %{count} skrár við hverja ýtingu."
 
@@ -160,20 +176,15 @@ msgstr "Mælaborðið fyrir ýtingu er ekki tiltækt þegar innskráningar eru �
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "Skráaflutningar eru ekki tiltækir þegar innskráningar eru óvirkar."
 
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:319
-msgid "File pushes are disabled."
-msgstr "Skráaflutningar eru óvirkir."
-
 #: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:323
+#: ../../../app/models/push.rb:345
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "Vefslóðasendingar eru óvirkar."
 
 #: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:327
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -369,29 +380,33 @@ msgstr ""
 "Þú getur sent allt að %{count} netföngum tilkynningu og þú hefur þegar sent tö"
 "lvupóst til %{total_count} viðtakenda"
 
-#: ../../../app/models/push.rb:149 ../../../app/models/push.rb:167
-#: ../../../app/models/push.rb:181
+#: ../../../app/models/push.rb:153
+msgid "File upload is incomplete."
+msgstr "Skráarupphleðslu er ólokið."
+
+#: ../../../app/models/push.rb:171 ../../../app/models/push.rb:189
+#: ../../../app/models/push.rb:203
 msgid "Payload is required."
 msgstr "Nauðsynlegt er að nota farm."
 
-#: ../../../app/models/push.rb:154
+#: ../../../app/models/push.rb:176
 msgid "The payload is too large.  You can only push up to %{count} bytes."
 msgstr "Burðargetan er of stór. Þú getur aðeins ýtt upp í %{count} bæti."
 
-#: ../../../app/models/push.rb:164 ../../../test/models/url_test.rb:68
+#: ../../../app/models/push.rb:186 ../../../test/models/url_test.rb:68
 #: ../../../test/models/url_test.rb:78 ../../../test/models/url_test.rb:88
 msgid "must be a valid HTTP or HTTPS URL."
 msgstr "verður að vera gild HTTP- eða HTTPS-slóð."
 
-#: ../../../app/models/push.rb:178
+#: ../../../app/models/push.rb:200
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr "Hleðsla QR kóðans er of stór. Þú getur aðeins ýtt upp í %{count} bæti."
 
-#: ../../../app/models/push.rb:370
+#: ../../../app/models/push.rb:392
 msgid "are not available for expired pushes"
 msgstr "eru ekki tiltæk fyrir útrunnar auglýsingar"
 
-#: ../../../app/models/push.rb:371
+#: ../../../app/models/push.rb:393
 msgid "is not available for expired pushes"
 msgstr "er ekki í boði fyrir útrunnar auglýsingar"
 
@@ -2883,13 +2898,13 @@ msgid "Securely Send Files"
 msgstr "Sendu skrár á öruggan hátt"
 
 #: ../../../app/views/pushes/_files_form.html.erb:10
-#: ../../../app/views/pushes/_files_form.html.erb:151
+#: ../../../app/views/pushes/_files_form.html.erb:162
 #: ../../../app/views/pushes/_form.html.erb:10
-#: ../../../app/views/pushes/_form.html.erb:184
+#: ../../../app/views/pushes/_form.html.erb:186
 #: ../../../app/views/pushes/_qr_form.html.erb:10
-#: ../../../app/views/pushes/_qr_form.html.erb:166
+#: ../../../app/views/pushes/_qr_form.html.erb:168
 #: ../../../app/views/pushes/_url_form.html.erb:10
-#: ../../../app/views/pushes/_url_form.html.erb:102
+#: ../../../app/views/pushes/_url_form.html.erb:104
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:143
 msgid "Save"
 msgstr "Vista"
@@ -2913,110 +2928,132 @@ msgstr "Ertu viss um að þú viljir eyða þessari skrá?"
 msgid "Add Files..."
 msgstr "Bæta við skrám..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:76
+#: ../../../app/views/pushes/_files_form.html.erb:70
+msgid "Cancel upload"
+msgstr "Hætta við upphleðslu"
+
+#: ../../../app/views/pushes/_files_form.html.erb:71
+msgid "Uploading..."
+msgstr "Hleður upp..."
+
+#: ../../../app/views/pushes/_files_form.html.erb:85
 msgid "You can upload up to %{count} files per push."
 msgstr "Þú getur hlaðið upp að %{count} skrám fyrir hvern push."
 
-#: ../../../app/views/pushes/_files_form.html.erb:78
+#: ../../../app/views/pushes/_files_form.html.erb:87
 msgid "Maximum size per file is %{size}."
 msgstr "Hámarksstærð á skrá er %{size}."
 
-#: ../../../app/views/pushes/_files_form.html.erb:84
+#: ../../../app/views/pushes/_files_form.html.erb:93
 #: ../../../app/views/pushes/_form.html.erb:118
 #: ../../../app/views/pushes/_qr_form.html.erb:98
 #: ../../../app/views/pushes/_url_form.html.erb:42
 msgid "Expire secret link and delete after:"
 msgstr "Renna út leynilegan hlekk og eyða eftir:"
 
-#: ../../../app/views/pushes/_files_form.html.erb:118
-#: ../../../app/views/pushes/_form.html.erb:151
-#: ../../../app/views/pushes/_qr_form.html.erb:131
-#: ../../../app/views/pushes/_url_form.html.erb:77
+#: ../../../app/views/pushes/_files_form.html.erb:96
+#: ../../../app/views/pushes/_form.html.erb:121
+#: ../../../app/views/pushes/_qr_form.html.erb:101
+#: ../../../app/views/pushes/_url_form.html.erb:45
+msgid "Expiration in days"
+msgstr "Gildistími í dögum"
+
+#: ../../../app/views/pushes/_files_form.html.erb:114
+#: ../../../app/views/pushes/_form.html.erb:138
+#: ../../../app/views/pushes/_qr_form.html.erb:118
+#: ../../../app/views/pushes/_url_form.html.erb:63
+msgid "Expiration in views"
+msgstr "Gildistími í áhorfum"
+
+#: ../../../app/views/pushes/_files_form.html.erb:129
+#: ../../../app/views/pushes/_form.html.erb:153
+#: ../../../app/views/pushes/_qr_form.html.erb:133
+#: ../../../app/views/pushes/_url_form.html.erb:79
 #: ../../../app/views/pushes/print_preview.html.erb:16
 msgid "(whichever comes first)"
 msgstr "(hvort sem kemur á undan)"
 
-#: ../../../app/views/pushes/_files_form.html.erb:132
-#: ../../../app/views/pushes/_form.html.erb:165
-#: ../../../app/views/pushes/_qr_form.html.erb:146
-#: ../../../app/views/pushes/_url_form.html.erb:92
+#: ../../../app/views/pushes/_files_form.html.erb:143
+#: ../../../app/views/pushes/_form.html.erb:167
+#: ../../../app/views/pushes/_qr_form.html.erb:148
+#: ../../../app/views/pushes/_url_form.html.erb:94
 msgid "Use a 1-click retrieval step"
 msgstr "Notaðu 1-smella endurheimtarskref"
 
-#: ../../../app/views/pushes/_files_form.html.erb:133
-#: ../../../app/views/pushes/_form.html.erb:166
-#: ../../../app/views/pushes/_qr_form.html.erb:147
+#: ../../../app/views/pushes/_files_form.html.erb:144
+#: ../../../app/views/pushes/_form.html.erb:168
+#: ../../../app/views/pushes/_qr_form.html.erb:149
 #: ../../../app/views/pushes/audit.html.erb:70
 msgid "Helps to avoid chat systems and URL scanners from eating up views."
 msgstr ""
 "Hjálpar til við að koma í veg fyrir að spjallkerfi og vefslóðaskannar éti upp "
 "skoðanir."
 
-#: ../../../app/views/pushes/_files_form.html.erb:141
-#: ../../../app/views/pushes/_form.html.erb:174
-#: ../../../app/views/pushes/_qr_form.html.erb:156
+#: ../../../app/views/pushes/_files_form.html.erb:152
+#: ../../../app/views/pushes/_form.html.erb:176
+#: ../../../app/views/pushes/_qr_form.html.erb:158
 msgid "Allow immediate deletion"
 msgstr "Leyfa tafarlausa eyðingu"
 
-#: ../../../app/views/pushes/_files_form.html.erb:142
-#: ../../../app/views/pushes/_form.html.erb:175
-#: ../../../app/views/pushes/_qr_form.html.erb:157
+#: ../../../app/views/pushes/_files_form.html.erb:153
+#: ../../../app/views/pushes/_form.html.erb:177
+#: ../../../app/views/pushes/_qr_form.html.erb:159
 msgid "Allow users to delete this push once retrieved."
 msgstr "Leyfa notendum að eyða þessu ýti þegar það hefur verið sótt."
 
-#: ../../../app/views/pushes/_files_form.html.erb:151
-#: ../../../app/views/pushes/_form.html.erb:184
-#: ../../../app/views/pushes/_qr_form.html.erb:166
-#: ../../../app/views/pushes/_url_form.html.erb:102
+#: ../../../app/views/pushes/_files_form.html.erb:162
+#: ../../../app/views/pushes/_form.html.erb:186
+#: ../../../app/views/pushes/_qr_form.html.erb:168
+#: ../../../app/views/pushes/_url_form.html.erb:104
 msgid "the above settings as the page default."
 msgstr "ofangreindar stillingar sem sjálfgefnar síðu."
 
-#: ../../../app/views/pushes/_files_form.html.erb:161
-#: ../../../app/views/pushes/_files_form.html.erb:184
-#: ../../../app/views/pushes/_form.html.erb:194
-#: ../../../app/views/pushes/_form.html.erb:204
-#: ../../../app/views/pushes/_qr_form.html.erb:176
-#: ../../../app/views/pushes/_qr_form.html.erb:186
-#: ../../../app/views/pushes/_url_form.html.erb:112
-#: ../../../app/views/pushes/_url_form.html.erb:122
+#: ../../../app/views/pushes/_files_form.html.erb:172
+#: ../../../app/views/pushes/_files_form.html.erb:195
+#: ../../../app/views/pushes/_form.html.erb:196
+#: ../../../app/views/pushes/_form.html.erb:206
+#: ../../../app/views/pushes/_qr_form.html.erb:178
+#: ../../../app/views/pushes/_qr_form.html.erb:188
+#: ../../../app/views/pushes/_url_form.html.erb:114
+#: ../../../app/views/pushes/_url_form.html.erb:124
 msgid "Optional"
 msgstr "Valfrjálst"
 
-#: ../../../app/views/pushes/_files_form.html.erb:164
-#: ../../../app/views/pushes/_form.html.erb:197
-#: ../../../app/views/pushes/_qr_form.html.erb:179
-#: ../../../app/views/pushes/_url_form.html.erb:115
+#: ../../../app/views/pushes/_files_form.html.erb:175
+#: ../../../app/views/pushes/_form.html.erb:199
+#: ../../../app/views/pushes/_qr_form.html.erb:181
+#: ../../../app/views/pushes/_url_form.html.erb:117
 msgid "A name shown in the dashboard, notifications and emails."
 msgstr "Nafn sem birtist á mælaborðinu, í tilkynningum og tölvupósti."
 
-#: ../../../app/views/pushes/_files_form.html.erb:169
+#: ../../../app/views/pushes/_files_form.html.erb:180
 msgid "Message"
 msgstr "Skilaboð"
 
-#: ../../../app/views/pushes/_files_form.html.erb:172
+#: ../../../app/views/pushes/_files_form.html.erb:183
 msgid "Optional: A message to be included with the push"
 msgstr "Valfrjálst: Skilaboð sem fylgja með ýtunni"
 
-#: ../../../app/views/pushes/_files_form.html.erb:176
+#: ../../../app/views/pushes/_files_form.html.erb:187
 msgid "Encrypted and visible to the receiving party"
 msgstr "Dulkóðuð og sýnileg fyrir móttökuaðila"
 
-#: ../../../app/views/pushes/_files_form.html.erb:181
-#: ../../../app/views/pushes/_form.html.erb:201
-#: ../../../app/views/pushes/_qr_form.html.erb:183
-#: ../../../app/views/pushes/_url_form.html.erb:119
+#: ../../../app/views/pushes/_files_form.html.erb:192
+#: ../../../app/views/pushes/_form.html.erb:203
+#: ../../../app/views/pushes/_qr_form.html.erb:185
+#: ../../../app/views/pushes/_url_form.html.erb:121
 #: ../../../app/views/pushes/index.html.erb:35
 msgid "Note"
 msgstr "Athugið"
 
-#: ../../../app/views/pushes/_files_form.html.erb:187
-#: ../../../app/views/pushes/_form.html.erb:207
-#: ../../../app/views/pushes/_qr_form.html.erb:189
-#: ../../../app/views/pushes/_url_form.html.erb:125
+#: ../../../app/views/pushes/_files_form.html.erb:198
+#: ../../../app/views/pushes/_form.html.erb:209
+#: ../../../app/views/pushes/_qr_form.html.erb:191
+#: ../../../app/views/pushes/_url_form.html.erb:127
 msgid "Encrypted and visible only to you"
 msgstr "Dulkóðuð og aðeins sýnileg þér"
 
-#: ../../../app/views/pushes/_files_form.html.erb:192
+#: ../../../app/views/pushes/_files_form.html.erb:203
 msgid ""
 "Once expired, all files and content of the push will be deleted immediately an"
 "d entirely."
@@ -3024,36 +3061,36 @@ msgstr ""
 "Þegar útrunninn er, verður öllum skrám og innihaldi ýtunnar eytt strax og algj"
 "örlega."
 
-#: ../../../app/views/pushes/_files_form.html.erb:193
-#: ../../../app/views/pushes/_url_form.html.erb:131
+#: ../../../app/views/pushes/_files_form.html.erb:204
+#: ../../../app/views/pushes/_url_form.html.erb:133
 msgid "An audit log of activity will be available."
 msgstr "Endurskoðunarskrá yfir virkni verður tiltæk."
 
-#: ../../../app/views/pushes/_files_form.html.erb:202
-#: ../../../app/views/pushes/_form.html.erb:222
-#: ../../../app/views/pushes/_qr_form.html.erb:204
-#: ../../../app/views/pushes/_url_form.html.erb:140
+#: ../../../app/views/pushes/_files_form.html.erb:213
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Updating..."
 msgstr "Uppfærir..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:202
-#: ../../../app/views/pushes/_form.html.erb:222
-#: ../../../app/views/pushes/_qr_form.html.erb:204
-#: ../../../app/views/pushes/_url_form.html.erb:140
+#: ../../../app/views/pushes/_files_form.html.erb:213
+#: ../../../app/views/pushes/_form.html.erb:224
+#: ../../../app/views/pushes/_qr_form.html.erb:206
+#: ../../../app/views/pushes/_url_form.html.erb:142
 msgid "Update Push"
 msgstr "Uppfæra Push"
 
-#: ../../../app/views/pushes/_files_form.html.erb:204
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
+#: ../../../app/views/pushes/_files_form.html.erb:215
+#: ../../../app/views/pushes/_form.html.erb:226
+#: ../../../app/views/pushes/_qr_form.html.erb:208
+#: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Pushing..."
 msgstr "Að ýta..."
 
-#: ../../../app/views/pushes/_files_form.html.erb:204
-#: ../../../app/views/pushes/_form.html.erb:224
-#: ../../../app/views/pushes/_qr_form.html.erb:206
-#: ../../../app/views/pushes/_url_form.html.erb:142
+#: ../../../app/views/pushes/_files_form.html.erb:215
+#: ../../../app/views/pushes/_form.html.erb:226
+#: ../../../app/views/pushes/_qr_form.html.erb:208
+#: ../../../app/views/pushes/_url_form.html.erb:144
 msgid "Push It!"
 msgstr "Ýttu á það!"
 
@@ -3113,8 +3150,8 @@ msgstr "Búðu til lykilorð"
 msgid "Configure Generator"
 msgstr "Stilla rafall"
 
-#: ../../../app/views/pushes/_form.html.erb:212
-#: ../../../app/views/pushes/_qr_form.html.erb:194
+#: ../../../app/views/pushes/_form.html.erb:214
+#: ../../../app/views/pushes/_qr_form.html.erb:196
 msgid ""
 "Tip: Only enter a password into the box. Other identifying information can com"
 "promise security."
@@ -3122,8 +3159,8 @@ msgstr ""
 "Ráð: Sláðu aðeins inn lykilorð í reitinn. Aðrar persónugreinanlegar upplýsinga"
 "r geta ógnað öryggi."
 
-#: ../../../app/views/pushes/_form.html.erb:213
-#: ../../../app/views/pushes/_qr_form.html.erb:195
+#: ../../../app/views/pushes/_form.html.erb:215
+#: ../../../app/views/pushes/_qr_form.html.erb:197
 msgid ""
 "All passwords are encrypted prior to storage and are available to only those w"
 "ith the secret link. Once expired, encrypted passwords are unequivocally delet"
@@ -3193,17 +3230,17 @@ msgstr "Tilvísun vefslóðar"
 msgid "Enter the URL to redirect to..."
 msgstr "Sláðu inn slóðina til að beina á..."
 
-#: ../../../app/views/pushes/_url_form.html.erb:93
+#: ../../../app/views/pushes/_url_form.html.erb:95
 msgid "Helps to avoid chat systems and URL scanners from eating up redirects."
 msgstr ""
 "Hjálpar til við að forðast að spjallkerfi og vefslóðaskannar éti upp tilvísani"
 "r."
 
-#: ../../../app/views/pushes/_url_form.html.erb:130
+#: ../../../app/views/pushes/_url_form.html.erb:132
 msgid "A secret URL will be generated that will redirect to the URL specified."
 msgstr "Leynileg vefslóð verður búin til sem vísar á tilgreinda vefslóð."
 
-#: ../../../app/views/pushes/_url_form.html.erb:131
+#: ../../../app/views/pushes/_url_form.html.erb:133
 msgid "Upon expiration, the push URL will be deleted entirely."
 msgstr "Þegar það rennur út verður ýtt vefslóðinni eytt að öllu leyti."
 
@@ -4248,3 +4285,61 @@ msgstr "%{name} verður að vera á milli %{min} og %{max}."
 #: ../../../lib/pwpush/generator/wordlists.rb:29
 msgid "Word list missing for %{language}"
 msgstr "Orðalisti vantar fyrir %{language}"
+
+#: ../../../lib/pwpush/multipart/session.rb:25
+#: ../../../lib/pwpush/multipart/session.rb:27
+msgid "File size is invalid."
+msgstr "Skráarstærðin er ógild."
+
+#: ../../../lib/pwpush/multipart/session.rb:33
+msgid "A filename is required."
+msgstr "Skráarnafn er krafist."
+
+#: ../../../lib/pwpush/multipart/session.rb:70
+msgid "Could not start the upload. Please try again."
+msgstr "Ekki tókst að hefja upphleðsluna. Reyndu aftur."
+
+#: ../../../lib/pwpush/multipart/session.rb:77
+#: ../../../lib/pwpush/multipart/session.rb:81
+#: ../../../lib/pwpush/multipart/session.rb:109
+#: ../../../lib/pwpush/multipart/session.rb:111
+msgid "Upload not found."
+msgstr "Upphleðsla fannst ekki."
+
+#: ../../../lib/pwpush/multipart/session.rb:110
+msgid "This upload has already been attached."
+msgstr "Þessi upphleðsla hefur þegar verið hengd við."
+
+#: ../../../lib/pwpush/multipart/session.rb:146
+msgid "No parts were requested."
+msgstr "Ekki var óskað eftir neinum varahlutum."
+
+#: ../../../lib/pwpush/multipart/session.rb:147
+msgid "Too many parts requested at once."
+msgstr "Of margir hlutar óskað eftir í einu."
+
+#: ../../../lib/pwpush/multipart/session.rb:167
+msgid "Part numbers are invalid."
+msgstr "Hlutanúmerin eru ógild."
+
+#: ../../../lib/pwpush/multipart/session.rb:190
+msgid "Could not complete the upload. Please try again."
+msgstr "Ekki tókst að ljúka upphleðslunni. Reyndu aftur."
+
+#: ../../../lib/pwpush/multipart/session.rb:205
+msgid "Part number is out of range."
+msgstr "Hlutanúmer er utan gildissviðs."
+
+#: ../../../lib/pwpush/multipart/session.rb:218
+msgid "Uploaded parts are invalid."
+msgstr "Innfluttir hlutar eru ógildir."
+
+#: ../../../lib/pwpush/multipart/session.rb:227
+msgid "The uploaded file does not match the expected size."
+msgstr "Skráin sem hlaðið var upp er ekki með þeirri stærð sem búist var við."
+
+#: ../../../lib/pwpush/multipart/session.rb:266
+#: ../../../lib/pwpush/multipart/session.rb:269
+#: ../../../lib/pwpush/multipart/session.rb:270
+msgid "Uploaded parts are incomplete."
+msgstr "Innfluttir hlutar eru ófullkomnir."
