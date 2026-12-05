@@ -14,6 +14,14 @@ Rails.application.routes.draw do
     draw :pushes
     draw :pwp_api
 
+    # S3-compatible browser multipart uploads. Auth is enforced in the
+    # controller (same rules as creating a file push). Other storage backends
+    # 404 these endpoints and keep the existing Active Storage direct-upload path.
+    post "/pfb/multipart_uploads", to: "multipart_uploads#create", as: :multipart_uploads
+    post "/pfb/multipart_uploads/parts", to: "multipart_uploads#parts", as: :parts_multipart_uploads
+    post "/pfb/multipart_uploads/complete", to: "multipart_uploads#complete", as: :complete_multipart_uploads
+    post "/pfb/multipart_uploads/abort", to: "multipart_uploads#abort", as: :abort_multipart_uploads
+
     get "/pages/*id" => "pages#show", :as => :page, :format => false
 
     mount Mailbin::Engine => :mailbin if Rails.env.development?

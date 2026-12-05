@@ -36,7 +36,7 @@ class FormAccessibilityLabelsTest < ApplicationSystemTestCase
   test "secret URL copy button has an accessible name" do
     visit preview_push_path(@push, locale: "en")
 
-    button = find("button[data-action='click->copy#miniCopyToClipboard']")
+    button = find("#secret_url ~ button[data-action='click->copy#miniCopyToClipboard']")
     assert_equal "Copy to Clipboard", button["aria-label"]
     assert_nil button["alt"]
   end

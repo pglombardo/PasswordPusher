@@ -8,7 +8,7 @@ The example `nginx.conf` is sized for the default `PWP__FILES__MAX_FILE_SIZE=100
 - `proxy_request_buffering off` — stream the upload to Password Pusher instead of spooling it on the proxy.
 - `client_body_timeout`, `proxy_connect_timeout`, `proxy_send_timeout`, and `proxy_read_timeout` of 3600s — large transfers can sit idle between chunks.
 
-Web **direct uploads** to S3, GCS, or Azure go from the browser to the storage provider. Those PUTs do not pass through this proxy, so nginx body limits only affect:
+Web **direct uploads** to S3, GCS, or Azure go from the browser to the storage provider. S3-compatible backends also PUT file **parts** (multipart) to the bucket. Those PUTs do not pass through this proxy, so nginx body limits only affect:
 
 - local disk storage (`PWP__FILES__STORAGE=local`)
 - JSON API file attachments (the file is in the app request body)

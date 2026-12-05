@@ -259,13 +259,54 @@ File pushes accept up to **100GB per file** by default (`PWP__FILES__MAX_FILE_SI
 
 Signed **download** URLs expire after 5 minutes (`PWP__FILES__BLOB_URLS_EXPIRE_IN`). Signed **upload** URLs expire after 1 hour (`PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN`) so large PUTs can finish. Longer download URLs help big downloads complete; they also leave a leaked link valid longer.
 
+**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), retries failed parts, and can resume within the same page session. Files smaller than the part size keep the existing single PUT. Local disk, Google Cloud Storage, and Azure Blob are unchanged.
+
+S3-compatible buckets need CORS so the browser can PUT parts and read the `ETag` used to complete the upload:
+
+```json
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://pwpush.example.com"],
+      "AllowedMethods": ["PUT", "HEAD", "GET"],
+      "AllowedHeaders": ["*"],
+      "ExposeHeaders": ["ETag", "etag"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+}
+```
+
+Also add a lifecycle rule that aborts incomplete multipart uploads (for example after 1 day) so cancelled or abandoned uploads do not remain in the bucket:
+
+```json
+{
+  "Rules": [
+    {
+      "ID": "abort-incomplete-multipart-uploads",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "" },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}
+```
+
+MinIO example (`mc` against alias `pwpush`):
+
+```bash
+mc mb --ignore-existing pwpush/pwpush-files
+mc cors set pwpush/pwpush-files cors.json
+mc ilm import pwpush/pwpush-files < lifecycle.json
+```
+
 A reverse proxy in front of Puma/Thruster must allow the body through:
 
-- nginx: `client_max_body_size` is the whole request (not each file; the nginx default is 1MB). The example uses `1024G` (nginx has no `T` suffix) so 10 × 100GB API uploads plus multipart overhead fit. Also set `proxy_request_buffering off` and long `proxy_*_timeout` / `client_body_timeout` values. See [containers/examples/pwpush-and-nginx](containers/examples/pwpush-and-nginx).
+- nginx: `client_max_body_size` is the whole request (not each file; the nginx default is 1MB). The example uses `1024G` (nginx has no `T` suffix) so 10 × 100GB API uploads plus multipart overhead fit. Also set `proxy_request_buffering off` and long `proxy_*_timeout` / `client_body_timeout` values. See [containers/examples/pwpush-and-nginx](containers/examples/pwpush-and-nginx). Direct-to-bucket multipart PUTs do not pass through nginx.
 - Thruster (`bin/web`): raise `HTTP_IDLE_TIMEOUT`, `HTTP_READ_TIMEOUT`, and `HTTP_WRITE_TIMEOUT` (defaults 60/30/30 seconds). `MAX_REQUEST_BODY=0` is already unlimited.
 - Cloudflare: typical plans cap HTTP request bodies at 100MB. Direct uploads to S3, GCS, or Azure PUT to the bucket host and skip that cap; local-disk and JSON API uploads that pass through Cloudflare do not.
 
-Azure Blob direct uploads need `azure-blob` 0.10+ (already in this repo). That gem signs SAS URLs as `sv=2024-05-04`, which raises the Put Blob cap from 256MB to 5000 MiB. Larger Azure files still need multipart uploads.
+Azure Blob direct uploads need `azure-blob` 0.10+ (already in this repo). That gem signs SAS URLs as `sv=2024-05-04`, which raises the Put Blob cap from 256MB to 5000 MiB. Larger Azure files still need a later multipart phase.
 
 ### Local development
 

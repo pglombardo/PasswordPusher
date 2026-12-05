@@ -59,7 +59,16 @@
                          data-multi-upload-max-files-value="<%= @push.settings_for_kind.max_file_uploads %>"
                          data-multi-upload-max-file-size-value="<%= Pwpush::FileLimits.max_file_size_bytes.to_i %>"
                          data-multi-upload-max-file-size-label-value="<%= Pwpush::FileLimits.human_max_file_size %>"
-                         data-multi-upload-file-too-large-message-value="<%= Pwpush::FileLimits.too_large_message_template %>">
+                         data-multi-upload-file-too-large-message-value="<%= Pwpush::FileLimits.too_large_message_template %>"
+                         data-multi-upload-multipart-enabled-value="<%= Pwpush::Multipart.available? %>"
+                         data-multi-upload-part-size-value="<%= Pwpush::Multipart.available? ? Pwpush::Multipart.part_size_bytes : 0 %>"
+                         data-multi-upload-concurrency-value="<%= Pwpush::Multipart.available? ? Pwpush::Multipart.concurrency : 4 %>"
+                         data-multi-upload-create-url-value="<%= multipart_uploads_path %>"
+                         data-multi-upload-parts-url-value="<%= parts_multipart_uploads_path %>"
+                         data-multi-upload-complete-url-value="<%= complete_multipart_uploads_path %>"
+                         data-multi-upload-abort-url-value="<%= abort_multipart_uploads_path %>"
+                         data-multi-upload-cancel-label-value="<%= _('Cancel upload') %>"
+                         data-multi-upload-uploading-label-value="<%= _('Uploading...') %>">
                         <div id="file-size-error" class="alert alert-danger d-none" role="alert"></div>
                         <div id="selected-files" data-multi-upload-target="files" class="list-group"></div>
                         <div class="file my-3">

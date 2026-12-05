@@ -22,6 +22,7 @@ class Push < ApplicationRecord
   validate :check_payload_for_text, if: :text?
   validate :check_files_for_file, if: :file?
   validate :check_file_sizes
+  validate :check_multipart_blobs
   validate :check_payload_for_url, if: :url?
   validate :check_payload_for_qr, if: :qr?
 
@@ -139,6 +140,27 @@ class Push < ApplicationRecord
 
       errors.add(:files, Pwpush::FileLimits.too_large_message(filename: blob.filename.to_s))
     end
+  end
+
+  def check_multipart_blobs
+    files.attachments.reject(&:persisted?).each do |attachment|
+      blob = attachment.blob
+      next unless multipart_blob?(blob)
+
+      completed = ActiveModel::Type::Boolean.new.cast(blob.metadata[Pwpush::Multipart::COMPLETED_METADATA_KEY])
+      owner_id = blob.metadata[Pwpush::Multipart::USER_METADATA_KEY].to_s
+      unless completed && user.present? && owner_id == user.id.to_s
+        errors.add(:files, I18n._("File upload is incomplete."))
+      end
+    end
+  end
+
+  def multipart_blob?(blob)
+    return false unless blob
+
+    blob.metadata[Pwpush::Multipart::USER_METADATA_KEY].present? ||
+      blob.metadata[Pwpush::Multipart::UPLOAD_ID_METADATA_KEY].present? ||
+      blob.metadata.key?(Pwpush::Multipart::COMPLETED_METADATA_KEY)
   end
 
   def check_payload_for_text

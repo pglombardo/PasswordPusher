@@ -6,6 +6,10 @@ local:
   service: Disk
   root: <%= Rails.root.join("storage") %>
 
+# S3-compatible services (amazon, minio, and the providers below) support
+# browser multipart uploads. Configure bucket CORS for PUT and HEAD from the
+# Password Pusher origin, ExposeHeaders ETag, and a lifecycle rule that aborts
+# incomplete multipart uploads. See README "Large file uploads".
 amazon:
   service: S3
   endpoint: <%= Settings.files.s3.endpoint %>

@@ -17,5 +17,6 @@ pin "clipboard" # @2.0.11
 pin "js-cookie" # @3.0.8
 pin "local-time" # @3.0.3
 pin "local_time_locales", to: "local_time_locales.js"
+pin "multipart_upload", to: "multipart_upload.js"
 pin "spoiler_alert", to: "spoiler_alert.js"
 pin "@popperjs/core", to: "@popperjs--core--esm.js" # @2.11.8
