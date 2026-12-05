@@ -94,6 +94,7 @@ class MultipartUploadsControllerTest < ActionDispatch::IntegrationTest
       assert signed["parts"][0]["url"].include?("partNumber=1")
       assert_equal 2, @backend.signed_parts.size
 
+      @backend.next_content_length = 20.megabytes
       post complete_multipart_uploads_url, params: {
         signed_id: created["signed_id"],
         parts: [
@@ -140,6 +141,67 @@ class MultipartUploadsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_equal 0, @backend.completed.size
+  end
+
+  def test_another_user_cannot_sign_parts
+    sign_in @user
+
+    created = nil
+    with_multipart do
+      post multipart_uploads_url, params: valid_create_params, as: :json
+      created = JSON.parse(@response.body)
+    end
+
+    sign_out @user
+    sign_in @other
+
+    with_multipart do
+      post parts_multipart_uploads_url, params: {
+        signed_id: created["signed_id"],
+        part_numbers: [1]
+      }, as: :json
+    end
+
+    assert_response :not_found
+    assert_equal 0, @backend.signed_parts.size
+  end
+
+  def test_another_user_cannot_abort_the_upload
+    sign_in @user
+
+    created = nil
+    with_multipart do
+      post multipart_uploads_url, params: valid_create_params, as: :json
+      created = JSON.parse(@response.body)
+    end
+
+    sign_out @user
+    sign_in @other
+
+    with_multipart do
+      post abort_multipart_uploads_url, params: {signed_id: created["signed_id"]}, as: :json
+    end
+
+    assert_response :not_found
+    assert_equal 0, @backend.aborted.size
+    assert ActiveStorage::Blob.find_signed(created["signed_id"])
+  end
+
+  def test_create_is_rate_limited_per_user
+    sign_in @user
+
+    with_multipart do
+      30.times do
+        post multipart_uploads_url, params: valid_create_params, as: :json
+        assert_response :created
+      end
+
+      post multipart_uploads_url, params: valid_create_params, as: :json
+    end
+
+    assert_response :too_many_requests
+    body = JSON.parse(@response.body)
+    assert_match(/Too many requests/, body["error"])
   end
 
   def test_another_user_cannot_complete_the_upload
