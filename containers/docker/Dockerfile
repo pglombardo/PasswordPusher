@@ -148,8 +148,7 @@ RUN rm -rf ${APP_ROOT}/.do \
       ${APP_ROOT}/app.json \
       ${APP_ROOT}/bin/move_up_stable_tag.sh \
       ${APP_ROOT}/containers \
-      ${APP_ROOT}/test \
-      ${APP_ROOT}/ct.yaml
+      ${APP_ROOT}/test
 
 RUN touch /opt/PasswordPusher/.env.production && chown pwpusher:pwpusher /opt/PasswordPusher/.env.production
 

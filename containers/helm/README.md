@@ -1,37 +1,29 @@
 # Helm
 
-A basic Helm deploy of Password Push
+The Password Pusher Helm chart has moved to [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm) (`charts/passwordpusher`, chart name `passwordpusher`).
 
-## Quickstart
+Docs: [Self-hosted Kubernetes](https://docs.pwpush.com/docs/self-hosted-kubernetes/).
 
-Requires Helm 3+
+## Install
 
-```
-helm install
-  --create-namespace \
-  --namespace pwpush \
-  my-passwordpusher \
-  .
-```
+Requires Helm 3+.
 
-Where `.` is the path to this `helm` directory. This will create a basic deployment and service, which you can forward to your local machine by running:
-
-```
-kubectl port-forward --namespace pwpush svc/my-passwordpusher-helm 5555:5100
+```bash
+helm repo add pwpush https://apnotic.github.io/pwpush-helm
+helm repo update
+helm install my-passwordpusher pwpush/passwordpusher
 ```
 
-and then opening up your browser to [localhost:5555](http://localhost:5555).
+Or from OCI:
 
-## Update notice channel
-
-The chart default `image.tag` is `stable`. The pod gets `PWP__RELEASE_CHANNEL` derived from that tag (`stable` → `stable`, anything else → `latest`) so the admin update notice matches the image.
-
-Override with `releaseChannel: latest` (or `stable`), or set `env.PWP__RELEASE_CHANNEL`, which always wins.
-
-## Uninstall
-
+```bash
+helm install my-passwordpusher oci://ghcr.io/apnotic/charts/passwordpusher
 ```
-helm uninstall \
-  -n pwpush \
-  my-passwordpush
+
+## Upgrade from this directory
+
+The chart name (`passwordpusher`) and resource names are unchanged. An existing install from `containers/helm` can be upgraded in place:
+
+```bash
+helm upgrade my-passwordpusher pwpush/passwordpusher
 ```

@@ -35,7 +35,7 @@ Use the [hosted service](https://pwpush.com) or run your own instance with Docke
 |---|---|
 | **🔒 Secure by default** | Encrypted storage, optional passphrase, expiry by views and/or time. Sensitive data is removed entirely once expired. |
 | **📋 Full audit trail** | See when links were created, viewed, and by whom (with logins). |
-| **🏠 Self-host or use hosted** | Use [pwpush.com](https://pwpush.com) or deploy your own—Docker, Kubernetes, Helm, or [one-click cloud](#one-click-deploy). |
+| **🏠 Self-host or use hosted** | Use [pwpush.com](https://pwpush.com) or deploy your own—Docker, Kubernetes, [Helm](https://github.com/apnotic/pwpush-helm), or [one-click cloud](#one-click-deploy). Helm chart: [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm). Docs: [self-hosted Kubernetes](https://docs.pwpush.com/docs/self-hosted-kubernetes/). |
 | **🌐 Ready for teams** | 31 languages, light/dark theme, JSON API, [official CLI & Chrome Extension](#tools--extensions), and [many integrations](https://docs.pwpush.com/docs/3rd-party-tools/). |
 
 ---
