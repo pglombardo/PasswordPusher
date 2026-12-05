@@ -208,6 +208,11 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://noderings.com/deploy/password-pusher"><strong>NodeRings</strong></a><br>
       NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Password Pusher is installed on first boot.
     </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://weeny.cloud/deploy/password-pusher"><img alt="Deploy on Weeny Cloud" width="232" height="48" src="https://weeny.cloud/deploy-on-weeny-cloud.svg"></a><br>
+      <a href="https://weeny.cloud/recipes/password-pusher"><strong>Weeny Cloud</strong></a><br>
+      Deploy with SQLite and persistent file storage on your own VM.
+    </td>
   </tr>
 </table>
 
