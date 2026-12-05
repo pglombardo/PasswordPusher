@@ -28,8 +28,13 @@ Available settings:
 | `PWP__PROMETHEUS__CLIENT_HOST` | `127.0.0.1` | Exporter address used by app processes |
 | `PWP__PROMETHEUS__CLIENT_PORT` | `9394` | Exporter port used by app processes |
 
-For Kubernetes, set `metrics.enabled=true` in the bundled Helm chart. This
-adds a dedicated ClusterIP service and standard Prometheus scrape annotations;
+For Kubernetes, enable metrics in the [passwordpusher Helm chart](https://github.com/apnotic/pwpush-helm):
+
+```shell
+helm upgrade --install pwpush pwpush/passwordpusher --set metrics.enabled=true
+```
+
+This adds a dedicated ClusterIP service and standard Prometheus scrape annotations;
 it never adds the metrics port to a public application Service. Set
 `metrics.scrapeAnnotations=false` when a separately managed PodMonitor or
 ServiceMonitor provides discovery.
