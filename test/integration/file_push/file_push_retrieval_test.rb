@@ -67,4 +67,33 @@ class FilePushRetrievalTest < ActionDispatch::IntegrationTest
     assert_equal 1, links.length
     assert_equal "Click Here to Proceed", links.first.content
   end
+
+  def test_anonymous_recipient_can_follow_blob_download_link
+    post pushes_path, params: {
+      push: {
+        kind: "file",
+        payload: "Message",
+        files: [
+          fixture_file_upload("monkey.png", "image/jpeg")
+        ]
+      }
+    }
+    assert_response :redirect
+    follow_redirect!
+    show_url = request.url.sub("/preview", "")
+
+    sign_out :user
+    get show_url
+    assert_response :success
+
+    download_link = css_select("a.list-group-item.list-group-item-action").first
+    assert download_link
+    href = download_link["href"]
+    assert href.present?
+
+    uri = URI.parse(href)
+    path = uri.query.present? ? "#{uri.path}?#{uri.query}" : uri.path
+    get path
+    assert_includes [200, 302], @response.status
+  end
 end
