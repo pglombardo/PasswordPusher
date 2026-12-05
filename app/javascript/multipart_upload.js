@@ -122,65 +122,91 @@ export class MultipartUploader {
 
   async start(file, partSize, { onProgress, signal } = {}) {
     let session = this.sessionFor(file)
-    if (!session) {
-      const created = await api(this.createUrl, {
+    let stored = Boolean(session)
+    try {
+      if (!session) {
+        const created = await api(this.createUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            filename: file.name,
+            byte_size: file.size,
+            content_type: file.type || "application/octet-stream"
+          }),
+          signal
+        })
+        session = {
+          ...created,
+          etags: {},
+          inFlight: {}
+        }
+        if (signal?.aborted) {
+          await this.abortSession(session)
+          throw Object.assign(new Error("aborted"), { name: "AbortError" })
+        }
+        this.sessions.set(fileKey(file), session)
+        stored = true
+      }
+
+      const parts = partsFor(file, session.part_size || partSize)
+      const pending = parts.filter((part) => !session.etags[part.number])
+      let completedBytes = parts
+        .filter((part) => session.etags[part.number])
+        .reduce((sum, part) => sum + part.size, 0)
+
+      const report = () => {
+        const inFlightBytes = Object.values(session.inFlight).reduce((sum, loaded) => sum + loaded, 0)
+        const loaded = Math.min(file.size, completedBytes + inFlightBytes)
+        if (onProgress) onProgress((loaded / file.size) * 100, loaded)
+      }
+      report()
+
+      await mapPool(pending, this.concurrency, async (part) => {
+        session.inFlight[part.number] = 0
+        const etag = await this.uploadPart(file, session, part, {
+          signal,
+          onProgress: (loaded) => {
+            session.inFlight[part.number] = loaded
+            report()
+          }
+        })
+        session.etags[part.number] = etag
+        completedBytes += part.size
+        delete session.inFlight[part.number]
+        report()
+      })
+
+      const completed = await api(this.completeUrl, {
         method: "POST",
         body: JSON.stringify({
-          filename: file.name,
-          byte_size: file.size,
-          content_type: file.type || "application/octet-stream"
+          signed_id: session.signed_id,
+          parts: parts.map((part) => ({
+            part_number: part.number,
+            etag: session.etags[part.number]
+          }))
         }),
         signal
       })
-      session = {
-        ...created,
-        etags: {},
-        inFlight: {}
+
+      this.sessions.delete(fileKey(file))
+      return completed
+    } catch (error) {
+      if (session?.signed_id && !stored) {
+        await this.abortSession(session)
       }
-      this.sessions.set(fileKey(file), session)
+      throw error
     }
+  }
 
-    const parts = partsFor(file, session.part_size || partSize)
-    const pending = parts.filter((part) => !session.etags[part.number])
-    const completedBytes = parts
-      .filter((part) => session.etags[part.number])
-      .reduce((sum, part) => sum + part.size, 0)
-
-    const report = () => {
-      const inFlightBytes = Object.values(session.inFlight).reduce((sum, loaded) => sum + loaded, 0)
-      const loaded = Math.min(file.size, completedBytes + inFlightBytes)
-      if (onProgress) onProgress((loaded / file.size) * 100, loaded)
-    }
-    report()
-
-    await mapPool(pending, this.concurrency, async (part) => {
-      session.inFlight[part.number] = 0
-      const etag = await this.uploadPart(file, session, part, {
-        signal,
-        onProgress: (loaded) => {
-          session.inFlight[part.number] = loaded
-          report()
-        }
+  async abortSession(session) {
+    if (!session?.signed_id) return
+    try {
+      await api(this.abortUrl, {
+        method: "POST",
+        body: JSON.stringify({ signed_id: session.signed_id })
       })
-      session.etags[part.number] = etag
-      delete session.inFlight[part.number]
-      report()
-    })
-
-    const completed = await api(this.completeUrl, {
-      method: "POST",
-      body: JSON.stringify({
-        signed_id: session.signed_id,
-        parts: parts.map((part) => ({
-          part_number: part.number,
-          etag: session.etags[part.number]
-        }))
-      }),
-      signal
-    })
-
-    this.sessions.delete(fileKey(file))
-    return completed
+    } catch (_error) {
+      // The upload may already have been aborted.
+    }
   }
 
   async uploadPart(file, session, part, { signal, onProgress }) {
