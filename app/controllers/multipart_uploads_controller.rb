@@ -4,6 +4,8 @@
 # Create / sign / complete / abort require the same login as creating a file
 # push. These endpoints exist only for S3-compatible Active Storage.
 class MultipartUploadsController < ApplicationController
+  include Pwpush::FilePushAuthorization
+
   before_action :require_file_push_creator
   before_action :require_multipart_available
 
@@ -52,15 +54,6 @@ class MultipartUploadsController < ApplicationController
 
   def current_session
     Pwpush::Multipart::Session.find!(params[:signed_id], user: current_user)
-  end
-
-  def require_file_push_creator
-    if Settings.disable_logins || !Settings.enable_file_pushes
-      render json: {error: I18n._("File pushes are disabled.")}, status: :not_found
-      return
-    end
-
-    authenticate_user!
   end
 
   def require_multipart_available
