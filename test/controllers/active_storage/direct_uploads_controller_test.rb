@@ -80,6 +80,30 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
     assert_response :unauthorized
   end
 
+  def test_api_token_without_a_session_is_rejected
+    assert_no_difference -> { ActiveStorage::Blob.count } do
+      post rails_direct_uploads_url,
+        params: blob_params(byte_size: 100),
+        as: :json,
+        headers: {
+          "X-User-Email" => @user.email,
+          "X-User-Token" => api_token_for(@user)
+        }
+    end
+
+    assert_response :unauthorized
+  end
+
+  def test_anonymous_create_is_rejected_after_eager_load
+    Rails.application.eager_load!
+
+    assert_no_difference -> { ActiveStorage::Blob.count } do
+      post rails_direct_uploads_url, params: blob_params(byte_size: 100), as: :json
+    end
+
+    assert_response :unauthorized
+  end
+
   def test_anonymous_create_succeeds_when_login_is_not_required
     Pwpush::FilePushPolicy.stub(:creation_requires_login?, false) do
       assert_difference -> { ActiveStorage::Blob.count }, 1 do
