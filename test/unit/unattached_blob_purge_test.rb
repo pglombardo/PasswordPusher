@@ -55,6 +55,18 @@ class UnattachedBlobPurgeTest < ActiveSupport::TestCase
     assert push.reload.files.attached?
   end
 
+  test "discards the job when the blob has already been deleted" do
+    blob = create_blob("gone.txt")
+    PurgeUnattachedBlobJob.perform_later(blob)
+    # Blob#delete only removes the file on the service; drop the record so
+    # Active Job cannot deserialize the GlobalID argument.
+    ActiveStorage::Blob.where(id: blob.id).delete_all
+
+    assert_nothing_raised do
+      perform_enqueued_jobs only: PurgeUnattachedBlobJob
+    end
+  end
+
   test "does not purge a blob that is attached after selection and before perform" do
     blob = nil
     travel_to 3.days.ago do

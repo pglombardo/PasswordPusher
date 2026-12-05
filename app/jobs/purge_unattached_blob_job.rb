@@ -7,8 +7,14 @@
 class PurgeUnattachedBlobJob < ApplicationJob
   queue_as :default
 
+  # If the blob record is already gone, Active Job raises
+  # DeserializationError before perform, so the blank guard below never
+  # runs. Discard the job instead of failing the queue.
+  discard_on ActiveJob::DeserializationError
+
   def perform(blob)
     return if blob.blank?
+
     blob.purge if blob.attachments.none?
   end
 end
