@@ -565,7 +565,7 @@ class PushesController < BaseController
       end
 
       if !Settings.allow_anonymous
-        unless %w[new create preview print_preview preliminary passphrase access show expire].include?(action_name)
+        unless %w[preview print_preview preliminary passphrase access show expire].include?(action_name)
           authenticate_user!
         end
       end
@@ -577,7 +577,7 @@ class PushesController < BaseController
       end
 
       if !Settings.allow_anonymous
-        unless %w[new create preview print_preview preliminary passphrase access show expire].include?(action_name)
+        unless %w[preview print_preview preliminary passphrase access show expire].include?(action_name)
           authenticate_user!
         end
       end
