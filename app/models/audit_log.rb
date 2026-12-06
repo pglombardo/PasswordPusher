@@ -51,8 +51,8 @@ class AuditLog < ApplicationRecord
 
   def build_associated_notify_by_email
     build_notify_by_email(
-      recipients: push.notify_by_email_recipients,
-      locale: push.notify_by_email_locale
+      recipients: push.notify_emails_to,
+      locale: push.notify_emails_to_locale
     )
   end
 end

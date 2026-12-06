@@ -2,8 +2,8 @@
 
 class PushesController < BaseController
   include SetPushAttributes
+  include AssignNotifyByEmail
   include LogEvents
-  include Pwpush::AssignNotifiableByEmailFields
 
   before_action :clear_flash_for_delivery_pages, only: %i[show preliminary], prepend: true
   before_action :set_push, except: %i[new create index]
@@ -146,7 +146,6 @@ class PushesController < BaseController
 
     assign_deletable_by_viewer(@push, push_params)
     assign_retrieval_step(@push, push_params)
-    assign_notify_by_email_fields(@push, required: false)
 
     if @push.save
       log_creation(@push)
@@ -285,10 +284,9 @@ class PushesController < BaseController
       return
     end
 
-    @push.assign_attributes(notify_emails_params)
-    assign_notify_by_email_fields(@push, required: true)
+    assign_notify_by_email_fields(@push, notify_emails_params)
 
-    if @push.valid?
+    if @push.valid?(:notify_emails)
       log_creation_email_send(@push)
       redirect_to preview_push_path(@push), notice: I18n._("Recipient(s) are added to the queue to be sent.")
     else

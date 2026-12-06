@@ -124,7 +124,7 @@
                 <% end %>
               <% end %>
               <% if @push.notify_by_email_allowed_for?(current_user) %>
-                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#notifyByEmailCollapse" aria-expanded="<%= @push.notify_by_email_recipients.present? %>" aria-controls="notifyByEmailCollapse">
+                <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#notifyByEmailCollapse" aria-expanded="<%= @push.notify_emails_to.present? %>" aria-controls="notifyByEmailCollapse">
                   <em class="bi bi-envelope me-1"></em><%= _('Notify by Email') %>
                 </button>
               <% end %>

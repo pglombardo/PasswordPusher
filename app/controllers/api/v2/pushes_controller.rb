@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Api::V2::PushesController < Api::V1::PushesController
-  include Pwpush::AssignNotifiableByEmailFields
+  include AssignNotifyByEmail
 
   before_action :force_json_format
 
@@ -39,7 +39,6 @@ class Api::V2::PushesController < Api::V1::PushesController
 
     assign_deletable_by_viewer(@push, permitted_params)
     assign_retrieval_step(@push, permitted_params)
-    assign_notify_by_email_fields(@push, required: false)
 
     if @push.save
       log_creation(@push)
@@ -85,10 +84,9 @@ class Api::V2::PushesController < Api::V1::PushesController
       return
     end
 
-    @push.assign_attributes(notify_emails_params)
-    assign_notify_by_email_fields(@push, required: true)
+    assign_notify_by_email_fields(@push, notify_emails_params)
 
-    if @push.valid?
+    if @push.valid?(:notify_emails)
       log_creation_email_send(@push)
       render json: {message: I18n._("Recipient(s) are added to the queue to be sent.")}, status: :created
     else

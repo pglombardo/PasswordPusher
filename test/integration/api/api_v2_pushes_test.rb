@@ -523,8 +523,8 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     body = JSON.parse(response.body)
-    assert_equal "are not allowed for unknown users", body["notify_emails_to"][0]
-    assert_equal "is not allowed for unknown users", body["notify_emails_to_locale"][0]
+    assert_equal "are not allowed for pushes created by anonymous users", body["notify_emails_to"][0]
+    assert_equal "is not allowed for pushes created by anonymous users", body["notify_emails_to_locale"][0]
   end
 
   def test_notify_emails_with_valid_params_returns_json_created

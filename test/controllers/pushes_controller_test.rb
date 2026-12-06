@@ -93,7 +93,7 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       }
 
       assert_response :unprocessable_content
-      assert_includes response.body, "Recipient emails are not allowed for unknown users"
+      assert_includes response.body, "Recipient emails are not allowed for pushes created by anonymous users"
     end
   end
 
