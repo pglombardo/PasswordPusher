@@ -1,0 +1,4 @@
+# ENV is not loaded into Settings in the test environment (see config/initializers/config.rb),
+# so this one flag is read explicitly. It lets test/mailers/devise_mailer_test.rb run with the
+# account email modules (confirmable, lockable, recoverable) loaded.
+enable_user_account_emails: <%= ENV["PWP__ENABLE_USER_ACCOUNT_EMAILS"] == "true" %>
