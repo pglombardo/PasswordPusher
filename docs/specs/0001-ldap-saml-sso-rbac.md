@@ -179,9 +179,8 @@ No primeiro login via LDAP/SAML:
 
 Novas telas em `/admin`:
 
-- `/admin/authentication` — editar config de LDAP/SAML (ou somente visualizar, se vier de
-  `Settings.yml`/env — decisão técnica em §4.6) e testar conexão ("Test LDAP bind", "Test SAML
-  metadata fetch").
+- `/admin/authentication` — **editar** config de LDAP/SAML (decisão fechada em §4.6: UI, não
+  arquivo/env) e testar conexão ("Test LDAP bind", "Test SAML metadata fetch") antes de salvar.
 - `/admin/teams` — CRUD de teams, membros, mapeamentos de grupo externo.
 - `/admin/users` (já existe) ganha coluna de "origem" (local/LDAP/SAML) e "teams".
 - Audit log (já existe `AuditLog` no model do `Push`) ganha eventos: `sso_login`, `jit_provision`,
@@ -302,15 +301,31 @@ add_reference :pushes, :team, foreign_key: true, index: true
 
 ### 4.6 Config: onde fica o segredo do IdP/LDAP
 
-Decisão: seguir o padrão já existente do projeto — **tudo via `config/settings.yml` + override por
-variável de ambiente `PWP__*`** (o projeto já usa a gem `config` para isso). *Não* introduzir um
-segundo mecanismo de configuração (ex. editável 100% pela UI com segredos no banco), para não
-fragmentar a forma como o operador já configura o resto da aplicação. A tela `/admin/authentication`
-é **somente leitura/diagnóstico** (mostra config carregada, testa conectividade) — edição é sempre
-via arquivo/env, igual ao resto do pwpush hoje.
+**Decisão (2026-12-07, revisada):** configuração de LDAP/SAML — host, bind DN, bind password,
+atributos, IdP metadata URL, mapeamento grupo→team/role — é editável via **UI de admin**
+(`/admin/authentication`), não via `config/settings.yml`/`PWP__*`. Isso diverge do padrão de
+configuração usado no resto do pwpush hoje (ver nota de trade-off abaixo), mas foi a escolha
+deliberada do mantenedor do fork para este recurso especificamente, priorizando self-service para
+quem administra a instância sem acesso ao processo de deploy.
 
-> Isso é uma escolha deliberada e reversível — ver §7 "Decisões abertas" para o trade-off
-> (simplicidade/consistência vs. self-service via UI).
+Implicações técnicas dessa escolha:
+- Segredos (bind password do LDAP, certificado/chave do SP SAML) são persistidos **criptografados
+  em repouso** no banco (usar `ActiveRecord::Encryption`, já disponível no Rails, não um novo gem),
+  nunca em texto plano em coluna comum.
+- Toda alteração de configuração gera entrada de **audit log** (quem mudou, o quê, quando) — ver
+  §4.7 Segurança.
+- A tela de admin inclui um botão "Testar conexão" (bind LDAP de teste / fetch do metadata SAML)
+  antes de salvar, para reduzir o risco de lockout por config inválida.
+- `enforce_sso` e o restante das flags *não relacionadas a segredo* (ex. feature flags gerais do
+  pwpush) continuam via `PWP__*` como hoje — a mudança de mecanismo é específica para a config de
+  identidade federada, não um precedente geral para abandonar o padrão `config` gem no resto do
+  projeto.
+- Fallback de emergência: se o banco ficar inacessível ou a config ficar corrompida, login local
+  (`owner`/break-glass) precisa continuar funcionando independente dessa tabela — ver §4.7.
+
+> Trade-off aceito conscientemente: perde-se a simplicidade de "tudo é infra-as-code" que o resto
+> do pwpush tem hoje, em troca de um recurso mais acessível para operadores não-devs. Decisão
+> fechada — não é mais um item aberto em §7.
 
 ### 4.7 Segurança
 
@@ -353,14 +368,18 @@ via arquivo/env, igual ao resto do pwpush hoje.
 
 Fases pensadas para serem **shippable independentemente** (cada uma é um PR/release útil por si só).
 
-### Fase 0 — Design spike & fundação (1–2 semanas)
+### Fase 0 — Design spike & fundação (1–2 semanas) — **concluída em 2026-12-07**
 - Esta spec revisada e aprovada.
-- Decisão fechada sobre §4.6 (config via arquivo vs. UI) e sobre OIDC (§7).
-- Setup de ambiente de teste: LDAP de dev (`OpenLDAP` em docker-compose, dados fake) + IdP SAML de
-  dev (reaproveitar o Authentik já usado na PoC, que já fala SAML nativamente).
-- Branch `feature/identity-rbac` criada a partir do fork; CI configurado para rodar specs novas.
+- Decisão fechada sobre §4.6 (config via **UI**, não arquivo) — OIDC (§7) segue aberto, não bloqueia
+  a Fase 1.
+- Setup de ambiente de teste: LDAP de dev (`bitnamilegacy/openldap` em docker-compose, dados fake) +
+  IdP SAML de dev (Authentik, Provider/Application `pwpush-dev` configurados) — rodando no LXC
+  dedicado `pwpush-identity-dev` (192.168.0.220) do homelab, não localmente.
+- Branch `feature/identity-rbac-sso` criada a partir do fork; `bin/ci` (Minitest/`ActiveSupport::ContinuousIntegration`,
+  não GitHub Actions) do projeto já cobre specs novas automaticamente, sem config extra.
 
-**Critério de saída:** ambiente de dev com LDAP + SAML de teste rodando via docker-compose.
+**Critério de saída:** ✅ ambiente de dev com LDAP + SAML de teste rodando, validado ponta a ponta
+(ver `dev/identity/README.md`).
 
 ### Fase 1 — Teams & RBAC (fundação de dados) — 2–3 semanas
 - Migrations de `teams`, `memberships`, `external_identities`, `group_mappings`, `pushes.team_id`,
@@ -424,20 +443,24 @@ pessoas rodando LDAP e SAML em paralelo nas fases 2/3.
 
 ## 7. Decisões abertas / riscos
 
-1. **Config via arquivo vs. UI para segredos de LDAP/SAML** (§4.6): proposta é arquivo/env, mas se
-   o uso real for multi-instância gerenciada por não-devs, vale revisitar (mover segredo para
-   `credentials.yml.enc` do Rails + UI de edição com audit log de quem mudou o quê).
-2. **OIDC não está no pedido original** mas é quase "de graça" depois da Fase 3 (mesma stack
+Decisões fechadas em 2026-12-07 (removidas da lista de abertas, mantidas aqui como registro):
+- ~~Config via arquivo vs. UI~~ → **UI de admin**, ver §4.6.
+- ~~Contribuir pro upstream ou manter só no fork~~ → **abrir discussão/issue no upstream antes da
+  Fase 1**, ver item 2 abaixo (ação, não mais decisão em aberto).
+
+Ainda abertas:
+
+1. **OIDC não está no pedido original** mas é quase "de graça" depois da Fase 3 (mesma stack
    `omniauth`) — decidir se entra como Fase 3.5 ou fica mesmo em "fase 5/backlog".
-3. **Contribuir a feature para o upstream (`pglombardo/PasswordPusher`)** ou manter só no fork
-   `leaoereno/PasswordPusher`? Login federado é um pedido comum na comunidade OSS do pwpush; vale
-   avaliar abrir discussão/issue no upstream antes da Fase 1 para não desenvolver em paralelo com
-   algo que a mantenedora já esteja planejando, e para decidir se o RBAC/Teams é algo que a
-   mantenedora aceitaria no core ou prefere como plugin/extensão.
-4. **Teams obrigatórias por padrão?** Decisão atual é "não" (tudo cai em `Default`, invisível para
+2. **Issue/discussão no upstream (`pglombardo/PasswordPusher`)**: decidido abrir antes de começar a
+   Fase 1 (não é mais "se", é "quando/como") — pendente: redigir e efetivamente abrir a issue,
+   contando sobre o trabalho (link para esta spec e para `dev/identity/` no fork), perguntando se a
+   mantenedora tem interesse em discutir design antes de receber um PR grande, e se prefere
+   RBAC/Teams no core ou como plugin/extensão. Tracked em [[project_pwpush_identity_rbac_spec]].
+3. **Teams obrigatórias por padrão?** Decisão atual é "não" (tudo cai em `Default`, invisível para
    quem não precisa) — isso evita forçar complexidade em instalações pessoais/pequenas, que são a
    maioria dos usuários do pwpush hoje.
-5. **Granularidade do `auditor`**: hoje definido como "vê tudo, edita nada"; pode precisar de
+4. **Granularidade do `auditor`**: hoje definido como "vê tudo, edita nada"; pode precisar de
    variante "auditor só da própria team" dependendo do primeiro uso real.
 
 ## 8. Métricas de sucesso
