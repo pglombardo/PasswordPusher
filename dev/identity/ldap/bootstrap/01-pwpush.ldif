@@ -1,0 +1,101 @@
+# Dados de teste para a Fase 0 (spike) da SPEC-0001.
+#
+# Estrutura:
+#   dc=pwpush,dc=test
+#     ou=people            -> usuários "humanos" de teste
+#     ou=groups             -> grupos que o pwpush deve mapear para Teams/Roles
+#     ou=service-accounts   -> conta de bind usada pelo pwpush para buscar atributos/grupos
+#
+# Usuários de teste (senha de todos: "TestLdap123!", só para dev local):
+#   alice  -> grupo pwpush-xpto    (vira Team "XPTO", role member)
+#   bob    -> grupo pwpush-qwerty  (vira Team "QWERTY", role member)
+#   carol  -> grupo pwpush-owners  (vira instance_role "owner" — admin de instância)
+#
+# Carregado automaticamente pela imagem bitnami/openldap no primeiro start
+# via LDAP_CUSTOM_LDIF_DIR (ver dev/identity/docker-compose.yml). Importante:
+# quando há LDIF customizado, o bitnami NÃO cria a entrada raiz sozinho —
+# este arquivo precisa definir `dc=pwpush,dc=test` explicitamente, senão
+# toda a importação falha silenciosamente por falta de pai (err=32).
+
+dn: dc=pwpush,dc=test
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+o: PWPush Dev
+dc: pwpush
+
+dn: ou=people,dc=pwpush,dc=test
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=pwpush,dc=test
+objectClass: organizationalUnit
+ou: groups
+
+dn: ou=service-accounts,dc=pwpush,dc=test
+objectClass: organizationalUnit
+ou: service-accounts
+
+dn: uid=alice,ou=people,dc=pwpush,dc=test
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: alice
+cn: Alice Xpto
+sn: Xpto
+mail: alice@pwpush.test
+userPassword: TestLdap123!
+uidNumber: 10001
+gidNumber: 10001
+homeDirectory: /home/alice
+
+dn: uid=bob,ou=people,dc=pwpush,dc=test
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: bob
+cn: Bob Qwerty
+sn: Qwerty
+mail: bob@pwpush.test
+userPassword: TestLdap123!
+uidNumber: 10002
+gidNumber: 10002
+homeDirectory: /home/bob
+
+dn: uid=carol,ou=people,dc=pwpush,dc=test
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: carol
+cn: Carol Owner
+sn: Owner
+mail: carol@pwpush.test
+userPassword: TestLdap123!
+uidNumber: 10003
+gidNumber: 10003
+homeDirectory: /home/carol
+
+dn: cn=pwpush-xpto,ou=groups,dc=pwpush,dc=test
+objectClass: groupOfNames
+cn: pwpush-xpto
+description: Mapeia para Team "XPTO", role member
+member: uid=alice,ou=people,dc=pwpush,dc=test
+
+dn: cn=pwpush-qwerty,ou=groups,dc=pwpush,dc=test
+objectClass: groupOfNames
+cn: pwpush-qwerty
+description: Mapeia para Team "QWERTY", role member
+member: uid=bob,ou=people,dc=pwpush,dc=test
+
+dn: cn=pwpush-owners,ou=groups,dc=pwpush,dc=test
+objectClass: groupOfNames
+cn: pwpush-owners
+description: Mapeia para instance_role owner (acesso de instância, não de team)
+member: uid=carol,ou=people,dc=pwpush,dc=test
+
+dn: cn=svc_pwpush,ou=service-accounts,dc=pwpush,dc=test
+objectClass: organizationalRole
+objectClass: simpleSecurityObject
+cn: svc_pwpush
+description: Conta de bind usada pelo pwpush para buscar atributos/memberOf (não é usada para autenticar humanos)
+userPassword: TestLdapBind123!

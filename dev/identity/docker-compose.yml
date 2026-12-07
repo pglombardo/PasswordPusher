@@ -1,0 +1,140 @@
+name: pwpush-identity-dev
+
+# ============================================================================
+# Ambiente de DEV para a SPEC-0001 (docs/specs/0001-ldap-saml-sso-rbac.md).
+#
+# Isto NÃO é para produção e não roda o pwpush em si — só a infraestrutura de
+# identidade (LDAP + IdP SAML) contra a qual as novas estratégias de login
+# (net-ldap bind, omniauth-saml) são desenvolvidas e testadas localmente.
+#
+# Uso:
+#   cd dev/identity
+#   cp .env.example .env   # preencha os segredos (ver comentários no arquivo)
+#   docker compose up -d
+#
+# Depois:
+#   - LDAP:  ldap://localhost:389   (bind de teste: ver ldap/bootstrap/01-pwpush.ldif)
+#   - phpLDAPadmin: http://localhost:8081  (login: cn=admin,dc=pwpush,dc=test)
+#   - Authentik:    http://localhost:9000  (setup inicial: /if/flow/initial-setup/)
+#
+# Ver README.md deste diretório para os passos manuais de configurar o
+# Provider/Application SAML dentro do Authentik (mesma natureza do passo
+# manual de outpost token que já existia na PoC original com Traefik).
+# ============================================================================
+
+services:
+  # --------------------------------------------------------------------------
+  # LDAP de teste (Active Directory/OpenLDAP "genérico" para dev)
+  # --------------------------------------------------------------------------
+  #
+  # NOTA: a primeira tentativa aqui foi `osixia/openldap` (imagem mais comum
+  # em exemplos, mas sem manutenção desde ~2021). Em LXC não-privilegiado +
+  # Docker aninhado, o `chown -R openldap:openldap /etc/ldap` do entrypoint
+  # dela trava em estado D (uninterruptible sleep) de forma determinística
+  # neste ambiente — reproduzido isoladamente, não é intermitente. Trocado
+  # para `bitnami/openldap`, ativamente mantida, cujo entrypoint não faz
+  # essa varredura de chown e importa LDIF customizado nativamente via
+  # LDAP_CUSTOM_LDIF_DIR.
+  openldap:
+    # bitnami/openldap (sem versionamento solto) parou de publicar tags
+    # públicas em 2025 (Bitnami moveu o catálogo "current" para trás de
+    # assinatura paga). bitnamilegacy/* é o mirror gratuito, congelado na
+    # última versão livre — suficiente para dev/teste.
+    image: bitnamilegacy/openldap:2.6.10-debian-12-r4
+    restart: unless-stopped
+    environment:
+      LDAP_ROOT: "dc=pwpush,dc=test"
+      LDAP_ADMIN_USERNAME: "admin"
+      LDAP_ADMIN_PASSWORD: ${LDAP_ADMIN_PASSWORD:?defina LDAP_ADMIN_PASSWORD no .env}
+      LDAP_ENABLE_TLS: "no" # dev local apenas; produção deve usar LDAPS/StartTLS (ver SPEC-0001 §4.7)
+      LDAP_CUSTOM_LDIF_DIR: "/ldifs"
+    volumes:
+      - openldap-data:/bitnami/openldap
+      - ./ldap/bootstrap:/ldifs:ro
+    ports:
+      # A imagem bitnami escuta internamente em 1389/1636 (não 389/636) —
+      # mapeado aqui para as portas LDAP "padrão" no host.
+      - "389:1389"
+      - "636:1636"
+
+  # UI web só para inspecionar/debugar o conteúdo do LDAP durante o dev.
+  phpldapadmin:
+    image: osixia/phpldapadmin:0.9.0
+    restart: unless-stopped
+    environment:
+      # Sintaxe "PYTHON2BASH" da imagem osixia para setar a porta não-padrão
+      # (o bitnami/openldap escuta em 1389 internamente, não 389).
+      PHPLDAPADMIN_LDAP_HOSTS: "#PYTHON2BASH:[{'openldap': [{'server': [{'port': 1389}]}]}]"
+      PHPLDAPADMIN_HTTPS: "false"
+    ports:
+      - "8081:80"
+    depends_on:
+      - openldap
+
+  # --------------------------------------------------------------------------
+  # Authentik — usado aqui como IdP SAML de referência (não como forward-auth
+  # como na PoC anterior). Mesmas imagens/versão já validadas naquela PoC.
+  # --------------------------------------------------------------------------
+  authentik-postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${AUTHENTIK_PG_USER:-authentik}
+      POSTGRES_PASSWORD: ${AUTHENTIK_PG_PASS:?defina AUTHENTIK_PG_PASS no .env}
+      POSTGRES_DB: ${AUTHENTIK_PG_DB:-authentik}
+    volumes:
+      - authentik-database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      start_period: 20s
+      interval: 30s
+      retries: 5
+      timeout: 5s
+
+  authentik-server:
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.8.7}
+    restart: unless-stopped
+    command: server
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_PG_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_PG_PASS}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?defina AUTHENTIK_SECRET_KEY no .env}
+      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+    ports:
+      - "9000:9000" # UI do Authentik (HTTP, dev local apenas)
+    volumes:
+      - authentik-media:/media
+      - authentik-custom-templates:/templates
+    depends_on:
+      authentik-postgresql:
+        condition: service_healthy
+
+  authentik-worker:
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.8.7}
+    restart: unless-stopped
+    command: worker
+    user: root
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${AUTHENTIK_PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${AUTHENTIK_PG_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_PG_PASS}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - authentik-media:/media
+      - authentik-certs:/certs
+      - authentik-custom-templates:/templates
+    depends_on:
+      authentik-postgresql:
+        condition: service_healthy
+
+volumes:
+  openldap-data:
+  authentik-database:
+  authentik-media:
+  authentik-certs:
+  authentik-custom-templates:
