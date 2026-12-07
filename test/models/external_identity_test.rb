@@ -30,6 +30,22 @@ class ExternalIdentityTest < ActiveSupport::TestCase
     assert different_provider.valid?
   end
 
+  test "uid is unique per [provider, provider_key] -- the same uid can repeat across Multi-IdP SAML providers" do
+    ExternalIdentity.create!(user: @user, provider: "saml", provider_key: "acme", uid: "same-nameid")
+
+    same_provider_key = ExternalIdentity.new(user: users(:giuliana), provider: "saml", provider_key: "acme", uid: "same-nameid")
+    assert_not same_provider_key.valid?
+    assert_includes same_provider_key.errors[:uid], "has already been taken"
+
+    different_provider_key = ExternalIdentity.new(user: users(:giuliana), provider: "saml", provider_key: "initech", uid: "same-nameid")
+    assert different_provider_key.valid?
+  end
+
+  test "provider_key defaults to an empty string, not nil" do
+    identity = ExternalIdentity.create!(user: @user, provider: "ldap", uid: "whatever")
+    assert_equal "", identity.provider_key
+  end
+
   test "stores raw_info for debugging/audit" do
     identity = ExternalIdentity.create!(
       user: @user,

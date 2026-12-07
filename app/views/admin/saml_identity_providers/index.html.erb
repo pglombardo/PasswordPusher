@@ -1,0 +1,68 @@
+<% content_for :title, _("SAML Identity Providers") %>
+
+<% content_for :breadcrumbs do %>
+  <li class="breadcrumb-item">
+    <span class="text-muted small"><%= _("SAML Identity Providers") %></span>
+  </li>
+<% end %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <h1 class="h4 fw-bold text-dark mb-2"><%= _("SAML Identity Providers") %></h1>
+        <p class="text-muted small mb-0"><%= _("Fase 5 Multi-IdP: additional SAML providers on top of the one configured at /admin/authentication.") %></p>
+      </div>
+      <%= link_to _("New provider"), new_admin_saml_identity_provider_path, class: "btn btn-primary btn-sm" %>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <% if @providers.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th class="border-0"><%= _("Name") %></th>
+              <th class="border-0"><%= _("Slug") %></th>
+              <th class="border-0"><%= _("Status") %></th>
+              <th class="border-0 text-end"><%= _("Actions") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @providers.each do |provider| %>
+              <tr>
+                <td class="fw-medium text-dark"><%= provider.name %></td>
+                <td class="text-muted small"><%= provider.slug %></td>
+                <td class="small">
+                  <% if provider.saml_ready? %>
+                    <span class="text-success">✓ <%= _("Ready") %></span>
+                  <% elsif provider.saml_enabled? %>
+                    <span class="text-muted"><%= _("Metadata not fetched yet") %></span>
+                  <% else %>
+                    <span class="text-muted"><%= _("Disabled") %></span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <div class="d-flex gap-2 justify-content-end">
+                    <%= button_to _("Fetch metadata"), fetch_metadata_admin_saml_identity_provider_path(provider),
+                        method: :post, class: "btn btn-outline-secondary btn-sm" %>
+                    <%= link_to _("Edit"), edit_admin_saml_identity_provider_path(provider), class: "btn btn-outline-secondary btn-sm" %>
+                    <%= button_to _("Delete"), admin_saml_identity_provider_path(provider),
+                        method: :delete, class: "btn btn-outline-danger btn-sm",
+                        data: {turbo_confirm: _("Delete %{name}? Anyone who signed in through it keeps their local account, but can no longer sign in that way.") % {name: provider.name}} %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-5">
+        <h3 class="h6 fw-medium text-dark"><%= _("No additional SAML providers configured") %></h3>
+        <p class="text-muted small"><%= _("The single SAML provider at /admin/authentication still works independently of this list.") %></p>
+      </div>
+    <% end %>
+  </div>
+</div>

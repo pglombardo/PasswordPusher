@@ -18,16 +18,22 @@ module Pwpush
       # default) -- see that column's migration for why this isn't done unconditionally.
       class ExistingAccountEmailCollision < StandardError; end
 
-      def self.call(provider:, uid:, email:, groups: [], raw_info: {})
-        new(provider: provider, uid: uid, email: email, groups: groups, raw_info: raw_info).call
+      def self.call(provider:, uid:, email:, groups: [], raw_info: {}, provider_key: nil)
+        new(provider: provider, uid: uid, email: email, groups: groups, raw_info: raw_info, provider_key: provider_key).call
       end
 
-      def initialize(provider:, uid:, email:, groups: [], raw_info: {})
+      # provider_key: Fase 5 Multi-IdP -- a SamlIdentityProvider#slug, when this login came from
+      # one of those rather than the original singleton SAML config (or LDAP/OIDC, which have no
+      # Multi-IdP equivalent yet). Normalized to "" rather than left nil so a plain `User.create!`
+      # write always matches ExternalIdentity's own "" default -- see that model's uniqueness
+      # scope comment.
+      def initialize(provider:, uid:, email:, groups: [], raw_info: {}, provider_key: nil)
         @provider = provider.to_s
         @uid = uid.to_s
         @email = email.to_s.downcase
         @groups = Array(groups)
         @raw_info = raw_info || {}
+        @provider_key = provider_key.to_s
       end
 
       def call
@@ -46,18 +52,18 @@ module Pwpush
 
       private
 
-      attr_reader :provider, :uid, :email, :groups, :raw_info
+      attr_reader :provider, :uid, :email, :groups, :raw_info, :provider_key
 
       # Returns [identity, new_identity_created?].
       def find_or_create_identity!
-        identity = ExternalIdentity.find_by(provider: provider, uid: uid)
+        identity = ExternalIdentity.find_by(provider: provider, provider_key: provider_key, uid: uid)
         if identity
           identity.update!(raw_info: raw_info)
           return [identity, false]
         end
 
         user = find_existing_account_for_linking || create_local_user!
-        created = ExternalIdentity.create!(user: user, provider: provider, uid: uid, raw_info: raw_info)
+        created = ExternalIdentity.create!(user: user, provider: provider, provider_key: provider_key, uid: uid, raw_info: raw_info)
         [created, true]
       end
 

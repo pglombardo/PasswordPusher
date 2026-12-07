@@ -39,6 +39,21 @@ devise_scope :user do
   # IdP-initiated LogoutRequest. See Users::SamlSessionsController#slo_callback for which is which.
   match "users/auth/saml/slo/callback", to: "users/saml_sessions#slo_callback", as: :user_saml_slo_callback, via: [:get, :post]
 
+  # Fase 5: Multi-IdP. Additional SAML providers, each identified by SamlIdentityProvider#slug --
+  # kept as entirely separate routes/controller from the singleton users/saml_sessions routes
+  # above, not a `:slug` param grafted onto those, so the already-validated/pentested singleton
+  # SAML path (Fase 3/4/5) stays completely untouched. See
+  # Users::SamlIdentityProviderSessionsController.
+  # Rails routing constraints reject \A/\z anchors (it already anchors the segment match itself)
+  # -- SamlIdentityProvider::SLUG_FORMAT has them for ActiveRecord validation, so strip them here.
+  slug_constraint = {slug: /[a-z0-9]+(-[a-z0-9]+)*/}
+  get "users/auth/saml/providers/:slug", to: "users/saml_identity_provider_sessions#new",
+    as: :user_saml_provider_session, constraints: slug_constraint
+  post "users/auth/saml/providers/:slug/callback", to: "users/saml_identity_provider_sessions#create",
+    as: :user_saml_provider_session_callback, constraints: slug_constraint
+  match "users/auth/saml/providers/:slug/slo/callback", to: "users/saml_identity_provider_sessions#slo_callback",
+    as: :user_saml_provider_slo_callback, via: [:get, :post], constraints: slug_constraint
+
   namespace :user, module: :users do
     resource :two_factor, only: %i[show create destroy], controller: :two_factor do
       get :backup_codes

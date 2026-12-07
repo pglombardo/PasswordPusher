@@ -11,6 +11,10 @@ authenticated :user, lambda { |u| u.admin? } do
 
     resources :teams
 
+    resources :saml_identity_providers, except: [:show] do
+      post :fetch_metadata, on: :member
+    end
+
     resource :authentication, only: [:edit, :update], controller: "authentication" do
       post :test_ldap_bind
       post :fetch_saml_metadata

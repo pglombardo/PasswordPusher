@@ -9,7 +9,7 @@ page is the admin-facing how-to.
 > server, a real Authentik instance (SAML) and real signed fixtures (SAML/OIDC), not just unit
 > tests against stubs. `net-ldap`, `ruby-saml` and `jwt` are real `Gemfile`/`Gemfile.lock`
 > dependencies. See `docs/specs/0001-ldap-saml-sso-rbac.md`'s Fase 1-5 sections for what's been
-> validated how. Multi-IdP (Fase 5) is not implemented yet.
+> validated how. All four Fase 5 items (SLO, generic OIDC, SCIM, Multi-IdP) are now implemented.
 
 ## Teams and roles
 
@@ -69,6 +69,31 @@ browser's local session when the IdP calls back.
 
 If the IdP's metadata has no SLO endpoint, signing out still works -- it just only clears the
 local session, same as before SLO existed.
+
+### Multi-IdP: more than one SAML provider
+
+The SAML settings above are for a single provider. If you need a second one -- SPEC-0001's own
+example is two affiliated companies, each with their own IdP, both signing into the same
+instance -- configure it separately at **SAML Identity Providers** (linked from this page). Each
+one gets its own slug, its own ACS/callback URL (`/users/auth/saml/providers/<slug>/callback`),
+and its own "Fetch metadata" action; the login page shows a "Sign in with <name>" button for
+every one that's enabled and has fetched its metadata.
+
+This is additive, not a replacement: the single SAML provider configured above keeps working
+exactly as before, through its own original routes, independently of anything in this list.
+Internally, both reuse the exact same `Pwpush::Identity::SamlAuthenticator` with zero changes --
+it already took its settings as a plain object, so an entry from this list is a drop-in
+replacement for the single provider's settings. A SAML NameID is only unique within its own IdP,
+not globally, so an account provisioned through one of these providers is kept distinct (by that
+provider's slug) from an account with the same NameID provisioned through a different one, or
+through the original single provider.
+
+Group mapping (`GroupMapping`, below) is shared across every provider, same as it already was
+shared between LDAP and the single SAML provider -- a group name named "Engineering" maps to the
+same Team regardless of which IdP sent it. Scoping group mappings per-provider is not
+implemented; if two companies happen to use the same group name for different things, map that
+name to the team that makes sense for your instance as a whole, or use distinctly-named groups
+upstream.
 
 ## Generic OIDC login
 

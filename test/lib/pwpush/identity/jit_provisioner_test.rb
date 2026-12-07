@@ -111,4 +111,33 @@ class Pwpush::Identity::JitProvisionerTest < ActiveSupport::TestCase
     identity = ExternalIdentity.find_by(provider: "ldap", uid: "uid=alice,dc=test")
     assert_equal ["Engineer"], identity.raw_info["title"]
   end
+
+  # Fase 5 Multi-IdP: a SAML NameID is only unique within its own IdP, so the exact same NameID
+  # string from two different SamlIdentityProviders must never resolve to the same local account.
+  test "provider_key disambiguates identical uids coming from two different SAML providers" do
+    first = Pwpush::Identity::JitProvisioner.call(
+      provider: "saml", provider_key: "acme", uid: "same-nameid@example.org", email: "person-a@acme.example.org"
+    )
+    second = Pwpush::Identity::JitProvisioner.call(
+      provider: "saml", provider_key: "initech", uid: "same-nameid@example.org", email: "person-b@initech.example.org"
+    )
+
+    assert_not_equal first.user, second.user
+    assert_equal 2, ExternalIdentity.where(provider: "saml", uid: "same-nameid@example.org").count
+
+    # Logging in again through the same provider with the same uid resolves back to the same
+    # user -- provider_key alone wasn't accidentally made part of a *new* identity every time.
+    again = Pwpush::Identity::JitProvisioner.call(
+      provider: "saml", provider_key: "acme", uid: "same-nameid@example.org", email: "person-a@acme.example.org"
+    )
+    assert_equal first.user, again.user
+    assert_not again.new_identity
+  end
+
+  test "provider_key defaults to the empty string, matching every pre-Multi-IdP identity" do
+    Pwpush::Identity::JitProvisioner.call(provider: "saml", uid: "legacy-nameid", email: "legacy@example.org")
+
+    identity = ExternalIdentity.find_by(provider: "saml", uid: "legacy-nameid")
+    assert_equal "", identity.provider_key
+  end
 end

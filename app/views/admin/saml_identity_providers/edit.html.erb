@@ -1,0 +1,10 @@
+<% content_for :title, _("Edit SAML Identity Provider") %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h4 fw-bold text-dark mb-0"><%= _("Edit: %{name}") % {name: @provider.name} %></h1>
+  </div>
+  <div class="card-body">
+    <%= render "form", provider: @provider, url: admin_saml_identity_provider_path(@provider) %>
+  </div>
+</div>

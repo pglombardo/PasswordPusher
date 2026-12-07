@@ -574,7 +574,7 @@ guiada por ASVS). Achados e correções:
 
 Nenhum achado crítico restante.
 
-### Fase 5 — Extensões opcionais (pós-GA, sem data fixa) — 🚧 em andamento
+### Fase 5 — Extensões opcionais (pós-GA, sem data fixa) — ✅ completa
 - ✅ **Single Logout (SLO) SAML.** `SamlMetadataFetcher` agora também extrai o
   `SingleLogoutService` (binding HTTP-Redirect) do metadata do IdP, em
   `authentication_settings.saml_idp_slo_url` (opcional -- nem todo IdP anuncia um; SAML
@@ -634,18 +634,53 @@ Nenhum achado crítico restante.
   requisições HTTP reais (não unit tests isolados): create/find-by-filter/deactivate/reactivate
   de User, create/add/remove/replace de membership de Group, inclusive o caso "membership manual
   não é tocada pelo sync do SCIM". Suíte completa seguiu limpa (0 regressões).
-- ❌ Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
+- ✅ **Multi-IdP.** Novo modelo `SamlIdentityProvider` (tabela própria, não uma coluna a mais no
+  singleton `AuthenticationSetting`) pra configurar SAML IdPs *adicionais* -- deliberadamente
+  aditivo, não uma migração do SAML singleton existente pra dentro dessa coleção: o singleton
+  Fase 3/4/5 (já pentestado, já validado com fixture assinada de verdade) continua existindo e
+  funcionando exatamente como antes, nas mesmas rotas, com `Users::SamlSessionsController`
+  intocado. Os nomes das colunas de `SamlIdentityProvider` são idênticos aos campos `saml_*` do
+  singleton de propósito: `Pwpush::Identity::SamlAuthenticator` já recebia seu `setting` como um
+  objeto duck-typed qualquer -- uma row dessa tabela nova funciona como substituto *drop-in*, com
+  **zero mudança** nessa classe. Cada provider tem seu próprio slug, sua própria callback URL
+  (`/users/auth/saml/providers/:slug/callback`) e seu próprio SLO callback -- tudo isso num
+  controller novo e separado (`Users::SamlIdentityProviderSessionsController`), não um parâmetro
+  opcional enxertado no controller do singleton, pela mesma razão de não arriscar código já
+  validado/pentestado por uma duplicação de ~100 linhas. **Achado de design corrigido no
+  caminho**: um NameID SAML só é único dentro do seu próprio IdP, não globalmente -- dois IdPs
+  diferentes (o próprio exemplo do SPEC: duas empresas coligadas) poderiam coincidentemente
+  atribuir o mesmo NameID a duas pessoas reais diferentes. `ExternalIdentity` ganhou
+  `provider_key` (string, default `""` -- não `nil`, porque a maioria dos bancos trata dois
+  `NULL` como nunca iguais num índice único, o que silenciosamente paralisaria a proteção que
+  esse índice sempre existiu pra dar em toda identidade LDAP/OIDC/SAML singleton já existente) e
+  o índice único trocou de `[provider, uid]` pra `[provider, provider_key, uid]`.
+  `JitProvisioner` ganhou o kwarg opcional `provider_key:`, passado como o slug do provider.
+  Mapeamento de grupo (`GroupMapping`) permanece global/compartilhado entre todos os providers
+  (LDAP, SAML singleton, e cada SAML adicional) -- já era assim entre LDAP e o SAML singleton
+  antes dessa mudança, então isso não é um corte de escopo novo, é a mesma semântica existente
+  estendida. Admin UI própria em `/admin/saml_identity_providers` (CRUD + "Fetch metadata"),
+  owner-only como `/admin/authentication`. Validado com o mesmo padrão de stub de
+  `OneLogin::RubySaml::Response`/`SamlAuthenticator` que os outros testes de SAML já usavam (não
+  precisou de fixture assinada nova, já que `SamlAuthenticator` em si não mudou): 404 por slug
+  inexistente/desabilitado/sem metadata, botão por provider só aparece quando pronto, sessão
+  escopada por slug, e o teste central da feature -- o mesmo NameID vindo de dois providers
+  diferentes provisiona dois usuários locais diferentes. Suíte completa seguiu limpa (1407 runs,
+  só os erros/falha já conhecidos e não relacionados).
 - Deliberadamente fora de escopo por agora: RP-Initiated Logout pro OIDC (equivalente ao SLO do
   SAML) -- não estava na lista original de 4 itens da Fase 5, então não foi adicionado.
 
-Diferente das Fases 1–4, esta não tem escopo/duração fechados no roadmap original ("sem data
-fixa") — é uma lista de extensões pós-GA, não um próximo passo obrigatório. Teve seu início
+**Fase 5 completa** (os 4 itens originais: SLO, OIDC genérico, SCIM, Multi-IdP) em 2026-12-07,
+nesta mesma sessão, cada um validado de ponta a ponta e commitado separadamente, sem regressões
+em nenhum passo.
+
+Diferente das Fases 1–4, esta não teve escopo/duração fechados no roadmap original ("sem data
+fixa") — era uma lista de extensões pós-GA, não um próximo passo obrigatório. Teve seu início
 condicionado a pelo menos uma validação real das Fases 0–4 ter acontecido (aconteceu: ver Fase 4).
-Dos quatro itens, SLO foi o mais natural de sequenciar primeiro por reaproveitar diretamente a
-infraestrutura SAML já validada; os demais (SCIM, OIDC, Multi-IdP) são, cada um, mudanças maiores
-de superfície (novo protocolo/endpoint público, ou mudança de modelo de dados de singleton pra
-coleção) e seguem sendo feitos nesta mesma sessão, um por vez, com o mesmo padrão de validação
-real contra a VM de CI antes de cada commit.
+SLO foi o mais natural de sequenciar primeiro por reaproveitar diretamente a infraestrutura SAML
+já validada; os demais (SCIM, OIDC, Multi-IdP) foram, cada um, mudanças maiores de superfície
+(novo protocolo/endpoint público, ou mudança de modelo de dados de singleton pra coleção), feitas
+nesta mesma sessão, um por vez, com o mesmo padrão de validação real contra a VM de CI antes de
+cada commit.
 
 | Fase | Duração estimada | Pode paralelizar com |
 |---|---|---|

@@ -59,6 +59,11 @@
   <%= link_to _("Sign in with OIDC"), user_oidc_session_path, class: "w-100 btn btn-lg btn-outline-primary d-block text-center" %>
 <% end %>
 
+<% SamlIdentityProvider.where(saml_enabled: true).select(&:saml_ready?).each do |provider| %>
+  <hr class="my-4">
+  <%= link_to _("Sign in with %{name}") % {name: provider.name}, user_saml_provider_session_path(slug: provider.slug), class: "w-100 btn btn-lg btn-outline-primary d-block text-center" %>
+<% end %>
+
 <% if auth_setting.enforce_sso? %>
   <hr class="my-4">
   <details class="mt-2">

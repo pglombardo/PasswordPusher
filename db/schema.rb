@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_210100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_220100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -118,11 +118,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_210100) do
   create_table "external_identities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "provider", null: false
+    t.string "provider_key", default: "", null: false
     t.json "raw_info"
     t.string "uid", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
-    t.index ["provider", "uid"], name: "index_external_identities_on_provider_and_uid", unique: true
+    t.index ["provider", "provider_key", "uid"], name: "index_external_identities_on_provider_and_key_and_uid", unique: true
     t.index ["user_id"], name: "index_external_identities_on_user_id"
   end
 
@@ -182,6 +183,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_210100) do
     t.index ["team_id"], name: "index_pushes_on_team_id"
     t.index ["url_token"], name: "index_pushes_on_url_token", unique: true
     t.index ["user_id"], name: "index_pushes_on_user_id"
+  end
+
+  create_table "saml_identity_providers", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.string "saml_attribute_email", default: "email"
+    t.string "saml_attribute_groups", default: "groups"
+    t.string "saml_attribute_name", default: "name"
+    t.boolean "saml_enabled", default: false, null: false
+    t.text "saml_idp_cert"
+    t.string "saml_idp_metadata_url"
+    t.string "saml_idp_slo_url"
+    t.string "saml_idp_sso_url"
+    t.string "saml_sp_entity_id"
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_saml_identity_providers_on_slug", unique: true
   end
 
   create_table "site_settings", force: :cascade do |t|

@@ -1,0 +1,76 @@
+<%= form_with model: provider, url: url, local: true do |f| %>
+  <% if provider.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% provider.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-check form-switch mb-3">
+    <%= f.check_box :saml_enabled, class: "form-check-input" %>
+    <%= f.label :saml_enabled, _("Enabled"), class: "form-check-label" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :name, _("Display name"), class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", placeholder: "Acme Corp" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :slug, class: "form-label" %>
+    <%= f.text_field :slug, class: "form-control", placeholder: "acme-corp" %>
+    <div class="form-text"><%= _("Lowercase letters, numbers and dashes only. Part of the callback URL below, and immutable in practice once your IdP is configured with it.") %></div>
+  </div>
+
+  <% if provider.persisted? %>
+    <div class="mb-3">
+      <label class="form-label"><%= _("Service Provider (SP) entity ID / ACS URL") %></label>
+      <p class="text-muted small mb-1"><%= _("Give these to your IdP when creating the application/provider:") %></p>
+      <code class="d-block mb-1"><%= _("Entity ID / Audience:") %> <%= provider.saml_sp_entity_id.presence || _("(set below)") %></code>
+      <code class="d-block"><%= _("ACS / callback URL:") %> <%= user_saml_provider_session_callback_url(slug: provider.slug) %></code>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :saml_sp_entity_id, _("SP entity ID"), class: "form-label" %>
+    <%= f.text_field :saml_sp_entity_id, class: "form-control", placeholder: "https://pushes.example.org/acme" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :saml_idp_metadata_url, _("IdP metadata URL"), class: "form-label" %>
+    <%= f.text_field :saml_idp_metadata_url, class: "form-control", placeholder: "https://idp.acme.example/application/saml/pwpush/metadata/" %>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <%= f.label :saml_attribute_email, _("Email attribute"), class: "form-label" %>
+      <%= f.text_field :saml_attribute_email, class: "form-control" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :saml_attribute_name, _("Name attribute"), class: "form-label" %>
+      <%= f.text_field :saml_attribute_name, class: "form-control" %>
+    </div>
+    <div class="col-md-4">
+      <%= f.label :saml_attribute_groups, _("Groups attribute"), class: "form-label" %>
+      <%= f.text_field :saml_attribute_groups, class: "form-control" %>
+    </div>
+  </div>
+
+  <% if provider.persisted? %>
+    <div class="mb-3">
+      <% if provider.saml_idp_sso_url.present? %>
+        <p class="text-success small mb-0">✓ <%= _("IdP metadata fetched: SSO URL and signing certificate are set.") %></p>
+      <% else %>
+        <p class="text-muted small mb-0"><%= _("IdP metadata not fetched yet -- save the metadata URL above, then use \"Fetch metadata\" from the list page.") %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to _("Cancel"), admin_saml_identity_providers_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
