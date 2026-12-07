@@ -140,5 +140,39 @@
         </p>
       </div>
     </div>
+
+    <div class="card shadow-sm mt-4">
+      <div class="card-header border-bottom">
+        <h2 class="h6 fw-semibold mb-0"><%= _('Activity Log') %></h2>
+      </div>
+      <div class="card-body p-0">
+        <% if @team_audit_logs.empty? %>
+          <p class="text-muted text-center py-4 mb-0"><%= _('No activity yet.') %></p>
+        <% else %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3"><%= _('When') %></th>
+                  <th><%= _('Who') %></th>
+                  <th><%= _('Event') %></th>
+                  <th><%= _('Details') %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @team_audit_logs.each do |log| %>
+                  <tr>
+                    <td class="ps-3 text-muted small"><%= local_time(log.created_at, :short) %></td>
+                    <td class="text-muted small"><%= log.actor_name %></td>
+                    <td><span class="badge bg-light text-dark border"><%= log.kind.humanize %></span></td>
+                    <td class="text-muted small"><%= log.details %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
+      </div>
+    </div>
   <% end %>
 </main>

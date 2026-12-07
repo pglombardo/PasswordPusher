@@ -17,6 +17,7 @@ class Push < ApplicationRecord
   enum :kind, [:text, :file, :url, :qr], validate: true
 
   validate :check_enabled_push_kinds, on: :create
+  validate :check_team_push_policy, on: :create
   validates :url_token, presence: true, uniqueness: true
 
   validate :check_payload_for_text, if: :text?
@@ -348,6 +349,29 @@ class Push < ApplicationRecord
 
     if kind == "qr" && !Settings.enable_qr_pushes
       errors.add(:kind, I18n._("QR code pushes are disabled."))
+    end
+  end
+
+  # Enforces the push's Team's own TeamPushPolicy (if any), on top of check_enabled_push_kinds'
+  # instance-wide switches -- a Team can be stricter than the instance, never looser.
+  def check_team_push_policy
+    policy = team&.push_policy
+    return unless policy
+
+    if policy.restricts_kind?(kind)
+      errors.add(:kind, I18n._("This team's policy does not allow %{kind} pushes.") % {kind: kind})
+    end
+
+    if policy.require_passphrase? && passphrase.blank?
+      errors.add(:passphrase, I18n._("This team's policy requires a passphrase."))
+    end
+
+    if policy.max_expire_after_days.present? && expire_after_days.present? && expire_after_days > policy.max_expire_after_days
+      errors.add(:expire_after_days, I18n._("This team's policy limits expiration to %{days} day(s) or fewer.") % {days: policy.max_expire_after_days})
+    end
+
+    if policy.max_expire_after_views.present? && expire_after_views.present? && expire_after_views > policy.max_expire_after_views
+      errors.add(:expire_after_views, I18n._("This team's policy limits views to %{views} or fewer.") % {views: policy.max_expire_after_views})
     end
   end
 

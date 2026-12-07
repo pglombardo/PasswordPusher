@@ -1,0 +1,60 @@
+<% content_for :title, _("Push Policy: %{team}") % {team: @team.name} %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h5 fw-bold text-dark mb-0"><%= _("Push policy for %{team}") % {team: @team.name} %></h1>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small">
+      <%= _("Constrains what this team's own pushes may look like, on top of this instance's global settings. A team can only ever be more restrictive than the instance, never looser. Leave a field blank to impose no team-specific limit.") %>
+    </p>
+
+    <%= form_with model: @push_policy, url: admin_team_push_policy_path(@team), local: true do |f| %>
+      <% if @push_policy.errors.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @push_policy.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <%= f.label :max_expire_after_days, _("Max expiration (days)"), class: "form-label" %>
+          <%= f.number_field :max_expire_after_days, class: "form-control", min: 1 %>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :max_expire_after_views, _("Max expiration (views)"), class: "form-label" %>
+          <%= f.number_field :max_expire_after_views, class: "form-control", min: 1 %>
+        </div>
+      </div>
+
+      <div class="mb-3 form-check">
+        <%= f.check_box :require_passphrase, class: "form-check-input" %>
+        <%= f.label :require_passphrase, _("Require a passphrase on every push"), class: "form-check-label" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :allowed_kinds, _("Allowed push kinds"), class: "form-label" %>
+        <input type="hidden" name="team_push_policy[allowed_kinds][]" value="">
+        <div class="d-flex gap-3">
+          <% current = @push_policy.allowed_kinds_list %>
+          <% Push.kinds.keys.each do |kind| %>
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" name="team_push_policy[allowed_kinds][]" value="<%= kind %>" id="allowed_kind_<%= kind %>" <%= "checked" if current.include?(kind) %>>
+              <label class="form-check-label" for="allowed_kind_<%= kind %>"><%= kind.humanize %></label>
+            </div>
+          <% end %>
+        </div>
+        <div class="form-text"><%= _("Leave every box unchecked to allow all kinds.") %></div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= f.submit _("Save Policy"), class: "btn btn-primary" %>
+        <%= link_to _("Cancel"), admin_teams_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

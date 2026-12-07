@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_220100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_240000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -360,6 +360,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_220100) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "team_audit_logs", force: :cascade do |t|
+    t.integer "team_id", null: false
+    t.integer "user_id"
+    t.integer "kind", null: false
+    t.string "details", default: "", null: false
+    t.string "ip"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind"], name: "index_team_audit_logs_on_kind"
+    t.index ["team_id"], name: "index_team_audit_logs_on_team_id"
+    t.index ["user_id"], name: "index_team_audit_logs_on_user_id"
+  end
+
+  create_table "team_push_policies", force: :cascade do |t|
+    t.integer "team_id", null: false
+    t.integer "max_expire_after_days"
+    t.integer "max_expire_after_views"
+    t.boolean "require_passphrase", default: false, null: false
+    t.string "allowed_kinds", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_id"], name: "index_team_push_policies_on_team_id", unique: true
+  end
+
   create_table "teams", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "default_team", default: false, null: false
@@ -449,4 +473,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_220100) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "team_audit_logs", "teams"
+  add_foreign_key "team_audit_logs", "users"
+  add_foreign_key "team_push_policies", "teams"
 end

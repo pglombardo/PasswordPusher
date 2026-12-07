@@ -11,6 +11,7 @@ authenticated :user, lambda { |u| u.admin? } do
 
     resources :teams do
       resources :group_mappings, except: [:show]
+      resource :push_policy, only: [:edit, :update]
     end
 
     resources :saml_identity_providers, except: [:show] do

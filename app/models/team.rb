@@ -7,6 +7,8 @@ class Team < ApplicationRecord
   has_many :users, through: :memberships
   has_many :pushes, dependent: :nullify
   has_many :group_mappings, dependent: :destroy
+  has_many :team_audit_logs, dependent: :destroy
+  has_one :push_policy, class_name: "TeamPushPolicy", dependent: :destroy
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true, format: {with: SLUG_FORMAT}

@@ -19,6 +19,11 @@ module Admin
 
       assert_redirected_to admin_team_group_mappings_path(@team)
       assert_equal "pwpush-xpto", @team.group_mappings.last.external_group
+
+      log = @team.team_audit_logs.last
+      assert_equal "group_mapping_created", log.kind
+      assert_equal @owner, log.user
+      assert_match "pwpush-xpto", log.details
     end
 
     test "external_group must be unique across the whole instance" do
@@ -39,6 +44,9 @@ module Admin
 
       assert_redirected_to admin_team_group_mappings_path(@team)
       assert_equal "admin", mapping.reload.role
+
+      log = @team.team_audit_logs.last
+      assert_equal "group_mapping_updated", log.kind
     end
 
     test "instance admin can delete a group mapping" do
@@ -47,6 +55,10 @@ module Admin
       assert_difference("GroupMapping.count", -1) do
         delete admin_team_group_mapping_path(@team, mapping)
       end
+
+      log = @team.team_audit_logs.last
+      assert_equal "group_mapping_destroyed", log.kind
+      assert_equal "pwpush-xpto", log.details
     end
 
     test "a non-admin cannot access group mappings" do

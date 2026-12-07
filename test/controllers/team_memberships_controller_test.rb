@@ -22,6 +22,11 @@ class TeamMembershipsControllerTest < ActionDispatch::IntegrationTest
     membership = @team.memberships.find_by(user: @member)
     assert_equal "member", membership.role
     assert_equal "manual", membership.source
+
+    log = @team.team_audit_logs.last
+    assert_equal "membership_added", log.kind
+    assert_equal @team_admin, log.user
+    assert_match @member.email, log.details
   end
 
   test "adding a non-existent email does not create a membership" do
@@ -41,6 +46,10 @@ class TeamMembershipsControllerTest < ActionDispatch::IntegrationTest
     patch team_membership_path(@team, membership), params: {membership: {role: "auditor"}}
 
     assert_equal "auditor", membership.reload.role
+
+    log = @team.team_audit_logs.last
+    assert_equal "membership_role_changed", log.kind
+    assert_match @member.email, log.details
   end
 
   test "a team admin can remove a member" do
@@ -50,6 +59,10 @@ class TeamMembershipsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Membership.count", -1) do
       delete team_membership_path(@team, membership)
     end
+
+    log = @team.team_audit_logs.last
+    assert_equal "membership_removed", log.kind
+    assert_equal @member.email, log.details
   end
 
   test "a plain member cannot add or remove members of their own team" do

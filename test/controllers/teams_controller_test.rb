@@ -48,6 +48,26 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Members"
   end
 
+  test "a team admin sees the team's activity log, including a group mapping change made by an instance admin" do
+    GroupMapping.create!(external_group: "pwpush-xpto", team: @team, role: "member")
+    log = @team.team_audit_logs.create!(user: users(:mr_admin), kind: "group_mapping_created", details: "pwpush-xpto -> member")
+
+    sign_in @team_admin
+    get team_path(@team)
+
+    assert_response :success
+    assert_select "h2", text: "Activity Log"
+    assert_select "td", text: log.details
+  end
+
+  test "a plain member does not see the activity log" do
+    sign_in @member
+    get team_path(@team)
+
+    assert_response :success
+    assert_select "h2", text: "Activity Log", count: 0
+  end
+
   test "a user with no membership cannot view a team they do not belong to" do
     stranger = users(:giuliana)
     sign_in stranger

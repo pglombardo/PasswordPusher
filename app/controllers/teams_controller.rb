@@ -22,7 +22,10 @@ class TeamsController < BaseController
       .order(created_at: :desc)
       .page(params[:page])
 
-    @members = @team.memberships.includes(:user).order(:role) if @can_manage_members
+    if @can_manage_members
+      @members = @team.memberships.includes(:user).order(:role)
+      @team_audit_logs = @team.team_audit_logs.includes(:user).order(created_at: :desc).limit(50)
+    end
   end
 
   private
