@@ -102,3 +102,6 @@ gem "overmind", "~> 2.5", group: :development
 gem "dotenv", "~> 3.2"
 
 gem "prometheus_exporter", "~> 2.3"
+
+gem "net-ldap", "~> 0.21.0"
+gem "ruby-saml", "~> 1.18"

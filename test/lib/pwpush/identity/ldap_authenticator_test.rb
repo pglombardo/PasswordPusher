@@ -9,16 +9,12 @@ rescue LoadError
   PWPUSH_NET_LDAP_GEM_AVAILABLE = false
 end
 
-# As of this writing the `net-ldap` gem is not in the Gemfile (see
-# docs/specs/0001-ldap-saml-sso-rbac.md, Fase 2 environment note), so every test below skips
-# itself the moment it is (PWPUSH_NET_LDAP_GEM_AVAILABLE guard) -- they only cover the one thing
-# that's actually verifiable without the gem: that every public method fails closed, with a
-# clear, non-crashing error, rather than letting LoadError/NameError escape to the caller (which
-# would otherwise try to reach a nonexistent "ldap.example.org" and hang/error on something
-# unrelated to what these tests mean to check). Once `bundle add net-ldap` has been run for real,
-# add new tests that stub Net::LDAP (or point at a real/dockerized LDAP server) to cover
-# #authenticate and #test_connection's actual bind/search logic -- that part has never been
-# exercised.
+# `net-ldap` is a real Gemfile dependency now. The PWPUSH_NET_LDAP_GEM_AVAILABLE guard stays for
+# environments that haven't run `bundle install` yet -- in that case only the two no-gem
+# fallback-path tests below run; everything else (and real binds against the dev OpenLDAP from
+# Fase 0) was exercised for real once the gem was actually installed. See
+# docs/specs/0001-ldap-saml-sso-rbac.md and [[project_pwpush_identity_rbac_spec]] in memory for
+# how that validation happened.
 class Pwpush::Identity::LdapAuthenticatorTest < ActiveSupport::TestCase
   setup do
     @setting = AuthenticationSetting.current
@@ -56,5 +52,29 @@ class Pwpush::Identity::LdapAuthenticatorTest < ActiveSupport::TestCase
 
     assert_not result.success?
     assert_match(/net-ldap/, result.error)
+  end
+
+  # Fase 4 pentest finding: resolve_user_dn used to build its filter with Net::LDAP::Filter.eq,
+  # which net-ldap's own doc comment says "does not perform any escaping" -- a crafted username
+  # (fully attacker-controlled, from the login form) could inject extra filter syntax. Fixed by
+  # switching to .equals (escaping). This stubs the LDAP connection to capture the filter actually
+  # sent, rather than asserting on net-ldap's escaping in isolation, so a regression (switching
+  # back to .eq) fails this test.
+  test "escapes LDAP special characters in the username before searching, so it cannot inject extra filter syntax" do
+    skip "net-ldap gem is not installed" unless PWPUSH_NET_LDAP_GEM_AVAILABLE
+
+    captured_filter = nil
+    fake_connection = Object.new
+    fake_connection.define_singleton_method(:search) do |**kwargs|
+      captured_filter = kwargs[:filter]
+      nil
+    end
+
+    Net::LDAP.stub(:new, fake_connection) do
+      Pwpush::Identity::LdapAuthenticator.new(@setting).authenticate(username: "*)(uid=*", password: "whatever")
+    end
+
+    assert_not_nil captured_filter
+    assert_equal "(uid=\\2A\\29\\28uid=\\2A)", captured_filter.to_rfc2254
   end
 end

@@ -97,7 +97,13 @@ module Pwpush
       end
 
       def resolve_user_dn(username)
-        filter = Net::LDAP::Filter.eq(setting.ldap_uid_attribute, username)
+        # .equals, not .eq -- .eq does no escaping at all (net-ldap's own doc comment on it says
+        # so), so with .eq a crafted username breaks out of the filter's value position entirely
+        # (e.g. injecting unescaped parens/`*`) and can widen which entry gets matched. username
+        # here is attacker-controlled (the login form), so this is a real LDAP injection risk,
+        # not a theoretical one -- found by actually re-reading this against net-ldap's source
+        # during the Fase 4 pentest pass, not assumed safe from memory.
+        filter = Net::LDAP::Filter.equals(setting.ldap_uid_attribute, username)
         entry = service_connection.search(base: setting.ldap_base_dn, filter: filter, size: 1)&.first
         entry&.dn
       end
@@ -124,7 +130,10 @@ module Pwpush
       end
 
       def search_groups_containing(username:, user_dn:)
-        filter = Net::LDAP::Filter.eq("member", user_dn) | Net::LDAP::Filter.eq("memberUid", username)
+        # .equals (escaping), same reasoning as #resolve_user_dn: an unescaped, attacker-chosen
+        # username here could otherwise inject extra filter clauses and make this match groups
+        # the user isn't really in -- including, worst case, the group mapped to the owner role.
+        filter = Net::LDAP::Filter.equals("member", user_dn) | Net::LDAP::Filter.equals("memberUid", username)
         entries = service_connection.search(base: setting.ldap_group_base_dn, filter: filter)
         Array(entries).map { |entry| extract_group_name(entry.dn) }
       end
