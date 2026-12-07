@@ -6,7 +6,7 @@ class AuthenticationEventTest < ActiveSupport::TestCase
   test "event must be one of the known kinds" do
     event = AuthenticationEvent.new(event: "oops")
     assert_not event.valid?
-    assert_includes event.errors[:event], "is not included in the list"
+    assert_includes event.errors[:event], "is not within the available options"
 
     event.event = "login_success"
     assert event.valid?

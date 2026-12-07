@@ -6,13 +6,13 @@ class TeamTest < ActiveSupport::TestCase
   test "requires a name and a unique, slug-formatted slug" do
     team = Team.new(name: "", slug: "")
     assert_not team.valid?
-    assert_includes team.errors[:name], "can't be blank"
-    assert_includes team.errors[:slug], "can't be blank"
+    assert_includes team.errors[:name], "cannot be left blank"
+    assert_includes team.errors[:slug], "cannot be left blank"
 
     team.name = "XPTO"
     team.slug = "Not A Slug!"
     assert_not team.valid?
-    assert_includes team.errors[:slug], "is invalid"
+    assert_includes team.errors[:slug], "is not valid"
 
     team.slug = "xpto"
     assert team.valid?

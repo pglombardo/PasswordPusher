@@ -27,8 +27,8 @@ class AuthenticationSettingTest < ActiveSupport::TestCase
 
     setting.ldap_enabled = true
     assert_not setting.valid?
-    assert_includes setting.errors[:ldap_host], "can't be blank"
-    assert_includes setting.errors[:ldap_bind_password], "can't be blank"
+    assert_includes setting.errors[:ldap_host], "cannot be left blank"
+    assert_includes setting.errors[:ldap_bind_password], "cannot be left blank"
 
     setting.assign_attributes(
       ldap_host: "ldap.example.org",
@@ -58,7 +58,7 @@ class AuthenticationSettingTest < ActiveSupport::TestCase
     setting.ldap_encryption = "none"
 
     assert_not setting.valid?
-    assert_includes setting.errors[:ldap_encryption], "is not included in the list"
+    assert_includes setting.errors[:ldap_encryption], "is not within the available options"
   end
 
   test "saml fields are required only when saml_enabled is true" do
@@ -67,8 +67,8 @@ class AuthenticationSettingTest < ActiveSupport::TestCase
 
     setting.saml_enabled = true
     assert_not setting.valid?
-    assert_includes setting.errors[:saml_idp_metadata_url], "can't be blank"
-    assert_includes setting.errors[:saml_sp_entity_id], "can't be blank"
+    assert_includes setting.errors[:saml_idp_metadata_url], "cannot be left blank"
+    assert_includes setting.errors[:saml_sp_entity_id], "cannot be left blank"
 
     setting.assign_attributes(
       saml_idp_metadata_url: "https://idp.example.org/metadata",

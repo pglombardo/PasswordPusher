@@ -18,7 +18,7 @@ class GroupMappingTest < ActiveSupport::TestCase
   test "role must be a valid team-scoped Membership role" do
     mapping = GroupMapping.new(external_group: "pwpush-owners", team: @team, role: "owner")
     assert_not mapping.valid?
-    assert_includes mapping.errors[:role], "is not included in the list"
+    assert_includes mapping.errors[:role], "is not within the available options"
 
     mapping.role = "admin"
     assert mapping.valid?

@@ -25,7 +25,11 @@ module Pwpush
         changed = false
 
         ActiveRecord::Base.transaction do
-          existing = user.memberships.index_by(&:team_id)
+          # #reload, not a plain read: `user` is caller-supplied and may be the very same object
+          # a previous #sync! call already loaded `memberships` on, whose association cache would
+          # otherwise still show the pre-sync state and make this call re-create (and fail
+          # uniqueness on) a membership the previous call already created.
+          existing = user.memberships.reload.index_by(&:team_id)
 
           desired.each do |team_id, role|
             membership = existing[team_id]

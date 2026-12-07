@@ -10,7 +10,7 @@ class ExternalIdentityTest < ActiveSupport::TestCase
   test "provider must be ldap or saml" do
     identity = ExternalIdentity.new(user: @user, provider: "oidc", uid: "whatever")
     assert_not identity.valid?
-    assert_includes identity.errors[:provider], "is not included in the list"
+    assert_includes identity.errors[:provider], "is not within the available options"
 
     identity.provider = "saml"
     assert identity.valid?

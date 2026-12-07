@@ -11,7 +11,7 @@ class MembershipTest < ActiveSupport::TestCase
   test "role must be one of member, admin or auditor" do
     membership = Membership.new(user: @user, team: @team, role: "owner")
     assert_not membership.valid?
-    assert_includes membership.errors[:role], "is not included in the list"
+    assert_includes membership.errors[:role], "is not within the available options"
 
     membership.role = "admin"
     assert membership.valid?
