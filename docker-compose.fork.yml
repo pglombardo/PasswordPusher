@@ -1,0 +1,59 @@
+# Password Pusher (this fork) — local/test deployment
+#
+# Unlike docker-compose.yml at the repo root (which pulls the upstream image
+# docker.io/pglombardo/pwpush, without LDAP/SAML/OIDC/SCIM/Teams), this file
+# builds the image from this repo's own containers/docker/Dockerfile, so you
+# get this fork's identity/RBAC features. There is no published image for
+# this fork yet.
+#
+# --- Quick start ---
+#   docker compose -f docker-compose.fork.yml up -d --build
+#   open http://localhost:8080/first_run
+#   (the boot code is pre-filled in that form on this fork -- see
+#    docs/homelab-test-runbook.md's "Boot code" note for why, and the
+#    tradeoff that choice makes)
+#
+# See docs/homelab-test-runbook.md for the full install -> first run ->
+# LDAP/SAML -> first push walkthrough, and docs/sso.md for what each feature
+# does.
+
+services:
+  pwpush:
+    build:
+      context: .
+      dockerfile: containers/docker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Generate your own: `openssl rand -hex 64`. Fixed here (not auto-generated
+      # per boot) so sessions survive a container restart -- required once more
+      # than one person is testing, or you don't want to log in again every time.
+      SECRET_KEY_BASE: "CHANGE_ME_run_openssl_rand_-hex_64"
+
+      # Thruster (this image's HTTP proxy, bin/web) defaults to port 80, which the
+      # non-root `pwpusher` user in this image cannot bind -- see bin/web and
+      # entrypoint.sh. Must be set explicitly, and must match the host-side port
+      # above (8080:8080).
+      HTTP_PORT: "8080"
+
+      # v1.0 default for this fork: require authentication (local, LDAP, SAML or
+      # OIDC) before anyone can create a push. Upstream's own default is `true`
+      # (anonymous pushing allowed) -- flip this back if you want that instead.
+      PWP__ALLOW_ANONYMOUS: "false"
+    volumes:
+      # Persists the SQLite DB (accounts, LDAP/SAML/OIDC/SCIM config, Teams,
+      # pushes) and file uploads across restarts/rebuilds. Never remove this --
+      # without it, `docker compose up --build` after any change wipes everything,
+      # including the admin account from first run.
+      - pwpush-fork-storage:/opt/PasswordPusher/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/up"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  pwpush-fork-storage:
+    driver: local

@@ -43,18 +43,26 @@
           <%= render "devise/shared/error_messages", resource: resource %>
 
           <% if FirstRunBootCode.needed? %>
-            <div class="alert alert-warning d-flex align-items-start text-start mb-4" role="alert">
-              <span class="bi bi-exclamation-triangle-fill me-2 mt-1 flex-shrink-0" aria-hidden="true"></span>
+            <div class="alert alert-info d-flex align-items-start text-start mb-4" role="status">
+              <span class="bi bi-info-circle-fill me-2 mt-1 flex-shrink-0" aria-hidden="true"></span>
               <div>
-                <strong><%= _('Boot Code Required') %></strong>
-                <p class="mb-0 mt-1 small"><%= _('Enter the boot code shown in the application logs during startup.') %></p>
+                <strong><%= _('Boot Code') %></strong>
+                <p class="mb-0 mt-1 small"><%= _('Pre-filled below -- verify it matches what the application logs showed on first start.') %></p>
               </div>
             </div>
 
             <div class="form-floating mb-3">
+              <%
+                # Pre-filled by deliberate choice, not an oversight: the boot code otherwise
+                # proves whoever submits this form also has host/log access, not just network
+                # access to this page -- showing it here removes that proof for any deployment
+                # reachable beyond a trusted operator. Accepted tradeoff for this fork; see
+                # docs/homelab-test-runbook.md's "Boot code" section before re-enabling it.
+              %>
               <%= f.text_field :boot_code,
                 class: "form-control form-control-lg",
                 placeholder: _('Boot Code'),
+                value: FirstRunBootCode.code,
                 required: true,
                 autocomplete: "off",
                 autofocus: true %>
@@ -108,8 +116,8 @@
           <div class="d-flex align-items-start">
             <span class="bi bi-terminal text-primary me-3" style="font-size: 1.5rem;" aria-hidden="true"></span>
             <div>
-              <h2 class="h6 fw-semibold mb-2"><%= _('How to retrieve the boot code') %></h2>
-              <p class="small text-muted mb-3"><%= _('The boot code is printed to the application logs when the server starts. Use one of the following:') %></p>
+              <h2 class="h6 fw-semibold mb-2"><%= _('Boot code field is empty or wrong?') %></h2>
+              <p class="small text-muted mb-3"><%= _('It is normally pre-filled above. If it is blank, the server could not read its own boot code file; it is also printed to the application logs:') %></p>
               <div class="row g-3">
                 <div class="col-md-6">
                   <p class="small fw-semibold mb-1"><%= _('Docker') %></p>

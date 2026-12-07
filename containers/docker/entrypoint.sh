@@ -3,6 +3,14 @@ set -e
 
 export RAILS_ENV=production
 
+# Resolved here, not hardcoded in the Dockerfile: libjemalloc's path is architecture-specific
+# (e.g. /usr/lib/x86_64-linux-gnu/... vs .../aarch64-linux-gnu/... on Debian/glibc), and this
+# image is built for more than one.
+if [ -z "${LD_PRELOAD:-}" ]; then
+    jemalloc_path=$(find /usr/lib -maxdepth 2 -name 'libjemalloc.so.2' 2>/dev/null | head -1)
+    [ -n "$jemalloc_path" ] && export LD_PRELOAD="$jemalloc_path"
+fi
+
 # Read app version for startup banner.
 if [ -r "/opt/PasswordPusher/VERSION" ]; then
     APP_VERSION=$(tr -d '[:space:]' < /opt/PasswordPusher/VERSION)

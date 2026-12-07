@@ -165,8 +165,12 @@ engine for arbitrary attributes.
 The first time someone signs in via LDAP, SAML or OIDC, pwpush creates a local account automatically
 (no password usable for local login). On every login, group membership is re-synced:
 
-- An external group mapped via `/admin/teams`'s group mappings puts the user in that team with
-  that role.
+- An external group mapped to a Team (`GroupMapping`) puts the user in that team with that role.
+  There is no admin-UI screen for creating a `GroupMapping` yet -- `/admin/teams` only manages
+  Team name/slug. Create one via `bin/rails runner` inside the container, e.g.
+  `GroupMapping.create!(external_group: "pwpush-xpto", team: Team.find_by!(slug: "xpto"), role: "member")`
+  -- see `docs/homelab-test-runbook.md` section 6 for worked examples. This is a product gap, not
+  intentional design.
 - An unmapped group puts the user in the `Default` team as a `member`.
 - A group the user lost puts them out of the corresponding team -- **except** a membership an
   admin granted by hand (`source: manual`), which JIT sync never touches or removes.
