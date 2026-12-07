@@ -83,8 +83,6 @@ module Pwpush
       else
         errors.add(:notify_emails_to, _("are not allowed for pushes created by anonymous users")) if notify_emails_to.present?
         errors.add(:notify_emails_to_locale, _("is not allowed for pushes created by anonymous users")) if notify_emails_to_locale.present?
-
-        nil
       end
     end
 
