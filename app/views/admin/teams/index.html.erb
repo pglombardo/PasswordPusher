@@ -1,0 +1,87 @@
+<% content_for :title, _("Team Management") %>
+
+<% content_for :breadcrumbs do %>
+  <li class="breadcrumb-item">
+    <div class="d-flex align-items-center">
+      <svg class="text-muted me-1" width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+      </svg>
+      <span class="text-muted small"><%= _("Team Management") %></span>
+    </div>
+  </li>
+<% end %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <h1 class="h4 fw-bold text-dark mb-2 d-flex align-items-center">
+          <svg class="text-primary me-3" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5.13a4 4 0 10-4-4 4 4 0 004 4zm6 4a4 4 0 10-4-4"></path>
+          </svg>
+          <%= _("Team Management") %>
+        </h1>
+        <p class="text-muted small mb-0"><%= _("Manage teams that users and pushes belong to") %></p>
+      </div>
+      <%= link_to new_admin_team_path, class: "btn btn-primary btn-sm d-flex align-items-center" do %>
+        <svg class="me-1" width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <%= _("New Team") %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <% if @teams.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th class="border-0"><%= _("Name") %></th>
+              <th class="border-0"><%= _("Slug") %></th>
+              <th class="border-0"><%= _("Members") %></th>
+              <th class="border-0 text-end"><%= _("Actions") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @teams.each do |team| %>
+              <tr>
+                <td class="fw-medium text-dark">
+                  <%= team.name %>
+                  <% if team.default_team? %>
+                    <span class="badge bg-secondary ms-2"><%= _("Default") %></span>
+                  <% end %>
+                </td>
+                <td class="text-muted small"><%= team.slug %></td>
+                <td class="text-muted small"><%= team.members_count %></td>
+                <td class="text-end">
+                  <div class="d-flex gap-2 justify-content-end">
+                    <%= link_to edit_admin_team_path(team), class: "btn btn-outline-secondary btn-sm" do %>
+                      <%= _("Edit") %>
+                    <% end %>
+                    <% unless team.default_team? %>
+                      <%= button_to admin_team_path(team),
+                          method: :delete,
+                          class: "btn btn-outline-danger btn-sm",
+                          data: {
+                            turbo_confirm: _("Delete team %{name}? Its pushes will become personal pushes again, not deleted.") % {name: team.name}
+                          } do %>
+                        <%= _("Delete") %>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-5">
+        <h3 class="h6 fw-medium text-dark"><%= _("No teams found") %></h3>
+        <p class="text-muted small"><%= _("Create your first team to get started.") %></p>
+      </div>
+    <% end %>
+  </div>
+</div>

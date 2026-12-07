@@ -47,6 +47,8 @@ class Users::FirstRunsController < Users::RegistrationsController
     super
 
     resource.admin = true
+    # The very first user is the instance owner (SPEC-0001 §3.3) -- see User#admin?/#owner?.
+    resource.instance_role = "owner"
   end
 
   private

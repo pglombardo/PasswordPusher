@@ -9,6 +9,8 @@ authenticated :user, lambda { |u| u.admin? } do
       end
     end
 
+    resources :teams
+
     resource :custom_css, only: [:edit, :update], controller: "custom_css"
     resource :release_check, only: [:create], controller: "release_checks" do
       post :dismiss

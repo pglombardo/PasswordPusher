@@ -1,0 +1,27 @@
+<%= form_with model: team, url: url, local: true do |f| %>
+  <% if team.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% team.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :slug, class: "form-label" %>
+    <%= f.text_field :slug, class: "form-control" %>
+    <div class="form-text"><%= _("Lowercase letters, numbers and dashes only, e.g. engineering-team.") %></div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to _("Cancel"), admin_teams_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

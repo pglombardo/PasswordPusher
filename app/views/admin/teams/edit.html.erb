@@ -1,0 +1,10 @@
+<% content_for :title, _("Edit Team") %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h4 fw-bold text-dark mb-0"><%= _("Edit Team: %{name}") % {name: @team.name} %></h1>
+  </div>
+  <div class="card-body">
+    <%= render "form", team: @team, url: admin_team_path(@team) %>
+  </div>
+</div>

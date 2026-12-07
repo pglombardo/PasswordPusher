@@ -359,8 +359,18 @@ Implicações técnicas dessa escolha:
 
 - **Zero-downtime**: migrations criam `Default` team e migram todo `User`/`Push` existente para
   ela automaticamente, no mesmo deploy que introduz as tabelas — não é uma etapa manual separada.
-- Coluna `users.admin` fica como **deprecated alias** (delegando para `instance_role == 'owner'`)
-  por um release, documentada no `UPGRADE-2.0.md`-style changelog do projeto, e removida só depois.
+- Coluna `users.admin` fica como **deprecated alias** por um release, documentada no
+  `UPGRADE-2.0.md`-style changelog do projeto, e removida só depois. Implementado em Fase 1: o
+  método `User#admin?` (lido por toda a área `/admin` hoje) passa a delegar para
+  `instance_role.in?(%w[owner admin])` — não só `'owner'` — porque o único tier de admin que existe
+  hoje (via botão "Promote") sempre significou controle total (equivale a `owner` no novo modelo),
+  mas o tier `admin` (mais restrito, alcançável via mapeamento de grupo LDAP/SAML nas Fases 2/3)
+  também precisa continuar passando pelos mesmos gates de rota/view que já usam `admin?`. Há também
+  `User#owner?`, mais estrito (só `instance_role == 'owner'`), reservado para o break-glass da
+  Fase 4 e para configurar LDAP/SAML/Teams. A coluna `admin` em si continua sendo escrita
+  (dual-write) pelos mesmos pontos que hoje a escrevem via SQL direto (`Admin::UsersController`,
+  first-run, `PasswordPusher.grant_system_admin!`), para que `User.where(admin: true)` continue
+  correto enquanto a coluna não é removida.
 - Instalações que não configurarem LDAP/SAML continuam 100% iguais a hoje (login local, sem teams
   visíveis na UI se só existir a `Default`).
 
@@ -381,17 +391,32 @@ Fases pensadas para serem **shippable independentemente** (cada uma é um PR/rel
 **Critério de saída:** ✅ ambiente de dev com LDAP + SAML de teste rodando, validado ponta a ponta
 (ver `dev/identity/README.md`).
 
-### Fase 1 — Teams & RBAC (fundação de dados) — 2–3 semanas
-- Migrations de `teams`, `memberships`, `external_identities`, `group_mappings`, `pushes.team_id`,
-  `users.instance_role`.
-- Migração automática de dados existentes (`Default` team, `admin` → `instance_role`).
-- Policies Pundit cobrindo `Push`, `Team`, `User` (ainda sem LDAP/SAML — role atribuída manualmente
-  pelo admin, como hoje).
-- Admin UI: `/admin/teams` (CRUD) e `/admin/users` com coluna de team/role.
+### Fase 1 — Teams & RBAC (fundação de dados) — 2–3 semanas — ✅ código completo, pendente `bundle install` + `bin/ci`
+- ✅ Migrations de `teams`, `memberships`, `external_identities`, `group_mappings`, `pushes.team_id`,
+  `users.instance_role` — e `db/schema.rb` atualizado manualmente (ver nota abaixo).
+- ✅ Migração automática de dados existentes (`Default` team, `admin` → `instance_role`), com
+  testes de migration em isolamento (`test/migrations/`).
+- ✅ Policies cobrindo `Push`, `Team`, `User` (ainda sem LDAP/SAML — role atribuída manualmente
+  pelo admin, como hoje), com testes isolados em `test/policies/`. **Não** usa a gem `pundit`
+  ainda (ver nota abaixo) e **não** está conectada a nenhum controller (`authorize` calls) nesta
+  passada — decisão deliberada para zero regressão em código que não pôde ser testado ponta a
+  ponta neste ambiente.
+- ✅ Admin UI: `/admin/teams` (CRUD) e `/admin/users` com coluna de team/role.
 - **Nenhuma mudança visível** para instâncias que não usam teams (tudo cai na `Default`).
 
+**Nota de ambiente:** esta passada foi feita sem Ruby/Bundler instalados localmente, então (1)
+`bin/ci` nunca rodou sobre este código — ver [[feedback_pwpush_poc_debugging]] — e (2) a gem
+`pundit` não foi adicionada ao `Gemfile` porque `Gemfile.lock` não pode ser regenerado com
+segurança sem Bundler (checksums inválidos quebrariam `bundle install --deployment`/CI). Os
+policy objects em `app/policies/` são Pundit-shaped de propósito (mesma assinatura
+`initialize(user, record)`, classe `Scope`) para a troca ser um diff quase zero depois de um
+`bundle add pundit` real. **Antes de dar a Fase 1 como fechada**, alguém com Ruby local precisa
+rodar `bin/ci` nesta branch e, se tudo passar, decidir se/quando conectar `authorize` nos
+controllers e trocar para a gem real.
+
 **Critério de saída:** RBAC funcional com atribuição manual de papéis; testes de policy 100%
-verdes; nenhuma regressão no fluxo de API.
+verdes; nenhuma regressão no fluxo de API. *(Testes escritos e revisados manualmente; execução
+real pendente — ver nota de ambiente acima.)*
 
 ### Fase 2 — LDAP (2–3 semanas)
 - Gem `net-ldap`, estratégia customizada de bind, `Settings.authentication.ldap`.

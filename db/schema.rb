@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_150600) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -62,6 +62,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.index ["name"], name: "index_data_migration_statuses_on_name", unique: true
   end
 
+  create_table "external_identities", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "provider", null: false
+    t.json "raw_info"
+    t.string "uid", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["provider", "uid"], name: "index_external_identities_on_provider_and_uid", unique: true
+    t.index ["user_id"], name: "index_external_identities_on_user_id"
+  end
+
+  create_table "group_mappings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "external_group", null: false
+    t.string "role", default: "member", null: false
+    t.integer "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_group"], name: "index_group_mappings_on_external_group", unique: true
+    t.index ["team_id"], name: "index_group_mappings_on_team_id"
+  end
+
+  create_table "memberships", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "role", default: "member", null: false
+    t.integer "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["team_id"], name: "index_memberships_on_team_id"
+    t.index ["user_id", "team_id"], name: "index_memberships_on_user_id_and_team_id", unique: true
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
   create_table "notify_by_emails", force: :cascade do |t|
     t.integer "audit_log_id", null: false
     t.datetime "created_at", null: false
@@ -89,9 +121,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.text "passphrase_ciphertext", limit: 2048
     t.text "payload_ciphertext", limit: 16777215
     t.boolean "retrieval_step", default: false
+    t.integer "team_id"
     t.datetime "updated_at", null: false
     t.string "url_token"
     t.integer "user_id"
+    t.index ["team_id"], name: "index_pushes_on_team_id"
     t.index ["url_token"], name: "index_pushes_on_url_token", unique: true
     t.index ["user_id"], name: "index_pushes_on_user_id"
   end
@@ -254,6 +288,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "teams", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "default_team", default: false, null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_teams_on_slug", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.boolean "admin", default: false
     t.string "authentication_token", limit: 30
@@ -268,6 +311,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.datetime "email_sent_count_reset_at"
     t.string "encrypted_password", default: "", null: false
     t.integer "failed_attempts", default: 0
+    t.string "instance_role", default: "member", null: false
     t.integer "last_otp_timestep"
     t.datetime "last_sign_in_at", precision: nil
     t.string "last_sign_in_ip"
@@ -289,6 +333,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.index ["authentication_token_digest"], name: "index_users_on_authentication_token_digest", unique: true
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["instance_role"], name: "index_users_on_instance_role"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
@@ -315,7 +360,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_logs", "pushes"
+  add_foreign_key "external_identities", "users"
+  add_foreign_key "group_mappings", "teams"
+  add_foreign_key "memberships", "teams"
+  add_foreign_key "memberships", "users"
   add_foreign_key "notify_by_emails", "audit_logs"
+  add_foreign_key "pushes", "teams"
   add_foreign_key "pushes", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

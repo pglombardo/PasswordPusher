@@ -71,7 +71,12 @@ module PasswordPusher
   def self.grant_system_admin!(email)
     user = User.find_by(email: email)
     if user
-      user.update!(admin: true)
+      # `admin` is attr_readonly, so this write has always been a no-op for existing (persisted)
+      # users -- see Admin::UsersController#promote for the raw-SQL workaround used there.
+      # `instance_role` is a normal column and is the source of truth read by User#admin?/#owner?
+      # (SPEC-0001 §5), so this now actually grants system admin, which it previously didn't for
+      # anyone but a brand new record.
+      user.update!(admin: true, instance_role: "owner")
       Rails.logger.info "Granted system admin to #{email}!"
       true
     else
@@ -87,7 +92,7 @@ module PasswordPusher
   def self.revoke_system_admin!(email)
     user = User.find_by(email: email)
     if user
-      user.update!(admin: false)
+      user.update!(admin: false, instance_role: "member")
       Rails.logger.info "Revoked system admin from #{email}!"
       true
     else

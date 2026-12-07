@@ -1,16 +1,20 @@
 module Admin
   class UsersController < ::AdminController
     def index
-      @admin_users = User.where(admin: true).order(:email)
-      @regular_users = User.where(admin: [false, nil]).order(:email).page(params[:page]).per(25)
+      @admin_users = User.where(admin: true).includes(memberships: :team).order(:email)
+      @regular_users = User.where(admin: [false, nil]).includes(memberships: :team).order(:email).page(params[:page]).per(25)
     end
 
     def promote
       @user = User.find(params[:id])
 
       begin
+        # Dual-write: `admin` is a deprecated alias (SPEC-0001 §5) kept in sync for this release
+        # so `User.where(admin: true)`-style queries stay accurate; `instance_role` is now the
+        # source of truth read by User#admin?/#owner?. Raw SQL bypasses `attr_readonly :admin`,
+        # same as before this change.
         ActiveRecord::Base.connection.execute(
-          ActiveRecord::Base.sanitize_sql_array(["UPDATE users SET admin=true WHERE users.id=?", @user.id])
+          ActiveRecord::Base.sanitize_sql_array(["UPDATE users SET admin=true, instance_role=? WHERE users.id=?", "owner", @user.id])
         )
         @user.reload
 
@@ -30,8 +34,9 @@ module Admin
       end
 
       begin
+        # Dual-write: see the comment in #promote above.
         ActiveRecord::Base.connection.execute(
-          ActiveRecord::Base.sanitize_sql_array(["UPDATE users SET admin=false WHERE users.id=?", @user.id])
+          ActiveRecord::Base.sanitize_sql_array(["UPDATE users SET admin=false, instance_role=? WHERE users.id=?", "member", @user.id])
         )
         @user.reload
 

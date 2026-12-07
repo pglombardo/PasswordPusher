@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class PushPolicyTest < ActiveSupport::TestCase
+  setup do
+    @team = Team.create!(name: "XPTO", slug: "xpto")
+    @creator = users(:luca)
+    @push = pushes(:test_push)
+    @push.update!(user: @creator, team: @team)
+  end
+
+  test "the creator can see, update, destroy and view the payload of their own push" do
+    policy = PushPolicy.new(@creator, @push)
+
+    assert policy.show?
+    assert policy.view_payload?
+    assert policy.update?
+    assert policy.destroy?
+    assert policy.create?
+  end
+
+  test "an instance owner/admin has full control over any push" do
+    owner = users(:mr_admin)
+    policy = PushPolicy.new(owner, @push)
+
+    assert policy.show?
+    assert policy.view_payload?
+    assert policy.update?
+    assert policy.destroy?
+  end
+
+  test "a team admin has full control over pushes in their team" do
+    team_admin = users(:two)
+    Membership.create!(user: team_admin, team: @team, role: "admin")
+    policy = PushPolicy.new(team_admin, @push)
+
+    assert policy.show?
+    assert policy.view_payload?
+    assert policy.update?
+    assert policy.destroy?
+  end
+
+  test "a team auditor can see the push exists but never its payload, and cannot edit it" do
+    auditor = users(:two)
+    Membership.create!(user: auditor, team: @team, role: "auditor")
+    policy = PushPolicy.new(auditor, @push)
+
+    assert policy.show?
+    assert_not policy.view_payload?
+    assert_not policy.update?
+    assert_not policy.destroy?
+  end
+
+  test "a plain member of the same team has no access to someone else's push" do
+    member = users(:two)
+    Membership.create!(user: member, team: @team, role: "member")
+    policy = PushPolicy.new(member, @push)
+
+    assert_not policy.show?
+    assert_not policy.view_payload?
+    assert_not policy.update?
+    assert_not policy.destroy?
+  end
+
+  test "a user with no relationship to the push or its team has no access" do
+    stranger = users(:giuliana)
+    policy = PushPolicy.new(stranger, @push)
+
+    assert_not policy.show?
+    assert_not policy.view_payload?
+    assert_not policy.update?
+    assert_not policy.destroy?
+  end
+
+  test "a push with no team falls back to creator-only access" do
+    @push.update!(team: nil)
+    policy = PushPolicy.new(users(:two), @push)
+
+    assert_not policy.show?
+  end
+
+  test "any signed-in user can create a push; a guest cannot" do
+    assert PushPolicy.new(users(:two), Push.new).create?
+    assert_not PushPolicy.new(nil, Push.new).create?
+  end
+end

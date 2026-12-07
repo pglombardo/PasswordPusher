@@ -27,14 +27,24 @@ class UserTest < ActiveSupport::TestCase
   test "can be admin" do
     assert_not @luca.admin?
 
+    # admin? now reads instance_role (SPEC-0001 §5); admin itself is attr_readonly and set here
+    # only for parity with the dual-write done by Admin::UsersController#promote.
     ActiveRecord::Base.connection.exec_update(
-      "UPDATE users SET admin = ? WHERE id = ?",
+      "UPDATE users SET admin = ?, instance_role = ? WHERE id = ?",
       "Update User Admin Status",
-      [true, @luca.id]
+      [true, "owner", @luca.id]
     )
 
     @luca.reload
     assert @luca.admin?
+    assert @luca.owner?
+  end
+
+  test "owner? is false for the admin instance role" do
+    @luca.update!(instance_role: "admin")
+
+    assert @luca.admin?
+    assert_not @luca.owner?
   end
 
   test "email_limit_reached? returns true when email_sent_count is greater than or equal to daily limit" do

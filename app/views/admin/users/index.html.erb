@@ -48,6 +48,7 @@
             <thead class="table-success">
               <tr>
                 <th class="border-0"><%= _("Email") %></th>
+                <th class="border-0"><%= _("Teams") %></th>
                 <th class="border-0"><%= _("Created") %></th>
                 <th class="border-0"><%= _("Last Sign In") %></th>
                 <th class="border-0 text-end"><%= _("Actions") %></th>
@@ -72,6 +73,15 @@
                         </div>
                       </div>
                     </div>
+                  </td>
+                  <td>
+                    <% if user.memberships.any? %>
+                      <% user.memberships.includes(:team).each do |membership| %>
+                        <span class="badge bg-light text-dark border me-1"><%= membership.team.name %>: <%= membership.role %></span>
+                      <% end %>
+                    <% else %>
+                      <span class="text-muted small">&mdash;</span>
+                    <% end %>
                   </td>
                   <td class="text-muted small">
                     <%= local_date(user.created_at, '%B %e, %Y') %>
@@ -140,6 +150,7 @@
             <thead class="table-light">
               <tr>
                 <th class="border-0"><%= _("Email") %></th>
+                <th class="border-0"><%= _("Teams") %></th>
                 <th class="border-0"><%= _("Created") %></th>
                 <th class="border-0"><%= _("Last Sign In") %></th>
                 <th class="border-0 text-end"><%= _("Actions") %></th>
@@ -161,6 +172,15 @@
                         </div>
                       </div>
                     </div>
+                  </td>
+                  <td>
+                    <% if user.memberships.any? %>
+                      <% user.memberships.includes(:team).each do |membership| %>
+                        <span class="badge bg-light text-dark border me-1"><%= membership.team.name %>: <%= membership.role %></span>
+                      <% end %>
+                    <% else %>
+                      <span class="text-muted small">&mdash;</span>
+                    <% end %>
                   </td>
                   <td class="text-muted small">
                     <%= local_date(user.created_at, '%B %e, %Y') %>

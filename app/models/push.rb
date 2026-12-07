@@ -33,6 +33,7 @@ class Push < ApplicationRecord
   end
 
   belongs_to :user, optional: true
+  belongs_to :team, optional: true
 
   has_encrypted :payload, :note, :passphrase
 

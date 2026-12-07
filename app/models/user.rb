@@ -13,12 +13,35 @@ class User < ApplicationRecord
   devise(*devise_modules)
 
   has_many :pushes, dependent: :destroy
+  has_many :memberships, dependent: :destroy
+  has_many :teams, through: :memberships
+  has_many :external_identities, dependent: :destroy
+
+  # Instance-wide roles (SPEC-0001 §3.3). "member" (the default) carries no instance-wide
+  # privilege -- authorization falls through to team-scoped Memberships for those users.
+  INSTANCE_ROLES = %w[owner admin auditor member].freeze
+  validates :instance_role, presence: true, inclusion: {in: INSTANCE_ROLES}
 
   attr_readonly :admin
   after_create_commit :record_prometheus_signup
 
+  # `admin` (the boolean column) is a deprecated alias kept for one release (SPEC-0001 §5): the
+  # source of truth is now `instance_role`. Admin::UsersController#promote/#revoke, the first-run
+  # flow and PasswordPusher.grant_system_admin!/revoke_system_admin! dual-write both columns, so
+  # `User.where(admin: true)`-style queries elsewhere stay accurate for this release.
+  #
+  # True for both "owner" and "admin" instance roles: today's single admin tier (the only one the
+  # existing /admin UI grants, via #promote) always meant full instance control, which maps to
+  # "owner"; "admin" is the new, more limited instance-scoped tier Fase 2/3 LDAP/SAML group
+  # mapping can grant, and it must also pass the existing `admin?` route/view gates.
   def admin?
-    admin
+    instance_role.in?(%w[owner admin])
+  end
+
+  # Stricter than #admin?: only the top instance tier. Reserved for the Fase 4 break-glass local
+  # login and for configuring LDAP/SAML/Teams (SPEC-0001 §3.3) -- not wired into any gate yet.
+  def owner?
+    instance_role == "owner"
   end
 
   # Returns true when the user has hit the daily cap on notification emails
