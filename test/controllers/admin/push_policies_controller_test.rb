@@ -54,5 +54,43 @@ module Admin
 
       assert_response :not_found
     end
+
+    # Preview Impact (dry-run)
+    test "preview reports active pushes that would violate the submitted (unsaved) settings" do
+      violating = Push.create!(kind: "text", payload: "secret", user: users(:luca), team: @team, expire_after_days: 30)
+
+      patch admin_team_push_policy_path(@team), params: {
+        commit: "preview",
+        team_push_policy: {max_expire_after_days: 7}
+      }
+
+      assert_response :success
+      assert_match(/30 days/, response.body)
+      assert_nil @team.reload.push_policy
+      assert_match(violating.url_token, response.body)
+    end
+
+    test "preview never persists the policy, even when the team already has one" do
+      @team.create_push_policy!(max_expire_after_days: 30)
+
+      patch admin_team_push_policy_path(@team), params: {
+        commit: "preview",
+        team_push_policy: {max_expire_after_days: 3}
+      }
+
+      assert_equal 30, @team.reload.push_policy.max_expire_after_days
+    end
+
+    test "preview with no violating pushes reports a clean result" do
+      Push.create!(kind: "text", payload: "secret", user: users(:luca), team: @team, expire_after_days: 3)
+
+      patch admin_team_push_policy_path(@team), params: {
+        commit: "preview",
+        team_push_policy: {max_expire_after_days: 7}
+      }
+
+      assert_response :success
+      assert_match(/No active push/, response.body)
+    end
   end
 end

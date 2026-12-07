@@ -1,0 +1,9 @@
+<h1 style="font-weight:400;line-height: 1.25; text-align: center;">
+  <%= _("Time to rotate this credential?") %>
+</h1>
+
+<p>
+  <%= _("%{days} day(s) ago you pushed a secret named \"%{name}\" for team %{team}. That team's policy asks that shared credentials get rotated periodically -- if this one is still in use, now is a good time.") % {days: @push.team.push_policy.rotation_reminder_days, name: @push.name.presence || @push.url_token, team: @push.team.name} %>
+</p>
+
+<p class="text-muted"><%= _("This is a one-time reminder. You will not be reminded again about this push.") %></p>

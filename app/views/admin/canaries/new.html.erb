@@ -1,0 +1,36 @@
+<% content_for :title, _("Plant a Canary") %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h5 fw-bold text-dark mb-0"><%= _("Plant a Canary") %></h1>
+  </div>
+  <div class="card-body">
+    <%= form_with model: @push, url: admin_canaries_path, local: true do |f| %>
+      <% if @push.errors.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @push.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-3">
+        <%= f.label :name, _("Name (for your reference only, never shown to a viewer)"), class: "form-label" %>
+        <%= f.text_field :name, class: "form-control", placeholder: "AWS root credentials (decoy)" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :payload, _("Bait content"), class: "form-label" %>
+        <%= f.text_area :payload, class: "form-control", rows: 3, placeholder: "AKIA... / a password that looks real" %>
+        <div class="form-text"><%= _("What a viewer sees if they take the bait. Make it believable.") %></div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= f.submit _("Plant Canary"), class: "btn btn-primary" %>
+        <%= link_to _("Cancel"), admin_canaries_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -50,6 +50,20 @@
         <%= _("Teams") %>
       <% end %>
 
+      <%= link_to admin_canaries_path, class: "d-flex align-items-center px-3 py-2 text-decoration-none rounded-3 transition-all #{'bg-primary bg-opacity-10 text-primary fw-semibold' if current_page?(admin_canaries_path)} #{'text-dark hover-bg-light' unless current_page?(admin_canaries_path)}" do %>
+        <svg class="me-3" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+        </svg>
+        <%= _("Canaries") %>
+      <% end %>
+
+      <%= link_to admin_security_alerts_path, class: "d-flex align-items-center px-3 py-2 text-decoration-none rounded-3 transition-all #{'bg-primary bg-opacity-10 text-primary fw-semibold' if current_page?(admin_security_alerts_path)} #{'text-dark hover-bg-light' unless current_page?(admin_security_alerts_path)}" do %>
+        <svg class="me-3" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <%= _("Security Alerts") %>
+      <% end %>
+
       <% if current_user.owner? %>
         <%= link_to edit_admin_authentication_path, class: "d-flex align-items-center px-3 py-2 text-decoration-none rounded-3 transition-all #{'bg-primary bg-opacity-10 text-primary fw-semibold' if current_page?(edit_admin_authentication_path)} #{'text-dark hover-bg-light' unless current_page?(edit_admin_authentication_path)}" do %>
           <svg class="me-3" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">

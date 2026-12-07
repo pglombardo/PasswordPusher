@@ -51,6 +51,8 @@
                   <td>
                     <% if push.expired? %>
                       <span class="badge bg-danger-subtle text-danger-emphasis"><%= _('Expired') %></span>
+                    <% elsif push.pending_approval? %>
+                      <span class="badge bg-warning-subtle text-warning-emphasis"><%= _('Pending Approval') %></span>
                     <% else %>
                       <span class="badge bg-success-subtle text-success-emphasis"><%= _('Active') %></span>
                     <% end %>
@@ -80,6 +82,46 @@
   </div>
 
   <% if @can_manage_members %>
+    <% if @pending_approvals.any? %>
+      <div class="card shadow-sm mb-4 border-warning">
+        <div class="card-header border-bottom bg-warning-subtle">
+          <h2 class="h6 fw-semibold mb-0"><%= _('Pending Approvals') %></h2>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3"><%= _('Name / ID') %></th>
+                <th><%= _('Created by') %></th>
+                <th><%= _('Created') %></th>
+                <th class="text-end pe-3"><%= _('Actions') %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @pending_approvals.each do |push| %>
+                <tr>
+                  <td class="ps-3"><%= push.name.presence || content_tag(:code, push.url_token) %></td>
+                  <td class="text-muted small"><%= push.user&.email || _('(anonymous)') %></td>
+                  <td class="text-muted small"><%= local_time(push.created_at, :short) %></td>
+                  <td class="text-end pe-3">
+                    <% if push.user_id == current_user.id %>
+                      <span class="text-muted small"><%= _('Awaiting another admin (you created this push)') %></span>
+                    <% else %>
+                      <div class="btn-group btn-group-sm">
+                        <%= button_to _('Approve'), approve_push_path(push), method: :post, class: "btn btn-success" %>
+                        <%= button_to _('Reject'), reject_push_path(push), method: :post, class: "btn btn-outline-danger",
+                            data: {turbo_confirm: _('Reject this push? Its content will be permanently deleted.')} %>
+                      </div>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+
     <div class="card shadow-sm">
       <div class="card-header border-bottom">
         <h2 class="h6 fw-semibold mb-0"><%= _('Members') %></h2>

@@ -31,6 +31,15 @@ class PushPolicy < ApplicationPolicy
     update?
   end
 
+  # Maker-checker (TeamPushPolicy#require_approval?) -- the whole point is a second set of eyes,
+  # so whoever created the push can never approve or reject it themselves, even as a team/instance
+  # admin.
+  def approve?
+    (instance_admin? || team_admin?) && !creator?
+  end
+
+  alias_method :reject?, :approve?
+
   class Scope < Scope
     # Everyone sees their own pushes. A team-scoped admin or auditor (SPEC-0001 §3.3) additionally
     # sees every push in a team they admin/audit -- instance admin/owner sees everything.

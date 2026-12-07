@@ -36,6 +36,18 @@
         <%= f.label :require_passphrase, _("Require a passphrase on every push"), class: "form-check-label" %>
       </div>
 
+      <div class="mb-3 form-check">
+        <%= f.check_box :require_approval, class: "form-check-input" %>
+        <%= f.label :require_approval, _("Require approval before a push is readable (maker-checker)"), class: "form-check-label" %>
+        <div class="form-text"><%= _("A push created under this team stays hidden -- even from someone with the link -- until a different team or instance admin approves it. The creator can never approve their own push.") %></div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :rotation_reminder_days, _("Nudge the creator to rotate the credential after (days)"), class: "form-label" %>
+        <%= f.number_field :rotation_reminder_days, class: "form-control", min: 1, style: "max-width: 12rem;" %>
+        <div class="form-text"><%= _("Sends the push's creator one reminder email this many days after creation. Leave blank for no reminder.") %></div>
+      </div>
+
       <div class="mb-3">
         <%= f.label :allowed_kinds, _("Allowed push kinds"), class: "form-label" %>
         <input type="hidden" name="team_push_policy[allowed_kinds][]" value="">
@@ -52,9 +64,28 @@
       </div>
 
       <div class="d-flex gap-2">
-        <%= f.submit _("Save Policy"), class: "btn btn-primary" %>
+        <%= f.submit _("Save Policy"), name: "commit", class: "btn btn-primary" %>
+        <%= f.submit _("Preview Impact"), name: "commit", value: "preview", class: "btn btn-outline-secondary" %>
         <%= link_to _("Cancel"), admin_teams_path, class: "btn btn-outline-secondary" %>
       </div>
+    <% end %>
+
+    <% if @dry_run_violations %>
+      <hr>
+      <h2 class="h6 fw-semibold"><%= _("Impact preview") %></h2>
+      <% if @dry_run_violations.empty? %>
+        <p class="text-success small mb-0"><%= _("No active push in this team would violate these settings.") %></p>
+      <% else %>
+        <p class="text-muted small"><%= _("%{count} active push(es) in this team would violate these settings:") % {count: @dry_run_violations.size} %></p>
+        <ul class="small">
+          <% @dry_run_violations.each do |push, violations| %>
+            <li>
+              <strong><%= push.name.presence || push.url_token %></strong>
+              (<%= push.user&.email || _("anonymous") %>): <%= violations.join("; ") %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
     <% end %>
   </div>
 </div>

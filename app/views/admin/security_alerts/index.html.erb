@@ -1,0 +1,54 @@
+<% content_for :title, _("Security Alerts") %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h4 fw-bold text-dark mb-2"><%= _("Security Alerts") %></h1>
+    <p class="text-muted small mb-0">
+      <%= _("Automatic detection, not prevention -- a canary viewed, the same push accessed from many IPs in a short window, or one account viewing an unusual number of pushes in a short window.") %>
+    </p>
+  </div>
+
+  <div class="card-body p-0">
+    <% if @security_alerts.empty? %>
+      <div class="text-center py-5">
+        <h3 class="h6 fw-medium text-dark"><%= _("No alerts") %></h3>
+      </div>
+    <% else %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3"><%= _("When") %></th>
+              <th><%= _("Kind") %></th>
+              <th><%= _("Push") %></th>
+              <th><%= _("User") %></th>
+              <th><%= _("Details") %></th>
+              <th class="text-end pe-3"><%= _("Status") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @security_alerts.each do |alert| %>
+              <tr class="<%= "table-warning" unless alert.resolved? %>">
+                <td class="ps-3 text-muted small"><%= local_time(alert.created_at, :short) %></td>
+                <td><span class="badge bg-danger-subtle text-danger-emphasis"><%= alert.kind.humanize %></span></td>
+                <td class="text-muted small"><%= alert.push&.name.presence || alert.push&.url_token || "—" %></td>
+                <td class="text-muted small"><%= alert.user&.email || "—" %></td>
+                <td class="text-muted small"><%= alert.details %></td>
+                <td class="text-end pe-3">
+                  <% if alert.resolved? %>
+                    <span class="badge bg-light text-dark border"><%= _("Resolved") %></span>
+                  <% else %>
+                    <%= button_to _("Resolve"), resolve_admin_security_alert_path(alert), method: :post, class: "btn btn-outline-secondary btn-sm" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3">
+        <%= paginate @security_alerts, list_classes: %w(pagination justify-content-center mb-0) %>
+      </div>
+    <% end %>
+  </div>
+</div>

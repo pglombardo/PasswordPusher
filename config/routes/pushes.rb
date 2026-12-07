@@ -17,6 +17,8 @@ constraints(format: :html) do
     get "r", on: :member, as: "preliminary", action: "preliminary"
     delete "expire", on: :member
     get "audit", on: :member
+    post "approve", on: :member
+    post "reject", on: :member
     delete "delete_file", on: :member
     post "notify_emails", on: :member if Settings.notify_by_email.enabled != false
   end

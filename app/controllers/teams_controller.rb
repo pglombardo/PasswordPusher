@@ -25,6 +25,7 @@ class TeamsController < BaseController
     if @can_manage_members
       @members = @team.memberships.includes(:user).order(:role)
       @team_audit_logs = @team.team_audit_logs.includes(:user).order(created_at: :desc).limit(50)
+      @pending_approvals = @team.pushes.where(pending_approval: true).includes(:user).order(created_at: :asc)
     end
   end
 

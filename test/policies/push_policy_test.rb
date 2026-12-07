@@ -73,6 +73,32 @@ class PushPolicyTest < ActiveSupport::TestCase
     assert_not policy.destroy?
   end
 
+  test "an instance admin can approve/reject a push they did not create" do
+    admin = users(:mr_admin)
+    assert PushPolicy.new(admin, @push).approve?
+    assert PushPolicy.new(admin, @push).reject?
+  end
+
+  test "a team admin can approve/reject a push they did not create" do
+    team_admin = users(:two)
+    Membership.create!(user: team_admin, team: @team, role: "admin")
+    assert PushPolicy.new(team_admin, @push).approve?
+  end
+
+  test "the creator can never approve or reject their own push, even as an admin" do
+    @push.update!(user: users(:mr_admin))
+    policy = PushPolicy.new(users(:mr_admin), @push)
+
+    assert_not policy.approve?
+    assert_not policy.reject?
+  end
+
+  test "a team auditor or plain member cannot approve a push" do
+    auditor = users(:two)
+    Membership.create!(user: auditor, team: @team, role: "auditor")
+    assert_not PushPolicy.new(auditor, @push).approve?
+  end
+
   test "a push with no team falls back to creator-only access" do
     @push.update!(team: nil)
     policy = PushPolicy.new(users(:two), @push)

@@ -14,6 +14,11 @@ authenticated :user, lambda { |u| u.admin? } do
       resource :push_policy, only: [:edit, :update]
     end
 
+    resources :canaries, only: [:index, :new, :create, :destroy]
+    resources :security_alerts, only: [:index] do
+      post :resolve, on: :member
+    end
+
     resources :saml_identity_providers, except: [:show] do
       post :fetch_metadata, on: :member
     end

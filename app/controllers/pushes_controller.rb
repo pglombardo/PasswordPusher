@@ -3,11 +3,13 @@
 class PushesController < BaseController
   include SetPushAttributes
   include LogEvents
+  include LogTeamEvents
   include Pwpush::AssignNotifiableByEmailFields
 
   before_action :clear_flash_for_delivery_pages, only: %i[show preliminary], prepend: true
   before_action :set_push, except: %i[new create index]
   before_action :check_allowed
+  before_action :check_pending_approval, only: %i[show preliminary]
 
   rate_limit to: 5, within: 1.minute, only: :notify_emails,
     by: -> { current_user&.id },
@@ -371,6 +373,36 @@ class PushesController < BaseController
     end
   end
 
+  # Maker-checker (TeamPushPolicy#require_approval?) -- see PushPolicy#approve? for who may call
+  # this (never the push's own creator).
+  def approve
+    authenticate_user!
+
+    unless policy(@push).approve?
+      redirect_to :root, alert: I18n._("You are not authorized to approve this push.")
+      return
+    end
+
+    @push.approve!(by: current_user)
+    log_team_event(@push.team, :push_approved, @push.name.presence || @push.url_token) if @push.team
+
+    redirect_to(@push.team ? team_path(@push.team) : root_path, notice: I18n._("The push has been approved and is now readable."))
+  end
+
+  def reject
+    authenticate_user!
+
+    unless policy(@push).reject?
+      redirect_to :root, alert: I18n._("You are not authorized to reject this push.")
+      return
+    end
+
+    @push.expire! unless @push.expired?
+    log_team_event(@push.team, :push_rejected, @push.name.presence || @push.url_token) if @push.team
+
+    redirect_to(@push.team ? team_path(@push.team) : root_path, notice: I18n._("The push has been rejected and its content deleted."))
+  end
+
   def delete_file
     unless policy(@push).update?
       redirect_to :root, notice: I18n._("That push doesn't belong to you.")
@@ -517,6 +549,15 @@ class PushesController < BaseController
       @push.kind = "text"
       @text_tab = true
     end
+  end
+
+  # Maker-checker (TeamPushPolicy#require_approval?) -- a push awaiting approval is unreadable to
+  # everyone, including its own creator and anyone with the link; only approve/reject (never this
+  # action) can change that. See Push#set_pending_approval for where this gets set on creation.
+  def check_pending_approval
+    return unless @push.pending_approval?
+
+    render template: "pushes/pending_approval", layout: "naked", status: :forbidden
   end
 
   def check_allowed

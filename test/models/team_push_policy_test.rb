@@ -36,4 +36,34 @@ class TeamPushPolicyTest < ActiveSupport::TestCase
     @team.create_push_policy!
     assert_raises(ActiveRecord::RecordInvalid) { TeamPushPolicy.create!(team: @team) }
   end
+
+  test "violations_for reports a restricted kind" do
+    policy = TeamPushPolicy.new(team: @team, allowed_kinds: "file")
+    push = Push.new(kind: "text")
+    assert_includes policy.violations_for(push).join, "kind"
+  end
+
+  test "violations_for reports a missing passphrase when required" do
+    policy = TeamPushPolicy.new(team: @team, require_passphrase: true)
+    push = Push.new(kind: "text", passphrase: "")
+    assert_includes policy.violations_for(push).join, "passphrase"
+
+    push.passphrase = "s3cr3t"
+    assert_empty policy.violations_for(push)
+  end
+
+  test "violations_for reports expiration limits over the policy's max" do
+    policy = TeamPushPolicy.new(team: @team, max_expire_after_days: 7, max_expire_after_views: 5)
+    push = Push.new(kind: "text", expire_after_days: 30, expire_after_views: 10)
+
+    violations = policy.violations_for(push)
+    assert_includes violations.join, "30 days"
+    assert_includes violations.join, "10 views"
+  end
+
+  test "violations_for is empty for a push well within the policy" do
+    policy = TeamPushPolicy.new(team: @team, max_expire_after_days: 7, max_expire_after_views: 5, allowed_kinds: "text")
+    push = Push.new(kind: "text", expire_after_days: 5, expire_after_views: 3)
+    assert_empty policy.violations_for(push)
+  end
 end

@@ -354,4 +354,75 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
 
     assert_not @push.reload.expired
   end
+
+  # maker-checker: check_pending_approval, approve, reject
+  test "show renders the pending-approval page, not the payload, while a push awaits approval" do
+    team = Team.create!(name: "XPTO", slug: "xpto")
+    team.create_push_policy!(require_approval: true)
+    pending_push = Push.create!(kind: "text", payload: "top secret", user: users(:luca), team: team)
+    sign_out @user
+
+    get push_path(pending_push)
+
+    assert_response :forbidden
+    assert_match(/awaiting approval/i, response.body)
+    assert_no_match(/top secret/, response.body)
+  end
+
+  test "approve: a team admin who did not create the push can approve it" do
+    team = Team.create!(name: "XPTO", slug: "xpto")
+    team.create_push_policy!(require_approval: true)
+    creator = users(:luca)
+    admin = users(:two)
+    Membership.create!(user: admin, team: team, role: "admin")
+    pending_push = Push.create!(kind: "text", payload: "top secret", user: creator, team: team)
+    sign_out @user
+    sign_in admin
+
+    post approve_push_path(pending_push)
+
+    assert_not pending_push.reload.pending_approval?
+    assert_equal admin, pending_push.approved_by
+  end
+
+  test "approve: the creator cannot approve their own pending push" do
+    team = Team.create!(name: "XPTO", slug: "xpto")
+    team.create_push_policy!(require_approval: true)
+    creator = users(:luca)
+    Membership.create!(user: creator, team: team, role: "admin")
+    pending_push = Push.create!(kind: "text", payload: "top secret", user: creator, team: team)
+    sign_out @user
+    sign_in creator
+
+    post approve_push_path(pending_push)
+
+    assert pending_push.reload.pending_approval?
+  end
+
+  test "approve: a stranger with no admin rights is refused" do
+    team = Team.create!(name: "XPTO", slug: "xpto")
+    team.create_push_policy!(require_approval: true)
+    pending_push = Push.create!(kind: "text", payload: "top secret", user: users(:luca), team: team)
+    sign_out @user
+    sign_in users(:giuliana)
+
+    post approve_push_path(pending_push)
+
+    assert pending_push.reload.pending_approval?
+  end
+
+  test "reject: a team admin who did not create the push can reject it, expiring its content" do
+    team = Team.create!(name: "XPTO", slug: "xpto")
+    team.create_push_policy!(require_approval: true)
+    creator = users(:luca)
+    admin = users(:two)
+    Membership.create!(user: admin, team: team, role: "admin")
+    pending_push = Push.create!(kind: "text", payload: "top secret", user: creator, team: team)
+    sign_out @user
+    sign_in admin
+
+    post reject_push_path(pending_push)
+
+    assert pending_push.reload.expired
+  end
 end

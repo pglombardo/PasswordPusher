@@ -31,10 +31,12 @@ class Push < ApplicationRecord
     create.before_validation :set_expire_limits
     create.before_validation :set_url_token
     create.before_validation :set_default_attributes
+    create.before_validation :set_pending_approval
   end
 
   belongs_to :user, optional: true
   belongs_to :team, optional: true
+  belongs_to :approved_by, class_name: "User", optional: true
 
   has_encrypted :payload, :note, :passphrase
 
@@ -326,6 +328,13 @@ class Push < ApplicationRecord
     owned_by?(user) || deletable_by_viewer == true
   end
 
+  # Maker-checker approval (TeamPushPolicy#require_approval?) -- see
+  # PushesController#check_pending_approval for enforcement and PushPolicy#approve? for who may
+  # call this (never the push's own creator).
+  def approve!(by:)
+    update!(pending_approval: false, approved_by: by, approved_at: Time.current)
+  end
+
   def settings_for_kind
     if text?
       Settings.pw
@@ -379,6 +388,12 @@ class Push < ApplicationRecord
     self.note ||= ""
     self.passphrase ||= ""
     self.name ||= ""
+  end
+
+  # Maker-checker (TeamPushPolicy#require_approval?) -- see PushesController#check_pending_approval
+  # for where this is actually enforced (every view/reveal action, not just here).
+  def set_pending_approval
+    self.pending_approval = team&.push_policy&.require_approval? || false
   end
 
   def valid_url?(url)

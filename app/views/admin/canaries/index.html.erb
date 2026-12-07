@@ -1,0 +1,68 @@
+<% content_for :title, _("Canary Pushes") %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <h1 class="h4 fw-bold text-dark mb-2"><%= _("Canary Pushes") %></h1>
+        <p class="text-muted small mb-0">
+          <%= _("A canary is a decoy push nobody should ever legitimately view. If one is viewed, every instance admin is alerted immediately -- plant one somewhere an attacker or a leak would find it (a document, a wiki page, a config file) but no real user would.") %>
+        </p>
+      </div>
+      <%= link_to _("Plant a Canary"), new_admin_canary_path, class: "btn btn-primary btn-sm" %>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <% if @canaries.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th class="border-0"><%= _("Name") %></th>
+              <th class="border-0"><%= _("Planted") %></th>
+              <th class="border-0"><%= _("Status") %></th>
+              <th class="border-0"><%= _("Triggered") %></th>
+              <th class="border-0 text-end"><%= _("Actions") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @canaries.each do |push| %>
+              <tr>
+                <td class="fw-medium text-dark"><%= push.name.presence || content_tag(:code, push.url_token) %></td>
+                <td class="text-muted small"><%= local_time(push.created_at, :short) %></td>
+                <td>
+                  <% if push.expired? %>
+                    <span class="badge bg-danger-subtle text-danger-emphasis"><%= _("Expired") %></span>
+                  <% else %>
+                    <span class="badge bg-success-subtle text-success-emphasis"><%= _("Active") %></span>
+                  <% end %>
+                </td>
+                <td>
+                  <% count = @trigger_counts[push.id] || 0 %>
+                  <% if count > 0 %>
+                    <span class="badge bg-danger"><%= _("%{count} time(s)") % {count: count} %></span>
+                  <% else %>
+                    <span class="text-muted small"><%= _("never") %></span>
+                  <% end %>
+                </td>
+                <td class="text-end">
+                  <%= button_to admin_canary_path(push),
+                      method: :delete,
+                      class: "btn btn-outline-danger btn-sm",
+                      data: {turbo_confirm: _("Remove this canary?")} do %>
+                    <%= _("Remove") %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-5">
+        <h3 class="h6 fw-medium text-dark"><%= _("No canaries planted yet") %></h3>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_240000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_250200) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -180,6 +180,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_240000) do
     t.datetime "updated_at", null: false
     t.string "url_token"
     t.integer "user_id"
+    t.boolean "is_canary", default: false, null: false
+    t.boolean "pending_approval", default: false, null: false
+    t.integer "approved_by_id"
+    t.datetime "approved_at"
+    t.datetime "rotation_reminder_sent_at"
+    t.index ["approved_by_id"], name: "index_pushes_on_approved_by_id"
+    t.index ["is_canary"], name: "index_pushes_on_is_canary"
     t.index ["team_id"], name: "index_pushes_on_team_id"
     t.index ["url_token"], name: "index_pushes_on_url_token", unique: true
     t.index ["user_id"], name: "index_pushes_on_user_id"
@@ -200,6 +207,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_240000) do
     t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_saml_identity_providers_on_slug", unique: true
+  end
+
+  create_table "security_alerts", force: :cascade do |t|
+    t.integer "kind", null: false
+    t.integer "push_id"
+    t.integer "user_id"
+    t.string "details", default: "", null: false
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind"], name: "index_security_alerts_on_kind"
+    t.index ["push_id"], name: "index_security_alerts_on_push_id"
+    t.index ["resolved_at"], name: "index_security_alerts_on_resolved_at"
+    t.index ["user_id"], name: "index_security_alerts_on_user_id"
   end
 
   create_table "site_settings", force: :cascade do |t|
@@ -381,6 +402,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_240000) do
     t.string "allowed_kinds", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "require_approval", default: false, null: false
+    t.integer "rotation_reminder_days"
     t.index ["team_id"], name: "index_team_push_policies_on_team_id", unique: true
   end
 
@@ -465,6 +488,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_240000) do
   add_foreign_key "notify_by_emails", "audit_logs"
   add_foreign_key "pushes", "teams"
   add_foreign_key "pushes", "users"
+  add_foreign_key "pushes", "users", column: "approved_by_id"
+  add_foreign_key "security_alerts", "pushes"
+  add_foreign_key "security_alerts", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

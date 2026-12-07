@@ -1,0 +1,6 @@
+<%= _("A canary push was viewed.") %>
+
+<%= _("Push: %{name}") % {name: @push.name.presence || @push.url_token} %>
+<%= _("Viewed by: %{who}") % {who: @audit_log.subject_name} %>
+<%= _("IP: %{ip}") % {ip: @audit_log.ip.presence || _("unknown")} %>
+<%= _("When: %{when}") % {when: @audit_log.created_at} %>

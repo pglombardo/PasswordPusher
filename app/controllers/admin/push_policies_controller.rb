@@ -13,8 +13,24 @@ module Admin
     def edit
     end
 
+    # "Preview Impact" (params[:commit] == "preview") checks the submitted-but-unsaved values
+    # against the team's own currently-active pushes and re-renders the form with a report,
+    # writing nothing -- so an admin can see what a tightened policy would break before applying
+    # it. Any other submit ("Save Policy") persists as before.
     def update
-      if @push_policy.update(push_policy_params)
+      @push_policy.assign_attributes(push_policy_params)
+
+      if params[:commit] == "preview"
+        @push_policy.valid?
+        @dry_run_violations = @team.pushes.where(expired: false).includes(:user).filter_map { |push|
+          violations = @push_policy.violations_for(push)
+          [push, violations] if violations.any?
+        }
+        render :edit
+        return
+      end
+
+      if @push_policy.save
         log_team_event(@team, :push_policy_updated, summarize(@push_policy))
         redirect_to admin_teams_path, notice: "#{@team.name}'s push policy has been updated."
       else
@@ -33,7 +49,8 @@ module Admin
     end
 
     def push_policy_params
-      permitted = params.require(:team_push_policy).permit(:max_expire_after_days, :max_expire_after_views, :require_passphrase, allowed_kinds: [])
+      permitted = params.require(:team_push_policy).permit(:max_expire_after_days, :max_expire_after_views, :require_passphrase,
+        :require_approval, :rotation_reminder_days, allowed_kinds: [])
       permitted[:allowed_kinds] = permitted[:allowed_kinds].reject(&:blank?).join(",") if permitted.key?(:allowed_kinds)
       permitted
     end
@@ -43,6 +60,8 @@ module Admin
         "max_expire_after_days=#{policy.max_expire_after_days || "none"}",
         "max_expire_after_views=#{policy.max_expire_after_views || "none"}",
         "require_passphrase=#{policy.require_passphrase?}",
+        "require_approval=#{policy.require_approval?}",
+        "rotation_reminder_days=#{policy.rotation_reminder_days || "none"}",
         "allowed_kinds=#{policy.allowed_kinds.presence || "all"}"
       ].join(", ")
     end

@@ -68,6 +68,39 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Activity Log", count: 0
   end
 
+  test "a team admin sees a push pending approval, with approve/reject actions" do
+    @team.create_push_policy!(require_approval: true)
+    Push.create!(kind: "text", payload: "secret", user: @member, team: @team)
+
+    sign_in @team_admin
+    get team_path(@team)
+
+    assert_response :success
+    assert_select "h2", text: "Pending Approvals"
+    assert_select "button", text: "Approve"
+  end
+
+  test "a team admin cannot approve their own pending push from this view" do
+    @team.create_push_policy!(require_approval: true)
+    Push.create!(kind: "text", payload: "secret", user: @team_admin, team: @team)
+
+    sign_in @team_admin
+    get team_path(@team)
+
+    assert_select "button", text: "Approve", count: 0
+    assert_select "body", text: /you created this push/
+  end
+
+  test "a plain member does not see the pending approvals panel" do
+    @team.create_push_policy!(require_approval: true)
+    Push.create!(kind: "text", payload: "secret", user: @member, team: @team)
+
+    sign_in @member
+    get team_path(@team)
+
+    assert_select "h2", text: "Pending Approvals", count: 0
+  end
+
   test "a user with no membership cannot view a team they do not belong to" do
     stranger = users(:giuliana)
     sign_in stranger

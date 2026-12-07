@@ -1,0 +1,14 @@
+<h1 style="font-weight:400;line-height: 1.25; text-align: center;">
+  <%= _("A canary push was viewed") %>
+</h1>
+
+<p>
+  <%= _("A decoy push you planted was just accessed. This should never happen under normal use, and may indicate the link leaked or an account was compromised.") %>
+</p>
+
+<ul style="padding: 0px; list-style-position: inside">
+  <li><%= _("Push: %{name}") % {name: @push.name.presence || @push.url_token} %></li>
+  <li><%= _("Viewed by: %{who}") % {who: @audit_log.subject_name} %></li>
+  <li><%= _("IP: %{ip}") % {ip: @audit_log.ip.presence || _("unknown")} %></li>
+  <li><%= _("When: %{when}") % {when: @audit_log.created_at} %></li>
+</ul>
