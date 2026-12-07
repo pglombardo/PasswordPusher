@@ -15,6 +15,8 @@ authenticated :user, lambda { |u| u.admin? } do
       post :test_ldap_bind
       post :fetch_saml_metadata
       post :fetch_oidc_discovery
+      post :regenerate_scim_bearer_token
+      post :revoke_scim_bearer_token
     end
 
     resource :custom_css, only: [:edit, :update], controller: "custom_css"

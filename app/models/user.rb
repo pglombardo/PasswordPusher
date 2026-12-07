@@ -44,6 +44,24 @@ class User < ApplicationRecord
     instance_role == "owner"
   end
 
+  # Fase 5: SCIM deprovisioning (Scim::UsersController sets/clears deactivated_at). Independent
+  # of Devise's :lockable -- that module is only mixed into devise_modules above when
+  # Settings.enable_user_account_emails is on, so relying on #lock_access!/#access_locked? here
+  # would make SCIM deactivation silently no-op on instances that run without SMTP configured.
+  # Blocks a *new* sign-in; ApplicationController#enforce_deactivation! (SPEC-0001 Fase 5) ends an
+  # already-live session the same way enforce_sso's break-glass check ends one on each request.
+  def deactivated?
+    deactivated_at.present?
+  end
+
+  def active_for_authentication?
+    super && !deactivated?
+  end
+
+  def inactive_message
+    deactivated? ? :deactivated : super
+  end
+
   # Returns true when the user has hit the daily cap on notification emails
   # (Settings.notify_by_email.daily_limit).
   #

@@ -9,7 +9,7 @@ page is the admin-facing how-to.
 > server, a real Authentik instance (SAML) and real signed fixtures (SAML/OIDC), not just unit
 > tests against stubs. `net-ldap`, `ruby-saml` and `jwt` are real `Gemfile`/`Gemfile.lock`
 > dependencies. See `docs/specs/0001-ldap-saml-sso-rbac.md`'s Fase 1-5 sections for what's been
-> validated how. Multi-IdP and SCIM provisioning (Fase 5) are not implemented yet.
+> validated how. Multi-IdP (Fase 5) is not implemented yet.
 
 ## Teams and roles
 
@@ -94,6 +94,46 @@ IdP-initiated flow to accommodate), the ID token's signature, issuer, audience, 
 
 There is no Single Logout/RP-initiated-logout equivalent for OIDC yet (unlike SAML's SLO,
 above) -- signing out an OIDC user only clears the local session.
+
+## SCIM provisioning
+
+LDAP/SAML/OIDC login only create or update an account at sign-in time -- a user your directory
+already removed can still have a live local session until it expires on its own. SCIM
+provisioning closes that gap: your IdP pushes account lifecycle (create, update, deactivate) and
+group membership to this instance directly, over `/scim/v2/*` (RFC 7643/7644), independent of
+anyone actually signing in.
+
+1. At `/admin/authentication`, enable SCIM provisioning, save, then click **Regenerate SCIM
+   bearer token**. The new token is shown exactly once -- copy it immediately, it's stored only
+   as a hash from then on (same digest+hint shape as your own API token).
+2. Give your IdP's SCIM connector the base URL shown on that page (`/scim/v2`) and the bearer
+   token. `GET /scim/v2/ServiceProviderConfig` is the discovery endpoint most connectors check
+   before saving the connection.
+3. Configure the IdP to push **Users** (create/update/deactivate) and, if you want group
+   membership managed the same way, **Groups**.
+
+What each SCIM verb actually does:
+
+- **Create a User**: finds or creates a local account, matched by `userName` (email) -- the same
+  no-usable-password, pre-confirmed shape as a JIT-provisioned LDAP/SAML/OIDC account, since the
+  directory already vouched for them. A duplicate `userName` is a `409 Conflict`, not a silent
+  link to an existing account -- SCIM's own spec semantics here, independent of the
+  `jit_link_existing_accounts_by_email` setting above.
+- **Deactivate a User** (`active: false`, via `PATCH`/`PUT`, or `DELETE`): blocks sign-in
+  immediately *and* ends any session that's already live, the next time that session makes a
+  request -- this is the actual point of SCIM for this project (de-provisioning that doesn't wait
+  for the next login). `DELETE` deactivates rather than destroying the account: a hard delete
+  would cascade-destroy every push that user ever created, a bigger blast radius than "this
+  person shouldn't have access anymore."
+- **Groups**: map onto Teams. Membership added/removed through SCIM is tracked with its own
+  source (`"scim"`, alongside `"jit"` and `"manual"` -- see `Membership::SOURCES`), so it never
+  touches a membership an admin granted by hand or one the JIT group-mapping resolver manages
+  from an LDAP/SAML/OIDC login -- the same one-source-one-owner separation those two already
+  keep from each other.
+
+Only the `active` attribute on Users and `members` on Groups are handled -- this is scoped to the
+actual stated goal (fast de-provisioning and group sync), not a general-purpose SCIM PATCH
+engine for arbitrary attributes.
 
 ## Just-in-time (JIT) provisioning and group mapping
 

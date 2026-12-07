@@ -36,4 +36,15 @@ class MembershipTest < ActiveSupport::TestCase
 
     assert Membership.new(user: @user, team: other_team, role: "member").valid?
   end
+
+  test "source must be manual, jit or scim" do
+    membership = Membership.new(user: @user, team: @team, role: "member", source: "not-a-real-source")
+    assert_not membership.valid?
+    assert_includes membership.errors[:source], "is not within the available options"
+
+    %w[manual jit scim].each do |source|
+      membership.source = source
+      assert membership.valid?, "expected source #{source.inspect} to be valid"
+    end
+  end
 end

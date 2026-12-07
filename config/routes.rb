@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     draw :users
     draw :pushes
     draw :pwp_api
+    draw :scim
 
     # S3-compatible browser multipart uploads. Auth is enforced in the
     # controller (same rules as creating a file push). Other storage backends

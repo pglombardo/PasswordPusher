@@ -187,6 +187,24 @@
       <hr class="my-4">
 
       <div class="form-check form-switch mb-2">
+        <%= f.check_box :scim_enabled, class: "form-check-input" %>
+        <%= f.label :scim_enabled, _("Enable SCIM provisioning"), class: "form-check-label" %>
+        <p class="text-muted small mb-0"><%= _("Lets your IdP create, update and immediately deactivate accounts (and manage team membership) without waiting for the next login.") %></p>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label"><%= _("SCIM base URL") %></label>
+        <code class="d-block mb-1"><%= scim_users_url %></code>
+        <% if @setting.scim_ready? %>
+          <p class="text-success small mb-0">✓ <%= _("A bearer token is set: %{token}") % {token: @setting.scim_bearer_token_masked} %></p>
+        <% else %>
+          <p class="text-muted small mb-0"><%= _("No bearer token yet -- generate one below, then give it to your IdP's SCIM connector along with the base URL above.") %></p>
+        <% end %>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="form-check form-switch mb-2">
         <%= f.check_box :enforce_sso, class: "form-check-input" %>
         <%= f.label :enforce_sso, _("Enforce SSO (hide local login except for the owner)"), class: "form-check-label" %>
       </div>
@@ -211,7 +229,14 @@
           method: :post, class: "btn btn-outline-secondary" %>
       <%= button_to _("Fetch OIDC discovery document"), fetch_oidc_discovery_admin_authentication_path,
           method: :post, class: "btn btn-outline-secondary" %>
+      <%= button_to _("Regenerate SCIM bearer token"), regenerate_scim_bearer_token_admin_authentication_path,
+          method: :post, class: "btn btn-outline-secondary",
+          data: {turbo_confirm: _("This invalidates the current token immediately -- your IdP's SCIM connector will need the new one.")} %>
+      <% if @setting.scim_ready? %>
+        <%= button_to _("Revoke SCIM bearer token"), revoke_scim_bearer_token_admin_authentication_path,
+            method: :post, class: "btn btn-outline-danger" %>
+      <% end %>
     </div>
-    <p class="text-muted small mt-2"><%= _("Both test against the settings currently saved above, not any unsaved edits.") %></p>
+    <p class="text-muted small mt-2"><%= _("These all act on the settings currently saved above, not any unsaved edits.") %></p>
   </div>
 </div>

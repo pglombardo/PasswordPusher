@@ -97,4 +97,17 @@ class UserTest < ActiveSupport::TestCase
   ensure
     Settings.reload!
   end
+
+  test "deactivated_at blocks active_for_authentication? regardless of :lockable being enabled" do
+    assert @luca.active_for_authentication?
+    assert_not @luca.deactivated?
+
+    @luca.update!(deactivated_at: Time.current)
+    assert @luca.deactivated?
+    assert_not @luca.active_for_authentication?
+    assert_equal :deactivated, @luca.inactive_message
+
+    @luca.update!(deactivated_at: nil)
+    assert @luca.active_for_authentication?
+  end
 end

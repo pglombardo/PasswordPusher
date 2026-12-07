@@ -16,7 +16,7 @@ module Admin
           event: "config_change",
           provider: "ldap",
           user: current_user,
-          detail: "Settings updated (ldap_enabled: #{@setting.ldap_enabled?}, saml_enabled: #{@setting.saml_enabled?}, oidc_enabled: #{@setting.oidc_enabled?})"
+          detail: "Settings updated (ldap_enabled: #{@setting.ldap_enabled?}, saml_enabled: #{@setting.saml_enabled?}, oidc_enabled: #{@setting.oidc_enabled?}, scim_enabled: #{@setting.scim_enabled?})"
         )
         redirect_to edit_admin_authentication_path, notice: _("Authentication settings have been updated.")
       else
@@ -72,6 +72,22 @@ module Admin
       end
     end
 
+    # Shows the raw token exactly once -- stored only as digest+hint from here on, same one-time-
+    # reveal shape as User#regenerate_authentication_token!. Regenerating invalidates whatever
+    # the IdP's SCIM connector was already using, so this is a deliberate, owner-only action, not
+    # something #update's generic form save ever does as a side effect.
+    def regenerate_scim_bearer_token
+      token = AuthenticationSetting.current.regenerate_scim_bearer_token!
+      AuthenticationEvent.create!(event: "config_change", provider: "scim", user: current_user, detail: "SCIM bearer token regenerated")
+      redirect_to edit_admin_authentication_path, notice: _("New SCIM bearer token: %{token} -- copy it now, it will not be shown again.") % {token: token}
+    end
+
+    def revoke_scim_bearer_token
+      AuthenticationSetting.current.revoke_scim_bearer_token!
+      AuthenticationEvent.create!(event: "config_change", provider: "scim", user: current_user, detail: "SCIM bearer token revoked")
+      redirect_to edit_admin_authentication_path, notice: _("SCIM bearer token revoked.")
+    end
+
     private
 
     def require_owner
@@ -86,6 +102,7 @@ module Admin
         :saml_attribute_email, :saml_attribute_name, :saml_attribute_groups,
         :oidc_enabled, :oidc_issuer, :oidc_client_id, :oidc_client_secret,
         :oidc_attribute_email, :oidc_attribute_groups,
+        :scim_enabled,
         :enforce_sso, :jit_link_existing_accounts_by_email
       )
     end

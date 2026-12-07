@@ -607,7 +607,33 @@ Nenhum achado crítico restante.
   cobrindo assinatura inválida, `aud` errado, token expirado e replay de `nonce`, todos rejeitados
   de verdade. `JitProvisioner`/`ExternalIdentity`/`AuthenticationEvent` ganharam `"oidc"` como
   provider válido. Suíte completa seguiu limpa (0 regressões).
-- ❌ SCIM provisioning (de-provisioning automático sem esperar o próximo login).
+- ✅ **SCIM provisioning.** `/scim/v2/{Users,Groups}` (RFC 7643/7644), autenticado por um bearer
+  token único pra instância (digest+hint em `AuthenticationSetting`, mesmo formato do token de
+  API do próprio `User` -- raw token mostrado só uma vez, na regeneração). Resolve o motivo
+  original do item: antes, uma conta removida no diretório só perdia acesso aqui no próximo
+  login (LDAP/SAML/OIDC só provisionam/atualizam nesse momento); agora o IdP empurra o
+  desprovisionamento direto, sem esperar ninguém logar. `User` ganhou `deactivated_at` (coluna
+  própria, não o `:lockable` do Devise -- esse módulo só é incluído quando
+  `Settings.enable_user_account_emails` está ligado, então depender dele faria o SCIM deactivate
+  silenciosamente não fazer nada em instâncias sem SMTP configurado): bloqueia um login novo via
+  `User#active_for_authentication?`, e termina uma sessão já aberta na próxima requisição via um
+  `before_action` novo em `ApplicationController` (`EnforceAccountDeactivation`, mesmo desenho do
+  `EnforceRequiredMfa` já existente). `DELETE` desativa em vez de destruir a conta (um `User#destroy`
+  de verdade cascatearia `has_many :pushes, dependent: :destroy` -- apagar todo o histórico de
+  pushes de alguém é um blast radius bem maior do que "essa pessoa não deveria mais ter acesso").
+  Grupos SCIM mapeiam pra `Team`, com membership rastreada por um novo `Membership#source`
+  (`"scim"`, junto de `"jit"` e `"manual"`) -- o sync de grupo do SCIM só cria/remove membership
+  `"scim"`, nunca uma `"jit"` (do login LDAP/SAML/OIDC) ou `"manual"` (admin), mesma separação
+  um-source-um-dono que já existia entre `"jit"` e `"manual"`. **Bug real encontrado e corrigido
+  no caminho**: sem um parser de parâmetros registrado pra `application/scim+json` (o
+  Content-Type que clientes SCIM de verdade -- Okta, Azure AD -- realmente enviam, não
+  `application/json`), o Rails nunca populava `params` a partir do corpo da requisição: todo
+  POST/PATCH/PUT chegaria com parâmetros vazios e seria rejeitado como "campo obrigatório
+  faltando", mesmo com um payload SCIM perfeitamente válido. Corrigido registrando esse MIME type
+  e seu parser em `config/initializers/scim_mime_type.rb`. Validado de ponta a ponta contra
+  requisições HTTP reais (não unit tests isolados): create/find-by-filter/deactivate/reactivate
+  de User, create/add/remove/replace de membership de Group, inclusive o caso "membership manual
+  não é tocada pelo sync do SCIM". Suíte completa seguiu limpa (0 regressões).
 - ❌ Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
 - Deliberadamente fora de escopo por agora: RP-Initiated Logout pro OIDC (equivalente ao SLO do
   SAML) -- não estava na lista original de 4 itens da Fase 5, então não foi adicionado.

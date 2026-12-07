@@ -57,6 +57,45 @@ class AuthenticationSetting < ApplicationRecord
       oidc_authorization_endpoint.present? && oidc_token_endpoint.present? && oidc_jwks_uri.present?
   end
 
+  # Fase 5: SCIM provisioning. scim_enabled? alone isn't enough -- a bearer token has to actually
+  # exist (see #regenerate_scim_bearer_token!) for Scim::BaseController to authenticate anything
+  # against.
+  def scim_ready?
+    scim_enabled? && scim_bearer_token_digest.present?
+  end
+
+  def scim_bearer_token_masked
+    return nil if scim_bearer_token_hint.blank?
+
+    Pwpush::AuthenticationTokenDigest.masked(scim_bearer_token_hint)
+  end
+
+  # Returns the new raw token -- the only time it's ever available outside the IdP's own SCIM
+  # connector config, same one-time-reveal shape as User#regenerate_authentication_token!. The
+  # digest/hint storage is the exact same Pwpush::AuthenticationTokenDigest helper that backs
+  # that token, not a reimplementation.
+  def regenerate_scim_bearer_token!
+    token = Devise.friendly_token(32)
+    update!(scim_bearer_token_digest: Pwpush::AuthenticationTokenDigest.hexdigest(token), scim_bearer_token_hint: Pwpush::AuthenticationTokenDigest.hint_for(token))
+    token
+  end
+
+  def revoke_scim_bearer_token!
+    update!(scim_bearer_token_digest: nil, scim_bearer_token_hint: nil)
+  end
+
+  # Constant-time compare against the stored digest, same reasoning as
+  # Pwpush::TokenAuthentication::ClassMethods#secure_authentication_token_digest? -- a SCIM bearer
+  # token is exactly as sensitive as a user's own API token.
+  def scim_bearer_token_valid?(presented_token)
+    return false if presented_token.blank? || scim_bearer_token_digest.blank?
+
+    presented_digest = Pwpush::AuthenticationTokenDigest.hexdigest(presented_token)
+    return false if presented_digest.blank? || presented_digest.bytesize != scim_bearer_token_digest.bytesize
+
+    ActiveSupport::SecurityUtils.secure_compare(scim_bearer_token_digest, presented_digest)
+  end
+
   private
 
   def only_one_record_allowed

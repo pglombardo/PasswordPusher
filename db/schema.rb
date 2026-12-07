@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_210100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -100,6 +100,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200000) do
     t.string "saml_idp_slo_url"
     t.string "saml_idp_sso_url"
     t.string "saml_sp_entity_id"
+    t.string "scim_bearer_token_digest", limit: 64
+    t.string "scim_bearer_token_hint", limit: 4
+    t.boolean "scim_enabled", default: false, null: false
     t.datetime "updated_at", null: false
   end
 
@@ -357,6 +360,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200000) do
     t.datetime "created_at", precision: nil
     t.datetime "current_sign_in_at", precision: nil
     t.string "current_sign_in_ip"
+    t.datetime "deactivated_at"
     t.string "email", default: "", null: false
     t.integer "email_sent_count", default: 0, null: false
     t.datetime "email_sent_count_reset_at"

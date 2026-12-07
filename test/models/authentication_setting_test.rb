@@ -92,4 +92,46 @@ class AuthenticationSettingTest < ActiveSupport::TestCase
     setting.update!(saml_enabled: false)
     assert_not setting.saml_ready?
   end
+
+  test "scim_ready? requires scim_enabled plus a generated bearer token" do
+    setting = AuthenticationSetting.current
+    setting.update!(scim_enabled: true)
+    assert_not setting.scim_ready?
+
+    setting.regenerate_scim_bearer_token!
+    assert setting.scim_ready?
+
+    setting.update!(scim_enabled: false)
+    assert_not setting.scim_ready?
+  end
+
+  test "regenerate_scim_bearer_token! returns the raw token once; only its digest/hint persist" do
+    setting = AuthenticationSetting.current
+    token = setting.regenerate_scim_bearer_token!
+
+    assert token.present?
+    assert_not_equal token, setting.scim_bearer_token_digest
+    assert setting.scim_bearer_token_valid?(token)
+    assert_not setting.scim_bearer_token_valid?("#{token}x")
+    assert_not setting.scim_bearer_token_valid?(nil)
+
+    assert_includes setting.scim_bearer_token_masked, setting.scim_bearer_token_hint
+
+    old_digest = setting.scim_bearer_token_digest
+    new_token = setting.regenerate_scim_bearer_token!
+    assert_not_equal token, new_token
+    assert_not_equal old_digest, setting.reload.scim_bearer_token_digest
+    assert_not setting.scim_bearer_token_valid?(token)
+  end
+
+  test "revoke_scim_bearer_token! clears the digest, so scim_ready? goes false" do
+    setting = AuthenticationSetting.current
+    setting.update!(scim_enabled: true)
+    token = setting.regenerate_scim_bearer_token!
+    assert setting.scim_ready?
+
+    setting.revoke_scim_bearer_token!
+    assert_not setting.scim_ready?
+    assert_not setting.scim_bearer_token_valid?(token)
+  end
 end
