@@ -70,4 +70,43 @@ class Pwpush::Identity::SamlMetadataFetcherTest < ActiveSupport::TestCase
 
     assert_not result.success?
   end
+
+  # Confirmed necessary against a real IdP: Authentik's own "friendly" metadata URL (the one its
+  # UI shows an admin to copy) 302s to an /api/v3/... endpoint -- found by running this class
+  # against a real Authentik instance, not hypothesized. http_get is private; stub Net::HTTP
+  # directly (no webmock/vcr in this suite) rather than making a real network call in a test.
+  test "follows a redirect from the metadata URL, as Authentik's own metadata URL does" do
+    redirect = Net::HTTPFound.new("1.1", "302", "Found")
+    redirect["location"] = "https://idp.example.org/api/metadata"
+
+    success = Net::HTTPOK.new("1.1", "200", "OK")
+    success.instance_variable_set(:@read, true)
+    success.instance_variable_set(:@body, METADATA_XML)
+
+    responses = [redirect, success]
+    fake_http = Object.new
+    fake_http.define_singleton_method(:get) { |*| responses.shift }
+
+    Net::HTTP.stub(:start, ->(*args, **kwargs, &blk) { blk.call(fake_http) }) do
+      result = Pwpush::Identity::SamlMetadataFetcher.fetch("https://idp.example.org/metadata")
+
+      assert result.success?
+      assert_equal "https://idp.example.org/sso/redirect", result.sso_url
+    end
+  end
+
+  test "gives up after too many redirects instead of looping forever" do
+    redirect = Net::HTTPFound.new("1.1", "302", "Found")
+    redirect["location"] = "https://idp.example.org/metadata" # redirects to itself
+
+    fake_http = Object.new
+    fake_http.define_singleton_method(:get) { |*| redirect }
+
+    Net::HTTP.stub(:start, ->(*args, **kwargs, &blk) { blk.call(fake_http) }) do
+      result = Pwpush::Identity::SamlMetadataFetcher.fetch("https://idp.example.org/metadata")
+
+      assert_not result.success?
+      assert_match(/too many redirects/, result.error)
+    end
+  end
 end

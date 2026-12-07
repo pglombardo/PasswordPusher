@@ -20,6 +20,7 @@ module Pwpush
     # saml2:, or none) for the same elements.
     class SamlMetadataFetcher
       SSO_REDIRECT_BINDING = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+      MAX_REDIRECTS = 5
 
       Result = Struct.new(:success?, :sso_url, :certificate, :error, keyword_init: true) do
         def self.failure(error)
@@ -51,16 +52,25 @@ module Pwpush
 
       attr_reader :url
 
-      def http_get(url)
+      # Follows redirects: confirmed necessary against a real IdP -- Authentik's own "friendly"
+      # metadata URL (the one its UI shows you to copy) 302s to an /api/v3/... endpoint.
+      def http_get(url, redirects_remaining = MAX_REDIRECTS)
         uri = URI.parse(url)
         raise "metadata URL must be http or https" unless %w[http https].include?(uri.scheme)
 
         response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 10) do |http|
           http.get(uri)
         end
-        raise "HTTP #{response.code} fetching metadata" unless response.is_a?(Net::HTTPSuccess)
 
-        response.body
+        case response
+        when Net::HTTPSuccess
+          response.body
+        when Net::HTTPRedirection
+          raise "too many redirects fetching metadata" if redirects_remaining <= 0
+          http_get(URI.join(url, response["location"]).to_s, redirects_remaining - 1)
+        else
+          raise "HTTP #{response.code} fetching metadata"
+        end
       end
 
       def parse(xml)
