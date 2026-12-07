@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -88,6 +88,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
     t.boolean "saml_enabled", default: false, null: false
     t.text "saml_idp_cert"
     t.string "saml_idp_metadata_url"
+    t.string "saml_idp_slo_url"
     t.string "saml_idp_sso_url"
     t.string "saml_sp_entity_id"
     t.datetime "updated_at", null: false

@@ -574,19 +574,37 @@ guiada por ASVS). Achados e correções:
 
 Nenhum achado crítico restante.
 
-### Fase 5 — Extensões opcionais (pós-GA, sem data fixa) — ❌ não iniciada, de propósito
-- SCIM provisioning (de-provisioning automático sem esperar o próximo login).
-- Single Logout (SLO) SAML.
-- OIDC genérico reaproveitando a mesma camada `JitProvisioner`/`omniauth`.
-- Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
+### Fase 5 — Extensões opcionais (pós-GA, sem data fixa) — 🚧 em andamento
+- ✅ **Single Logout (SLO) SAML.** `SamlMetadataFetcher` agora também extrai o
+  `SingleLogoutService` (binding HTTP-Redirect) do metadata do IdP, em
+  `authentication_settings.saml_idp_slo_url` (opcional -- nem todo IdP anuncia um; SAML
+  login/logout continuam funcionando sem ele, ver `AuthenticationSetting#saml_slo_ready?`).
+  `SamlAuthenticator` ganhou `#logout_request_url` (SP-initiated, builder), `#process_logout_response`
+  (valida a resposta do IdP ao nosso LogoutRequest) e `#process_logout_request` (parser para um
+  LogoutRequest não solicitado, iniciado pelo IdP). `Users::SessionsController#destroy` desvia
+  para SLO quando o usuário autenticou via SAML e o IdP tem SLO configurado; a sessão local é
+  limpa de imediato (antes do redirect pro IdP), já que o usuário está saindo do app de qualquer
+  forma. `Users::SamlSessionsController#slo_callback` é o único endpoint dado ao IdP, tratando as
+  duas direções pelo parâmetro recebido (`SAMLResponse` vs `SAMLRequest`) -- front-channel: a
+  mesma sessão local que estiver no cookie do browser que chamar esse endpoint é encerrada,
+  independente do NameID bater exatamente. Validado de verdade contra as classes reais do
+  `ruby-saml` (`Logoutrequest`/`Logoutresponse`/`SloLogoutrequest`/`SloLogoutresponse`), sem stub
+  -- a verificação de assinatura dessas classes só roda se `Signature` vier nos GET params, o que
+  não é o caso aqui (binding redirect não-assinado, o cenário mais comum), então o round-trip
+  inteiro roda com as classes de verdade. Suíte completa seguiu limpa (0 regressões).
+- ❌ SCIM provisioning (de-provisioning automático sem esperar o próximo login).
+- ❌ OIDC genérico reaproveitando a mesma camada `JitProvisioner` (hand-rolled, não via
+  `omniauth` -- mesma razão de `saml_authenticator.rb`: não travar toda página se o gem faltar).
+- ❌ Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
 
 Diferente das Fases 1–4, esta não tem escopo/duração fechados no roadmap original ("sem data
-fixa") — é uma lista de extensões pós-GA, não um próximo passo obrigatório. Cada item é grande e
-pouco especificado o suficiente (SCIM e um segundo protocolo OIDC, em particular) que escrevê-los
-"as ciegas" nesta sessão, sem conseguir rodar nem o que já existe, seria o tipo de código não
-verificável que as Fases 1–4 já acumularam em excesso. Decisão: não iniciar a Fase 5 até que pelo
-menos uma validação real (bundle install + bin/ci + teste manual contra o Authentik/OpenLDAP de
-dev) tenha acontecido nas Fases 0–4.
+fixa") — é uma lista de extensões pós-GA, não um próximo passo obrigatório. Teve seu início
+condicionado a pelo menos uma validação real das Fases 0–4 ter acontecido (aconteceu: ver Fase 4).
+Dos quatro itens, SLO foi o mais natural de sequenciar primeiro por reaproveitar diretamente a
+infraestrutura SAML já validada; os demais (SCIM, OIDC, Multi-IdP) são, cada um, mudanças maiores
+de superfície (novo protocolo/endpoint público, ou mudança de modelo de dados de singleton pra
+coleção) e seguem sendo feitos nesta mesma sessão, um por vez, com o mesmo padrão de validação
+real contra a VM de CI antes de cada commit.
 
 | Fase | Duração estimada | Pode paralelizar com |
 |---|---|---|

@@ -31,9 +31,28 @@ class Users::SessionsController < Devise::SessionsController
   # end
 
   # DELETE /resource/sign_out
-  # def destroy
-  #   super
-  # end
+  #
+  # Fase 5: SAML Single Logout (SLO). A user who signed in via SAML, with SLO configured (see
+  # AuthenticationSetting#saml_slo_ready?), is redirected to the IdP to end its session too,
+  # instead of the plain local-only sign-out every other user gets. The local session is cleared
+  # here regardless -- same reasoning as Users::SamlSessionsController#logout_request_url's
+  # comment: the user is leaving the app either way, so there's no reason to wait on the IdP's
+  # own round trip before doing that part.
+  def destroy
+    user = current_user
+    setting = AuthenticationSetting.current
+    saml_identity = user&.external_identities&.find_by(provider: "saml")
+
+    logout_request = saml_identity && setting.saml_slo_ready? &&
+      Pwpush::Identity::SamlAuthenticator.new(setting).logout_request_url(saml_identity.uid, user_saml_slo_callback_url)
+
+    return super unless logout_request
+
+    sign_out(resource_name)
+    session[:saml_logout_request_id] = logout_request.uuid
+    AuthenticationEvent.create!(event: "logout", provider: "saml", user: user, ip: request.remote_ip)
+    redirect_to logout_request.url, allow_other_host: true, status: :see_other
+  end
 
   def authenticate_with_two_factor
     if sign_in_params[:email].present?

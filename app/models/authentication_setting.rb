@@ -35,6 +35,14 @@ class AuthenticationSetting < ApplicationRecord
     saml_enabled? && saml_idp_sso_url.present? && saml_idp_cert.present?
   end
 
+  # Fase 5: SLO is optional on top of saml_ready? -- not every IdP advertises a
+  # SingleLogoutService (Pwpush::Identity::SamlMetadataFetcher#parse leaves saml_idp_slo_url nil
+  # when it's absent), and SAML login/logout both work fine without one: signing out just skips
+  # the IdP-side round trip and clears the local session only.
+  def saml_slo_ready?
+    saml_ready? && saml_idp_slo_url.present?
+  end
+
   private
 
   def only_one_record_allowed

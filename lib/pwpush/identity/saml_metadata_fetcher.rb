@@ -22,13 +22,13 @@ module Pwpush
       SSO_REDIRECT_BINDING = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
       MAX_REDIRECTS = 5
 
-      Result = Struct.new(:success?, :sso_url, :certificate, :error, keyword_init: true) do
+      Result = Struct.new(:success?, :sso_url, :slo_url, :certificate, :error, keyword_init: true) do
         def self.failure(error)
           new(success?: false, error: error)
         end
 
-        def self.success(sso_url:, certificate:)
-          new(success?: true, sso_url: sso_url, certificate: certificate)
+        def self.success(sso_url:, slo_url:, certificate:)
+          new(success?: true, sso_url: sso_url, slo_url: slo_url, certificate: certificate)
         end
       end
 
@@ -85,7 +85,15 @@ module Pwpush
         raw_cert = REXML::XPath.first(document, "//*[local-name()='X509Certificate']")&.text
         return Result.failure("no signing certificate found in metadata") if raw_cert.blank?
 
-        Result.success(sso_url: sso_url, certificate: to_pem(raw_cert))
+        # Fase 5 (SLO): optional -- not every IdP advertises a SingleLogoutService, and SAML login
+        # keeps working without one (see AuthenticationSetting#saml_slo_ready? /
+        # SamlAuthenticator#logout_request_url, both nil-tolerant on this).
+        slo_url = REXML::XPath.first(
+          document,
+          "//*[local-name()='SingleLogoutService'][@Binding='#{SSO_REDIRECT_BINDING}']/@Location"
+        )&.value
+
+        Result.success(sso_url: sso_url, slo_url: slo_url, certificate: to_pem(raw_cert))
       rescue REXML::ParseException => e
         Result.failure("invalid XML: #{e.message}")
       end

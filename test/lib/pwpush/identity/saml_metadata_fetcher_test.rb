@@ -19,6 +19,7 @@ class Pwpush::Identity::SamlMetadataFetcherTest < ActiveSupport::TestCase
         </md:KeyDescriptor>
         <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.example.org/sso/post"/>
         <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/sso/redirect"/>
+        <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/slo/redirect"/>
       </md:IDPSSODescriptor>
     </md:EntityDescriptor>
   XML
@@ -37,7 +38,23 @@ class Pwpush::Identity::SamlMetadataFetcherTest < ActiveSupport::TestCase
 
     assert result.success?
     assert_equal "https://idp.example.org/sso/redirect", result.sso_url
+    assert_equal "https://idp.example.org/slo/redirect", result.slo_url
     assert_match(/\A-----BEGIN CERTIFICATE-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END CERTIFICATE-----\n\z/, result.certificate)
+  end
+
+  # Fase 5: SLO is optional -- plenty of real IdPs don't advertise a SingleLogoutService at all.
+  # SAML login must keep working without one.
+  test "succeeds with a nil slo_url when the IdP doesn't advertise a SingleLogoutService" do
+    xml = METADATA_XML.sub(
+      '<md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.org/slo/redirect"/>',
+      ""
+    )
+    fetcher = Pwpush::Identity::SamlMetadataFetcher.new("https://idp.example.org/metadata")
+
+    result = fetcher.send(:parse, xml)
+
+    assert result.success?
+    assert_nil result.slo_url
   end
 
   test "fails with a clear error when there is no HTTP-Redirect binding" do

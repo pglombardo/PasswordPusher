@@ -4,7 +4,7 @@
 # db/migrate/20261207160100_create_authentication_events.rb for why this is not the existing,
 # push-scoped AuditLog model.
 class AuthenticationEvent < ApplicationRecord
-  EVENTS = %w[login_success login_failure jit_provision membership_sync config_change].freeze
+  EVENTS = %w[login_success login_failure jit_provision membership_sync config_change logout logout_response].freeze
   # "local" (Fase 4): enforce_sso can block a local-password sign-in before LDAP/SAML is ever
   # involved -- see Users::SessionsController#reject_if_sso_enforced_and_not_owner!.
   PROVIDERS = %w[ldap saml local].freeze

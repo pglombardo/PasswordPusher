@@ -49,6 +49,20 @@ module Pwpush
       ASSERTION_REPLAY_CACHE_PREFIX = "pwpush:saml-assertion-seen:"
       DEFAULT_REPLAY_CACHE_TTL = 5.minutes
 
+      # Fase 5: Single Logout. Same uuid/caller-stashes-it-for-later shape as AuthnRequestUrl --
+      # see Users::SamlSessionsController#destroy_via_slo.
+      LogoutRequestUrl = Struct.new(:url, :uuid, keyword_init: true)
+
+      LogoutResult = Struct.new(:success?, :name_id, :response_url, :error, keyword_init: true) do
+        def self.failure(error)
+          new(success?: false, error: error)
+        end
+
+        def self.success(name_id: nil, response_url: nil)
+          new(success?: true, name_id: name_id, response_url: response_url)
+        end
+      end
+
       def initialize(setting)
         @setting = setting
       end
@@ -102,6 +116,65 @@ module Pwpush
         Result.failure("#{e.class}: #{e.message}")
       end
 
+      # Fase 5: SP-initiated Single Logout -- the URL to send the browser to so the IdP also ends
+      # its own session (and, if it federates logout, any other SP's session for this user), plus
+      # the LogoutRequest's own ID (stash it the same way as AuthnRequestUrl#uuid, for
+      # #process_logout_response's expected_request_id). nil if the gem isn't installed, or SLO
+      # isn't configured (see AuthenticationSetting#saml_slo_ready?) -- the caller falls back to
+      # an ordinary local sign-out in either case.
+      def logout_request_url(name_id, callback_url)
+        require "onelogin/ruby-saml"
+        return nil unless setting.saml_slo_ready?
+
+        logout_request = OneLogin::RubySaml::Logoutrequest.new
+        url = logout_request.create(saml_settings(callback_url, name_id: name_id))
+        LogoutRequestUrl.new(url: url, uuid: logout_request.uuid)
+      rescue LoadError
+        nil
+      end
+
+      # Validates the IdP's reply to the LogoutRequest #logout_request_url built. The local
+      # session is already gone by this point (cleared before redirecting to the IdP, same as any
+      # SP-initiated SLO implementation -- the user is leaving the app either way, so there is no
+      # session left to protect by waiting for this). This only confirms the IdP's own logout
+      # actually succeeded, for the audit log.
+      def process_logout_response(saml_response_param, callback_url, expected_request_id: nil)
+        require "onelogin/ruby-saml"
+
+        response = OneLogin::RubySaml::Logoutresponse.new(
+          saml_response_param, saml_settings(callback_url), matches_request_id: expected_request_id
+        )
+        if response.validate
+          LogoutResult.success
+        else
+          LogoutResult.failure(Array(response.errors).join("; "))
+        end
+      rescue LoadError
+        LogoutResult.failure("the ruby-saml gem is not installed")
+      rescue => e
+        LogoutResult.failure("#{e.class}: #{e.message}")
+      end
+
+      # Parses an IdP-initiated (unsolicited) LogoutRequest, and builds the response URL to send
+      # the browser back to the IdP with. Returns the asserted name_id so the caller
+      # (Users::SamlSessionsController#slo_callback) can decide whether it matches the browser's
+      # own current session before clearing it -- see that method's comment on why a mismatch
+      # doesn't block clearing the session anyway.
+      def process_logout_request(saml_request_param, callback_url)
+        require "onelogin/ruby-saml"
+
+        settings = saml_settings(callback_url)
+        logout_request = OneLogin::RubySaml::SloLogoutrequest.new(saml_request_param, settings: settings)
+        return LogoutResult.failure(Array(logout_request.errors).join("; ")) unless logout_request.is_valid?
+
+        response_url = OneLogin::RubySaml::SloLogoutresponse.new.create(settings, logout_request.id)
+        LogoutResult.success(name_id: logout_request.name_id, response_url: response_url)
+      rescue LoadError
+        LogoutResult.failure("the ruby-saml gem is not installed")
+      rescue => e
+        LogoutResult.failure("#{e.class}: #{e.message}")
+      end
+
       private
 
       attr_reader :setting
@@ -127,13 +200,15 @@ module Pwpush
         Rails.cache.write("#{ASSERTION_REPLAY_CACHE_PREFIX}#{assertion_id}", true, unless_exist: true, expires_in: ttl)
       end
 
-      def saml_settings(callback_url)
+      def saml_settings(callback_url, name_id: nil)
         settings = OneLogin::RubySaml::Settings.new
         settings.assertion_consumer_service_url = callback_url
         settings.issuer = setting.saml_sp_entity_id
         settings.idp_sso_target_url = setting.saml_idp_sso_url
+        settings.idp_slo_target_url = setting.saml_idp_slo_url
         settings.idp_cert = setting.saml_idp_cert
         settings.name_identifier_format = "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"
+        settings.name_identifier_value = name_id if name_id
         settings
       end
     end

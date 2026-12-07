@@ -47,7 +47,7 @@ module Admin
       result = Pwpush::Identity::SamlMetadataFetcher.fetch(setting.saml_idp_metadata_url)
 
       if result.success?
-        setting.update!(saml_idp_sso_url: result.sso_url, saml_idp_cert: result.certificate)
+        setting.update!(saml_idp_sso_url: result.sso_url, saml_idp_slo_url: result.slo_url, saml_idp_cert: result.certificate)
         redirect_to edit_admin_authentication_path, notice: _("IdP metadata fetched successfully.")
       else
         redirect_to edit_admin_authentication_path, alert: _("Could not fetch IdP metadata: %{error}") % {error: result.error}

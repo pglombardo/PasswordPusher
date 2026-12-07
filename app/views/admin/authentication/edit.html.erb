@@ -124,6 +124,13 @@
         <% else %>
           <p class="text-muted small mb-0"><%= _("IdP metadata not fetched yet -- save the metadata URL above, then fetch it.") %></p>
         <% end %>
+        <% if @setting.saml_idp_sso_url.present? %>
+          <% if @setting.saml_idp_slo_url.present? %>
+            <p class="text-success small mb-0">✓ <%= _("Single Logout (SLO) is also available: signing out a SAML user ends their session at the IdP too.") %></p>
+          <% else %>
+            <p class="text-muted small mb-0"><%= _("The IdP's metadata doesn't advertise Single Logout (SLO) -- signing out only ends the local session.") %></p>
+          <% end %>
+        <% end %>
       </div>
 
       <hr class="my-4">

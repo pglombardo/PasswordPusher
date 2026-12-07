@@ -25,6 +25,13 @@ devise_scope :user do
   get "users/auth/saml", to: "users/saml_sessions#new", as: :user_saml_session
   post "users/auth/saml/callback", to: "users/saml_sessions#create", as: :user_saml_session_callback
 
+  # Fase 5: SAML Single Logout (SLO). SP-initiated SLO itself piggybacks on the existing
+  # destroy_user_session_path (DELETE /users/sign_out, overridden in Users::SessionsController) --
+  # this route only handles what comes back from the IdP: either its reply to that LogoutRequest,
+  # or (via the same endpoint, since IdPs are only ever given one SLO URL to call) an unsolicited
+  # IdP-initiated LogoutRequest. See Users::SamlSessionsController#slo_callback for which is which.
+  match "users/auth/saml/slo/callback", to: "users/saml_sessions#slo_callback", as: :user_saml_slo_callback, via: [:get, :post]
+
   namespace :user, module: :users do
     resource :two_factor, only: %i[show create destroy], controller: :two_factor do
       get :backup_codes

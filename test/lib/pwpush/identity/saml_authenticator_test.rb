@@ -125,4 +125,90 @@ class Pwpush::Identity::SamlAuthenticatorTest < ActiveSupport::TestCase
 
     assert_equal "_some-request-id", captured_options[:matches_request_id]
   end
+
+  # Fase 5: SAML Single Logout (SLO). Unlike #process_response's signature checks (real
+  # signatures needed, see the file header comment), ruby-saml's Logoutresponse/SloLogoutrequest
+  # parsers only check a Signature when one is present in :get_params -- the tests below never
+  # pass that, so these run against the REAL ruby-saml builder/parser classes end-to-end, no
+  # stubbing, same as an unsigned HTTP-Redirect-binding SLO deployment (the common case; signed
+  # SLO is a Settings#security[:logout_requests_signed]/[:logout_responses_signed] opt-in this
+  # class doesn't turn on).
+  def slo_callback_url
+    "https://pushes.example.org/users/auth/saml/slo/callback"
+  end
+
+  def saml_param_from(url, name)
+    CGI.parse(URI.parse(url).query)[name].first
+  end
+
+  test "logout_request_url returns nil when SLO isn't configured" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_RUBY_SAML_GEM_AVAILABLE
+    @setting.update!(saml_idp_slo_url: nil)
+
+    assert_nil Pwpush::Identity::SamlAuthenticator.new(@setting).logout_request_url("user@example.org", slo_callback_url)
+  end
+
+  test "logout_request_url builds a real LogoutRequest pointing at the IdP's SLO endpoint, carrying the NameID and a uuid to stash" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_RUBY_SAML_GEM_AVAILABLE
+    @setting.update!(saml_idp_slo_url: "https://idp.example.org/slo")
+
+    logout_request = Pwpush::Identity::SamlAuthenticator.new(@setting).logout_request_url("user@example.org", slo_callback_url)
+
+    assert logout_request.uuid.present?
+    assert_match %r{\Ahttps://idp\.example\.org/slo}, logout_request.url
+    assert saml_param_from(logout_request.url, "SAMLRequest").present?
+
+    # Parse our own outbound request with ruby-saml's own parser for an incoming request, as the
+    # IdP itself would, to confirm it's structurally real SAML -- not just a URL that looks right.
+    settings = OneLogin::RubySaml::Settings.new.tap { |s| s.soft = true }
+    parsed = OneLogin::RubySaml::SloLogoutrequest.new(saml_param_from(logout_request.url, "SAMLRequest"), settings: settings)
+    assert_equal "user@example.org", parsed.name_id
+    assert_equal logout_request.uuid, parsed.id
+  end
+
+  test "process_logout_response accepts a real, valid LogoutResponse from the IdP" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_RUBY_SAML_GEM_AVAILABLE
+    @setting.update!(saml_idp_slo_url: "https://idp.example.org/slo")
+    auth = Pwpush::Identity::SamlAuthenticator.new(@setting)
+    settings = auth.send(:saml_settings, slo_callback_url)
+
+    response_url = OneLogin::RubySaml::SloLogoutresponse.new.create(settings, "_the-request-id")
+    saml_response = saml_param_from(response_url, "SAMLResponse")
+
+    result = auth.process_logout_response(saml_response, slo_callback_url, expected_request_id: "_the-request-id")
+
+    assert result.success?
+  end
+
+  test "process_logout_response fails when InResponseTo doesn't match the request ID we sent" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_RUBY_SAML_GEM_AVAILABLE
+    @setting.update!(saml_idp_slo_url: "https://idp.example.org/slo")
+    auth = Pwpush::Identity::SamlAuthenticator.new(@setting)
+    settings = auth.send(:saml_settings, slo_callback_url)
+
+    response_url = OneLogin::RubySaml::SloLogoutresponse.new.create(settings, "_a-different-request-id")
+    saml_response = saml_param_from(response_url, "SAMLResponse")
+
+    result = auth.process_logout_response(saml_response, slo_callback_url, expected_request_id: "_the-request-id")
+
+    assert_not result.success?
+    assert_match(/InResponseTo/, result.error)
+  end
+
+  test "process_logout_request accepts a real, valid unsolicited LogoutRequest and builds a response_url back to the IdP" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_RUBY_SAML_GEM_AVAILABLE
+    @setting.update!(saml_idp_slo_url: "https://idp.example.org/slo")
+    auth = Pwpush::Identity::SamlAuthenticator.new(@setting)
+    settings = auth.send(:saml_settings, slo_callback_url, name_id: "user@example.org")
+
+    request_url = OneLogin::RubySaml::Logoutrequest.new.create(settings)
+    saml_request = saml_param_from(request_url, "SAMLRequest")
+
+    result = auth.process_logout_request(saml_request, slo_callback_url)
+
+    assert result.success?
+    assert_equal "user@example.org", result.name_id
+    assert_match %r{\Ahttps://idp\.example\.org/slo}, result.response_url
+    assert saml_param_from(result.response_url, "SAMLResponse").present?
+  end
 end

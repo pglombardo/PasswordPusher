@@ -59,6 +59,17 @@ There is currently no scheduled refresh of IdP metadata (it's admin-triggered, n
 job) and no SP metadata endpoint for the IdP to auto-discover -- configure the IdP side manually,
 as in the Fase 0 reference setup against Authentik.
 
+### Single Logout (SLO)
+
+If the IdP's metadata advertises a `SingleLogoutService` (fetched automatically along with the
+SSO URL/certificate -- see "Fetch IdP metadata" above), signing out a SAML-authenticated user
+redirects them to the IdP to end its session too, instead of only clearing the local one. This
+also works the other way: if the IdP (or another SP sharing it) starts a logout, pwpush ends that
+browser's local session when the IdP calls back.
+
+If the IdP's metadata has no SLO endpoint, signing out still works -- it just only clears the
+local session, same as before SLO existed.
+
 ## Just-in-time (JIT) provisioning and group mapping
 
 The first time someone signs in via LDAP or SAML, pwpush creates a local account automatically
