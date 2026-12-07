@@ -16,6 +16,10 @@ devise_scope :user do
   get "first_run", to: "users/first_runs#new", as: :first_run
   post "first_run", to: "users/first_runs#create"
 
+  # SPEC-0001 §4.4: LDAP login, a plain controller action (not an OmniAuth strategy -- see
+  # lib/pwpush/identity/ldap_authenticator.rb) that feeds the same JitProvisioner SAML will use.
+  post "users/auth/ldap", to: "users/ldap_sessions#create", as: :user_ldap_session
+
   namespace :user, module: :users do
     resource :two_factor, only: %i[show create destroy], controller: :two_factor do
       get :backup_codes

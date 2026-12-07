@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class AuthenticationEventTest < ActiveSupport::TestCase
+  test "event must be one of the known kinds" do
+    event = AuthenticationEvent.new(event: "oops")
+    assert_not event.valid?
+    assert_includes event.errors[:event], "is not included in the list"
+
+    event.event = "login_success"
+    assert event.valid?
+  end
+
+  test "provider is optional (e.g. config_change has none) but must be ldap or saml if present" do
+    event = AuthenticationEvent.new(event: "config_change")
+    assert event.valid?
+
+    event.provider = "oidc"
+    assert_not event.valid?
+
+    event.provider = "ldap"
+    assert event.valid?
+  end
+
+  test "can be created without a user (e.g. a login_failure for an unknown uid)" do
+    event = AuthenticationEvent.create!(event: "login_failure", provider: "ldap", uid: "jdoe", detail: "no such user")
+    assert_nil event.user
+  end
+end

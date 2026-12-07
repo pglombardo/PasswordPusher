@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_150600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_160200) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -53,6 +53,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150600) do
     t.index ["user_id"], name: "index_audit_logs_on_user_id"
   end
 
+  create_table "authentication_events", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "detail"
+    t.string "event", null: false
+    t.string "ip"
+    t.string "provider"
+    t.string "uid"
+    t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["created_at"], name: "index_authentication_events_on_created_at"
+    t.index ["event"], name: "index_authentication_events_on_event"
+    t.index ["user_id"], name: "index_authentication_events_on_user_id"
+  end
+
+  create_table "authentication_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "enforce_sso", default: false, null: false
+    t.string "ldap_base_dn"
+    t.string "ldap_bind_dn"
+    t.text "ldap_bind_password"
+    t.boolean "ldap_enabled", default: false, null: false
+    t.string "ldap_email_attribute", default: "mail"
+    t.string "ldap_encryption", default: "starttls"
+    t.string "ldap_group_attribute", default: "memberOf"
+    t.string "ldap_group_base_dn"
+    t.string "ldap_host"
+    t.integer "ldap_port", default: 389
+    t.string "ldap_uid_attribute", default: "uid"
+    t.datetime "updated_at", null: false
+  end
+
   create_table "data_migration_statuses", force: :cascade do |t|
     t.boolean "completed", default: false
     t.datetime "completed_at"
@@ -86,6 +117,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150600) do
   create_table "memberships", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "role", default: "member", null: false
+    t.string "source", default: "manual", null: false
     t.integer "team_id", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -360,6 +392,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150600) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "audit_logs", "pushes"
+  add_foreign_key "authentication_events", "users"
   add_foreign_key "external_identities", "users"
   add_foreign_key "group_mappings", "teams"
   add_foreign_key "memberships", "teams"

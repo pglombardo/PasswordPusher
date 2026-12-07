@@ -418,15 +418,61 @@ controllers e trocar para a gem real.
 verdes; nenhuma regressão no fluxo de API. *(Testes escritos e revisados manualmente; execução
 real pendente — ver nota de ambiente acima.)*
 
-### Fase 2 — LDAP (2–3 semanas)
-- Gem `net-ldap`, estratégia customizada de bind, `Settings.authentication.ldap`.
-- `JitProvisioner` (user upsert + membership sync a partir de `memberOf`).
-- Tela de login com botão "Entrar com LDAP" quando habilitado.
-- `/admin/authentication` (somente leitura/diagnóstico) com "Test LDAP bind".
-- Audit log de eventos de login LDAP.
+### Fase 2 — LDAP (2–3 semanas) — ✅ código completo, pendente gem `net-ldap` real + `bin/ci`
+- ⚠️ **Desvio de escopo deliberado**: implementado como um controller comum
+  (`Users::LdapSessionsController`, `POST /users/auth/ldap`), **não** como uma estratégia
+  OmniAuth — evita puxar `omniauth`/`omniauth-saml`/`omniauth-rails_csrf_protection` já na Fase 2
+  (ficam só pra Fase 3), já que o `net-ldap` isolado já é um bloqueio grande neste ambiente (ver
+  nota abaixo). O contrato de saída é o mesmo (`uid`/`email`/`groups`/`raw_info`) que
+  `JitProvisioner` espera, então a Fase 3 pluga a estratégia OmniAuth real sem mudar
+  `JitProvisioner`/`GroupMappingResolver`.
+- ⚠️ **Config não é `Settings.authentication.ldap`/`PWP__*`**: é a tabela `authentication_settings`
+  (1 linha, `AuthenticationSetting.current`), editável em `/admin/authentication` — essa parte já
+  tinha sido decidida e fechada no §4.6 da Fase 0, o texto antigo deste bullet (`Settings.*`) é que
+  estava desatualizado.
+- ✅ `Pwpush::Identity::JitProvisioner` (find-or-create de `User` + `ExternalIdentity`) e
+  `Pwpush::Identity::GroupMappingResolver` (sync de `Membership`s a partir de grupos, só toca
+  memberships com `source: "jit"` — nunca uma concedida manualmente, ver
+  `db/migrate/20261207160200_add_source_to_memberships.rb`). Ambos puramente ActiveRecord, sem
+  depender de nenhuma gem nova — testados em `test/lib/pwpush/identity/`.
+- ✅ `Pwpush::Identity::LdapAuthenticator` escrito contra a API real do `net-ldap` (bind do próprio
+  usuário, nunca a conta de serviço, pra validar senha), mas com todo `Net::LDAP`/`require
+  "net/ldap"` dentro de corpo de método — carrega sem erro mesmo sem a gem instalada, e falha de
+  forma limpa (`Result.failure("the net-ldap gem is not installed...")`) se alguém tentar logar
+  antes da gem existir de verdade.
+- ✅ Tela de login (`devise/sessions/new.html.erb`) ganha o form LDAP quando
+  `AuthenticationSetting.current.ldap_enabled?`.
+- ✅ `/admin/authentication` (editável, não só leitura — diverge do texto antigo deste bullet, que
+  já estava inconsistente com o §4.6 fechado na Fase 0) com "Test LDAP bind", **owner-only**
+  (`current_user.owner?`, mais estrito que o resto do `/admin`).
+- ✅ `AuthenticationEvent` (tabela nova, não o `AuditLog` existente — esse é `push_id` `NOT NULL`,
+  não cabe um evento sem push) cobrindo `login_success`/`login_failure`/`jit_provision`/
+  `membership_sync`/`config_change`.
+- ✅ Segredo do bind (`ldap_bind_password`) criptografado com `ActiveRecord::Encryption` nativo do
+  Rails (não configurado neste projeto até agora — ver novo
+  `config/initializers/active_record_encryption.rb`, mesmo padrão de chave-com-default-inseguro-
+  documentado que `lockbox.rb` já usa pra `PWPUSH_MASTER_KEY`, mas com aviso de produção porque
+  aqui o segredo é uma credencial de serviço do diretório, não payload de push).
+- ❌ **Não implementado nesta passada** (fora de escopo da Fase 2, não um corte): `enforce_sso`
+  (coluna existe, forma admin edita, mas **nada lê/enforça** ainda — é da Fase 4); resync em cada
+  login além do que `JitProvisioner`/`GroupMappingResolver` já fazem a cada chamada (já cobre o
+  "grupo removido → membership removida" da Fase 2, mas rate limiting no endpoint de login é Fase
+  4); 2FA/OTP para login LDAP (login LDAP não passa pelo fluxo de OTP local, decisão deliberada —
+  o diretório é o fator de autenticação).
+
+**Nota de ambiente (mais severa que a da Fase 1):** além de não ter como rodar `bin/ci` (mesmo
+motivo da Fase 1), aqui **nem a gem pôde ser adicionada** — `net-ldap` não está no `Gemfile`/
+`Gemfile.lock`. Confirmado nesta sessão: sem Ruby/Bundler local, sem Docker rodando, e via SSH no
+LXC do homelab (192.168.0.220) também não há Ruby (só Docker pra stack LDAP/Authentik). Usuário
+decidiu (2026-12-07): escrever tudo e rodar `bundle add net-ldap` + `bin/ci` depois, de onde quer
+que seja, em vez de pausar a Fase 2 esperando provisionar um ambiente Ruby real. Os testes de
+`Pwpush::Identity::LdapAuthenticator` cobrem só o caminho "gem ausente" (se auto-skipam quando a
+gem for instalada, ver `test/lib/pwpush/identity/ldap_authenticator_test.rb`) — bind/search reais
+contra LDAP **nunca foram exercitados**.
 
 **Critério de saída:** login via LDAP funcionando ponta a ponta contra o OpenLDAP de dev, com
-mapeamento de grupo → team validado.
+mapeamento de grupo → team validado. *(Não atingido ainda — depende de `bundle add net-ldap` +
+`bin/ci` + um teste manual real contra o LDAP de dev da Fase 0.)*
 
 ### Fase 3 — SAML / SSO (2–3 semanas, pode rodar em paralelo com a Fase 2 por outra pessoa)
 - Gems `omniauth`, `omniauth-saml`, `omniauth-rails_csrf_protection`.

@@ -11,6 +11,10 @@ authenticated :user, lambda { |u| u.admin? } do
 
     resources :teams
 
+    resource :authentication, only: [:edit, :update], controller: "authentication" do
+      post :test_ldap_bind
+    end
+
     resource :custom_css, only: [:edit, :update], controller: "custom_css"
     resource :release_check, only: [:create], controller: "release_checks" do
       post :dismiss

@@ -1,0 +1,94 @@
+<% content_for :title, _("Authentication") %>
+
+<% content_for :breadcrumbs do %>
+  <li class="breadcrumb-item">
+    <span class="text-muted small"><%= _("Authentication") %></span>
+  </li>
+<% end %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h4 fw-bold text-dark mb-2"><%= _("Authentication") %></h1>
+    <p class="text-muted small mb-0"><%= _("Configure LDAP login and group-to-team mapping.") %></p>
+  </div>
+
+  <div class="card-body">
+    <%= form_with model: @setting, url: admin_authentication_path, method: :patch, local: true do |f| %>
+      <% if @setting.errors.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @setting.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="form-check form-switch mb-4">
+        <%= f.check_box :ldap_enabled, class: "form-check-input" %>
+        <%= f.label :ldap_enabled, _("Enable LDAP login"), class: "form-check-label" %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          <%= f.label :ldap_host, _("Host"), class: "form-label" %>
+          <%= f.text_field :ldap_host, class: "form-control", placeholder: "ldap.example.org" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :ldap_port, _("Port"), class: "form-label" %>
+          <%= f.number_field :ldap_port, class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :ldap_encryption, _("Encryption"), class: "form-label" %>
+        <%= f.select :ldap_encryption, AuthenticationSetting::ENCRYPTIONS, {}, class: "form-select" %>
+        <div class="form-text"><%= _("starttls is recommended; plain should never be used in production.") %></div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :ldap_bind_dn, _("Service account DN"), class: "form-label" %>
+        <%= f.text_field :ldap_bind_dn, class: "form-control", placeholder: "cn=svc_pwpush,ou=service-accounts,dc=example,dc=org" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :ldap_bind_password, _("Service account password"), class: "form-label" %>
+        <%= f.password_field :ldap_bind_password, class: "form-control", value: "", autocomplete: "new-password" %>
+        <div class="form-text"><%= _("Leave blank to keep the current password.") %></div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :ldap_base_dn, _("Base DN"), class: "form-label" %>
+        <%= f.text_field :ldap_base_dn, class: "form-control", placeholder: "ou=people,dc=example,dc=org" %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <%= f.label :ldap_uid_attribute, _("UID attribute"), class: "form-label" %>
+          <%= f.text_field :ldap_uid_attribute, class: "form-control" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :ldap_email_attribute, _("Email attribute"), class: "form-label" %>
+          <%= f.text_field :ldap_email_attribute, class: "form-control" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :ldap_group_attribute, _("Group attribute"), class: "form-label" %>
+          <%= f.text_field :ldap_group_attribute, class: "form-control" %>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="form-check form-switch mb-4">
+        <%= f.check_box :enforce_sso, class: "form-check-input" %>
+        <%= f.label :enforce_sso, _("Enforce SSO (hide local login except for the owner)"), class: "form-check-label" %>
+      </div>
+
+      <%= f.submit _("Save"), class: "btn btn-primary" %>
+    <% end %>
+
+    <%= button_to _("Test LDAP bind"), test_ldap_bind_admin_authentication_path,
+        method: :post, class: "btn btn-outline-secondary mt-3" %>
+    <p class="text-muted small mt-2"><%= _("Tests the service account bind against the settings currently saved above, not any unsaved edits.") %></p>
+  </div>
+</div>

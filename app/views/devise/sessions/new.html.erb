@@ -22,3 +22,21 @@
 
   <button class="w-100 btn btn-lg btn-primary mt-3" type="submit"><%= I18n.t('devise.general.login') %></button>
 <% end %>
+
+<% if AuthenticationSetting.current.ldap_enabled? %>
+  <hr class="my-4">
+  <h2 class="h6 text-muted mb-3"><%= _("Or sign in with your directory account") %></h2>
+  <%= form_tag(user_ldap_session_path, data: {turbo: false}) do %>
+    <div class="form-floating">
+      <%= text_field_tag :username, nil, class: "form-control", autocomplete: "username", required: true %>
+      <%= label_tag :username, _("Username") %>
+    </div>
+
+    <div class="form-floating">
+      <%= password_field_tag :password, nil, class: "form-control", autocomplete: "current-password", required: true %>
+      <%= label_tag :password, _("Password") %>
+    </div>
+
+    <button class="w-100 btn btn-lg btn-outline-primary mt-3" type="submit"><%= _("Sign in with LDAP") %></button>
+  <% end %>
+<% end %>
