@@ -19,7 +19,30 @@ class Pwpush::Identity::JitProvisionerTest < ActiveSupport::TestCase
     end
   end
 
-  test "attaches a new ExternalIdentity to an existing local User with the same email" do
+  # Fase 4 pentest finding: auto-linking a brand new external identity to a pre-existing local
+  # account, just because the directory/IdP asserts a matching email, is a real account-takeover
+  # path (a compromised or misconfigured directory/IdP, or a self-editable LDAP mail attribute,
+  # could claim someone else's email). Off by default now -- see
+  # AuthenticationSetting#jit_link_existing_accounts_by_email's migration.
+  test "refuses to link a new external identity to an existing local User by email match, by default" do
+    existing = users(:luca)
+
+    assert_no_difference -> { User.count } do
+      assert_no_difference -> { ExternalIdentity.count } do
+        assert_raises(Pwpush::Identity::JitProvisioner::ExistingAccountEmailCollision) do
+          Pwpush::Identity::JitProvisioner.call(
+            provider: "ldap",
+            uid: "uid=luca,ou=people,dc=pwpush,dc=test",
+            email: existing.email,
+            groups: []
+          )
+        end
+      end
+    end
+  end
+
+  test "attaches a new ExternalIdentity to an existing local User with the same email, once an admin opts in" do
+    AuthenticationSetting.current.update!(jit_link_existing_accounts_by_email: true)
     existing = users(:luca)
 
     assert_no_difference -> { User.count } do

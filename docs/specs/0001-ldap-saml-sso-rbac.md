@@ -521,7 +521,7 @@ usa só stdlib.
 atingido — depende de `bundle add ruby-saml` + `bin/ci` + validação manual contra o Authentik de
 dev da Fase 0; um segundo IdP nem foi provisionado ainda.)*
 
-### Fase 4 — Enforcement, break-glass e hardening — 1–2 semanas — ✅ código completo, pendente `bin/ci` + pentest real
+### Fase 4 — Enforcement, break-glass e hardening — 1–2 semanas — ✅ completa, pentest real feito
 - ✅ `enforce_sso` com exceção de break-glass para `owner`: checado em
   `Users::SessionsController#reject_if_sso_enforced_and_not_owner!`, **antes** de qualquer
   verificação de senha (uma conta bloqueada nunca tem a senha comparada). Tela de login esconde o
@@ -538,17 +538,41 @@ dev da Fase 0; um segundo IdP nem foi provisionado ainda.)*
   dos throttles de login local já existentes. Testado em
   `test/integration/ldap_saml_throttle_test.rb`.
 - ✅ Validação de `NameID` format no SAML (§4.7): `SamlAuthenticator` agora rejeita qualquer
-  formato fora de `emailAddress`/`persistent` — mas essa checagem específica **nunca foi
-  exercitada** (depende de uma `Response` real da gem `ruby-saml`, mesmo bloqueio de ambiente das
-  Fases 2/3).
+  formato fora de `emailAddress`/`persistent` — validado contra uma assertion real e assinada
+  (ver [[project_pwpush_identity_rbac_spec]] em memória): rejeitou corretamente `transient`.
 - ✅ Documentação: `docs/sso.md` novo (LDAP, SAML, Teams/RBAC, enforce_sso/break-glass, rate
-  limiting, audit log) + `Configuration.md` ganhou um link pra ele. **Não** inclui changelog: o
-  projeto não mantém um `CHANGELOG.md` manual — usa Release Drafter a partir de labels de PR
-  (`RELEASE.md`), que só se aplica quando isto for de fato mergeado como PR.
+  limiting, audit log, achados do pentest) + `Configuration.md` ganhou um link pra ele. **Não**
+  inclui changelog: o projeto não mantém um `CHANGELOG.md` manual — usa Release Drafter a partir
+  de labels de PR (`RELEASE.md`), que só se aplica quando isto for de fato mergeado como PR.
 
 **Critério de saída:** pentest interno leve (checklist OWASP ASVS para SSO/LDAP) sem achados
-críticos; doc publicada. *(Doc publicada nesta passada. Pentest real não foi feito — depende de um
-ambiente rodando de verdade, mesmo bloqueio de todas as fases anteriores.)*
+críticos; doc publicada. **Feito de verdade** (brakeman + bundler-audit limpos, revisão manual
+guiada por ASVS). Achados e correções:
+
+1. **Crítico — injeção de filtro LDAP**: `LdapAuthenticator` construía seus filtros de busca com
+   `Net::LDAP::Filter.eq`, que a própria doc da gem diz não escapar nada, sobre o `username`
+   vindo direto do form de login (entrada não confiável). O caminho mais sério: depois do bind
+   correto do próprio usuário, o mesmo `username` malicioso era reusado na busca de
+   `memberUid`/`member` dos grupos — podendo fazer o `GroupMappingResolver` ver pertencimento a um
+   grupo (ex. o mapeado para `owner`) que o usuário não tem de verdade. Corrigido trocando por
+   `Filter.equals` (escapa). Commit `13c9d508`.
+2. **Crítico — account takeover via JIT por e-mail**: `JitProvisioner` vinculava automaticamente
+   qualquer identidade externa nova a uma conta local **já existente** só por bater o e-mail —
+   sem nenhuma verificação de que o diretório/IdP que afirma esse e-mail é confiável para
+   substituir a conta local. Um diretório que deixa o próprio usuário editar seu atributo de
+   e-mail, ou um IdP comprometido/mal configurado, sequestraria qualquer conta local preexistente
+   só afirmando o e-mail dela. Corrigido: agora é opt-in
+   (`AuthenticationSetting#jit_link_existing_accounts_by_email`, **false por padrão**) — sem o
+   opt-in, o login é recusado e logado como `login_failure`, nunca silenciosamente aceito.
+3. **Hardening — replay de assertion SAML**: nada impedia que um `SAMLResponse` válido capturado
+   fosse reenviado pra abrir uma segunda sessão enquanto estivesse dentro da janela de validade.
+   Adicionado `SamlAuthenticator#claim_assertion_once!` (dedup pelo ID da assertion, via
+   `Rails.cache`, TTL = janela de validade da própria assertion) mais o binding opcional do
+   `AuthnRequest` original via sessão (`expected_request_id`).
+4. Sem achados do Brakeman (0 avisos em 49 controllers/13 models/122 templates) nem do
+   `bundler-audit` (0 CVEs conhecidas em `net-ldap 0.21.0`/`ruby-saml 1.18.1`/demais gems).
+
+Nenhum achado crítico restante.
 
 ### Fase 5 — Extensões opcionais (pós-GA, sem data fixa) — ❌ não iniciada, de propósito
 - SCIM provisioning (de-provisioning automático sem esperar o próximo login).

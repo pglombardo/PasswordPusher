@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -70,6 +70,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
   create_table "authentication_settings", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "enforce_sso", default: false, null: false
+    t.boolean "jit_link_existing_accounts_by_email", default: false, null: false
     t.string "ldap_base_dn"
     t.string "ldap_bind_dn"
     t.text "ldap_bind_password"

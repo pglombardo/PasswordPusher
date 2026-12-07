@@ -38,29 +38,57 @@ module Pwpush
         end
       end
 
+      # uuid: the AuthnRequest's own ID -- the caller (Users::SamlSessionsController#new) stashes
+      # it in the session, then passes it back as expected_request_id on #process_response. Not
+      # a hard requirement on its own (a nil expected_request_id just skips that one check, so
+      # IdP-initiated SSO still works -- see #process_response), only one of two replay defenses;
+      # see the ASSERTION_REPLAY_CACHE_PREFIX comment below for the one that matters regardless of
+      # how the login started.
+      AuthnRequestUrl = Struct.new(:url, :uuid, keyword_init: true)
+
+      ASSERTION_REPLAY_CACHE_PREFIX = "pwpush:saml-assertion-seen:"
+      DEFAULT_REPLAY_CACHE_TTL = 5.minutes
+
       def initialize(setting)
         @setting = setting
       end
 
-      # The URL to redirect the browser to, to start SP-initiated login. nil if the gem isn't
-      # installed -- the caller (Users::SamlSessionsController#new) must handle that.
+      # The URL to redirect the browser to, to start SP-initiated login, plus the AuthnRequest's
+      # own ID (for the caller to stash and later pass back as expected_request_id). nil if the
+      # gem isn't installed -- the caller (Users::SamlSessionsController#new) must handle that.
       def authentication_request_url(callback_url)
         require "onelogin/ruby-saml"
 
-        OneLogin::RubySaml::Authrequest.new.create(saml_settings(callback_url))
+        authn_request = OneLogin::RubySaml::Authrequest.new
+        url = authn_request.create(saml_settings(callback_url))
+        AuthnRequestUrl.new(url: url, uuid: authn_request.uuid)
       rescue LoadError
         nil
       end
 
-      def process_response(saml_response_param, callback_url)
+      # expected_request_id: the ID of the AuthnRequest this SP sent, if this flow was SP-initiated
+      # and the session still has it (ruby-saml skips the check entirely on nil, so this is not a
+      # hard requirement -- see AuthnRequestUrl's comment above). Fase 4 pentest finding: a captured
+      # valid SAMLResponse could otherwise be replayed, by the original recipient or anyone who
+      # intercepts it, to open a brand new session for as long as the assertion stays within its
+      # own validity window. #claim_assertion_once! below is the defense that matters regardless of
+      # how the login started; this parameter only additionally catches a response being replayed
+      # into the *same* SP-initiated flow it didn't come from.
+      def process_response(saml_response_param, callback_url, expected_request_id: nil)
         require "onelogin/ruby-saml"
 
-        response = OneLogin::RubySaml::Response.new(saml_response_param, settings: saml_settings(callback_url))
+        response = OneLogin::RubySaml::Response.new(
+          saml_response_param,
+          settings: saml_settings(callback_url),
+          matches_request_id: expected_request_id
+        )
         return Result.failure(Array(response.errors).join("; ")) unless response.is_valid?
 
         unless ALLOWED_NAME_ID_FORMATS.include?(response.name_id_format)
           return Result.failure("unsupported NameID format: #{response.name_id_format.inspect}")
         end
+
+        return Result.failure("this SAML assertion has already been used") unless claim_assertion_once!(response)
 
         email = response.attributes[setting.saml_attribute_email]
         return Result.failure("assertion has no #{setting.saml_attribute_email} attribute") if email.blank?
@@ -77,6 +105,27 @@ module Pwpush
       private
 
       attr_reader :setting
+
+      # True the first time a given assertion is seen; false on every replay. Keyed on the
+      # assertion's own ID (signed, so an attacker cannot forge a fresh one without a valid
+      # signature) rather than the outer Response ID, and rather than anything session-based, so
+      # this holds regardless of whether the login was SP- or IdP-initiated, or whether the
+      # replay targets the same session or a brand new one. Rails.cache's `unless_exist` makes
+      # the check-and-set a single atomic operation -- two near-simultaneous replays can't both
+      # read "not yet seen" and both get through.
+      def claim_assertion_once!(response)
+        assertion_id = response.assertion_id
+        return true if assertion_id.blank? # nothing to key on; can't be the thing this guards against anyway
+
+        ttl = begin
+          remaining = response.not_on_or_after.to_i - Time.now.utc.to_i
+          remaining.positive? ? remaining.seconds : DEFAULT_REPLAY_CACHE_TTL
+        rescue
+          DEFAULT_REPLAY_CACHE_TTL
+        end
+
+        Rails.cache.write("#{ASSERTION_REPLAY_CACHE_PREFIX}#{assertion_id}", true, unless_exist: true, expires_in: ttl)
+      end
 
       def saml_settings(callback_url)
         settings = OneLogin::RubySaml::Settings.new

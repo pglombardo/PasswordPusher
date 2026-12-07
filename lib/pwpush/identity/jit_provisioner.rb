@@ -13,6 +13,11 @@ module Pwpush
     class JitProvisioner
       Result = Struct.new(:user, :new_identity, keyword_init: true)
 
+      # Raised instead of silently linking a new external identity to a pre-existing local
+      # account, when AuthenticationSetting#jit_link_existing_accounts_by_email is off (the
+      # default) -- see that column's migration for why this isn't done unconditionally.
+      class ExistingAccountEmailCollision < StandardError; end
+
       def self.call(provider:, uid:, email:, groups: [], raw_info: {})
         new(provider: provider, uid: uid, email: email, groups: groups, raw_info: raw_info).call
       end
@@ -51,9 +56,28 @@ module Pwpush
           return [identity, false]
         end
 
-        user = User.find_by(email: email) || create_local_user!
+        user = find_existing_account_for_linking || create_local_user!
         created = ExternalIdentity.create!(user: user, provider: provider, uid: uid, raw_info: raw_info)
         [created, true]
+      end
+
+      # Fase 4 pentest finding: this used to be an unconditional `User.find_by(email: email)`,
+      # silently linking a brand new external identity (fully asserted by the directory/IdP,
+      # never verified against the local account it's about to take over) to any pre-existing
+      # local User with a matching email -- a real account-takeover path if the directory lets a
+      # user's own `mail`/email attribute be edited, or the IdP is compromised or misconfigured.
+      # Now opt-in, off by default: see the jit_link_existing_accounts_by_email migration.
+      #
+      # Raises rather than logging an AuthenticationEvent itself: #call wraps this in a
+      # transaction, so a write here would roll back right along with the raise. The caller
+      # (Users::LdapSessionsController/Users::SamlSessionsController) logs it, outside that
+      # transaction, in its rescue.
+      def find_existing_account_for_linking
+        existing = User.find_by(email: email)
+        return nil unless existing
+        return existing if AuthenticationSetting.current.jit_link_existing_accounts_by_email?
+
+        raise ExistingAccountEmailCollision, "#{email} already belongs to an existing account"
       end
 
       # No usable local password (SPEC-0001 §3.4 point 1) -- same approach Devise+OmniAuth apps

@@ -39,6 +39,17 @@ class SamlLoginTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Sign in with SSO"
   end
 
+  test "GET /users/auth/saml stashes the AuthnRequest ID in the session, for the callback to check" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_SAML_LOGIN_TEST_GEM_AVAILABLE
+    make_saml_ready!
+
+    get user_saml_session_path
+
+    assert_response :redirect
+    assert_match %r{\Ahttps://idp\.example\.org/sso}, response.location
+    assert session[:saml_request_id].present?
+  end
+
   test "GET /users/auth/saml fails gracefully without the ruby-saml gem, redirecting back with an alert" do
     skip "ruby-saml gem is installed; this test only covers the no-gem fallback path" if PWPUSH_SAML_LOGIN_TEST_GEM_AVAILABLE
     make_saml_ready!
@@ -60,6 +71,35 @@ class SamlLoginTest < ActionDispatch::IntegrationTest
 
     assert_response :redirect
     assert_equal "SAML sign-in failed.", flash[:alert]
+  end
+
+  # Fase 4 pentest finding, full stack -- same as the equivalent LDAP test in ldap_login_test.rb.
+  # Stubs SamlAuthenticator#process_response itself, not a real signed assertion: isolates this
+  # from ruby-saml/XML concerns, since it's Users::SamlSessionsController + JitProvisioner's own
+  # refusal being tested here.
+  test "logs a login_failure, not an account takeover, when the asserted email already belongs to an existing local account" do
+    skip "ruby-saml gem is not installed" unless PWPUSH_SAML_LOGIN_TEST_GEM_AVAILABLE
+    make_saml_ready!
+    existing = users(:luca)
+
+    fake_result = Pwpush::Identity::SamlAuthenticator::Result.success(
+      uid: "mallory@idp.example.org", email: existing.email, groups: [], raw_info: {}
+    )
+    fake_authenticator = Object.new
+    fake_authenticator.define_singleton_method(:process_response) { |*| fake_result }
+
+    assert_no_difference -> { User.count } do
+      assert_no_difference -> { ExternalIdentity.count } do
+        Pwpush::Identity::SamlAuthenticator.stub(:new, fake_authenticator) do
+          post user_saml_session_callback_path, params: {SAMLResponse: "whatever"}
+        end
+      end
+    end
+
+    assert_response :redirect
+    assert_equal "SAML sign-in failed.", flash[:alert]
+    assert_nil @controller.current_user
+    assert_equal 0, existing.external_identities.count
   end
 
   test "disable_logins blocks SAML login even when SAML is ready" do

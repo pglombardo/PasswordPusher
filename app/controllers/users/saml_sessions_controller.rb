@@ -17,10 +17,13 @@ class Users::SamlSessionsController < Devise::SessionsController
   # GET /users/auth/saml -- redirects the browser to the IdP to start SP-initiated login.
   def new
     setting = AuthenticationSetting.current
-    redirect_url = Pwpush::Identity::SamlAuthenticator.new(setting).authentication_request_url(callback_url)
+    authn_request = Pwpush::Identity::SamlAuthenticator.new(setting).authentication_request_url(callback_url)
 
-    if redirect_url
-      redirect_to redirect_url, allow_other_host: true
+    if authn_request
+      # Fase 4 pentest hardening: stashed here, checked in #create -- see
+      # SamlAuthenticator#process_response's expected_request_id comment for why.
+      session[:saml_request_id] = authn_request.uuid
+      redirect_to authn_request.url, allow_other_host: true
     else
       redirect_to new_user_session_path, alert: _("SAML login is not available right now.")
     end
@@ -29,7 +32,10 @@ class Users::SamlSessionsController < Devise::SessionsController
   # POST /users/auth/saml/callback
   def create
     setting = AuthenticationSetting.current
-    result = Pwpush::Identity::SamlAuthenticator.new(setting).process_response(params[:SAMLResponse], callback_url)
+    expected_request_id = session.delete(:saml_request_id)
+    result = Pwpush::Identity::SamlAuthenticator.new(setting).process_response(
+      params[:SAMLResponse], callback_url, expected_request_id: expected_request_id
+    )
 
     if result.success?
       sign_in_successful_result(result)
@@ -58,6 +64,18 @@ class Users::SamlSessionsController < Devise::SessionsController
 
     sign_in(provisioned.user, event: :authentication)
     redirect_to after_sign_in_path_for(provisioned.user)
+  rescue Pwpush::Identity::JitProvisioner::ExistingAccountEmailCollision
+    # Logged here, not inside JitProvisioner: that call runs in a transaction, which a raise
+    # from inside it rolls back -- an AuthenticationEvent written there would vanish with it.
+    # Same "don't tell the browser why" rule as #sign_in_failed_result below.
+    AuthenticationEvent.create!(
+      event: "login_failure", provider: "saml", uid: result.uid, ip: request.remote_ip,
+      user: User.find_by(email: result.email.to_s.downcase),
+      detail: "refused to link: #{result.email} already belongs to an existing local account, and " \
+        "jit_link_existing_accounts_by_email is off"
+    )
+    Pwpush::Metrics.increment(:authentication_events, labels: {event: "saml_login_failure", mfa: false})
+    redirect_to new_user_session_path, alert: _("SAML sign-in failed.")
   end
 
   # Same reasoning as Users::LdapSessionsController: the real error never reaches the end user.

@@ -39,6 +39,18 @@ class Users::LdapSessionsController < Devise::SessionsController
 
     sign_in(provisioned.user, event: :authentication)
     redirect_to after_sign_in_path_for(provisioned.user)
+  rescue Pwpush::Identity::JitProvisioner::ExistingAccountEmailCollision
+    # Logged here, not inside JitProvisioner: that call runs in a transaction, which a raise
+    # from inside it rolls back -- an AuthenticationEvent written there would vanish with it.
+    # Same "don't tell the browser why" rule as #sign_in_failed_result below.
+    AuthenticationEvent.create!(
+      event: "login_failure", provider: "ldap", uid: result.uid, ip: request.remote_ip,
+      user: User.find_by(email: result.email.to_s.downcase),
+      detail: "refused to link: #{result.email} already belongs to an existing local account, and " \
+        "jit_link_existing_accounts_by_email is off"
+    )
+    Pwpush::Metrics.increment(:authentication_events, labels: {event: "ldap_login_failure", mfa: false})
+    redirect_to new_user_session_path, alert: _("Invalid username or password.")
   end
 
   # The real error (result.error) is never shown to the end user -- it can reveal whether a

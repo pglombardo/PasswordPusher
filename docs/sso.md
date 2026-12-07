@@ -70,6 +70,17 @@ The first time someone signs in via LDAP or SAML, pwpush creates a local account
 - A group the user lost puts them out of the corresponding team -- **except** a membership an
   admin granted by hand (`source: manual`), which JIT sync never touches or removes.
 
+**Linking into a pre-existing local account by email is off by default.** If an LDAP/SAML login
+asserts an email with no `uid`/`provider` match yet, but that email already belongs to an
+existing local account, pwpush refuses the login (logged as a `login_failure` audit event) rather
+than silently signing in as that account. A directory that lets a user edit their own email
+attribute, or a compromised or misconfigured IdP, could otherwise use this to take over any
+pre-existing local account just by asserting its email.
+
+If you're migrating existing local accounts onto LDAP/SAML and want their first SSO login to pick
+up their existing account, turn on **"Link a new LDAP/SAML identity to an existing local account by
+matching email"** in `/admin/authentication` for that migration window, then turn it back off.
+
 ## Enforcing SSO (and the break-glass path)
 
 Turn on **Enforce SSO** at `/admin/authentication` to require LDAP/SAML for everyone except the
@@ -92,3 +103,18 @@ for LDAP). See `config/initializers/rack_attack.rb`.
 
 Every login attempt -- local, LDAP or SAML, success or failure -- and every configuration change
 is recorded in `AuthenticationEvent`, independent of the existing push-scoped `AuditLog`.
+
+## Hardening notes (from an internal pentest pass)
+
+A few things worth knowing if you're reviewing this yourself:
+
+- LDAP search filters are built with `Net::LDAP::Filter.equals` (which escapes the value), not
+  `.eq` (which net-ldap's own docs say does no escaping at all) -- the username from the login
+  form is untrusted input into an LDAP filter, same category of risk as SQL injection.
+- A captured, still-valid SAMLResponse cannot be replayed to open a second session: each
+  assertion's own ID is claimed once, in a cache keyed to its own validity window
+  (`SamlAuthenticator#claim_assertion_once!`). SP-initiated logins are additionally bound to the
+  specific AuthnRequest that started them, via the session.
+- See "Linking into a pre-existing local account by email is off by default" above --
+  the account-takeover risk that setting guards against was the one critical finding from this
+  pass.

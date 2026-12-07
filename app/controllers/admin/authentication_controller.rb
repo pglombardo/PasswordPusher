@@ -66,7 +66,7 @@ module Admin
         :ldap_base_dn, :ldap_uid_attribute, :ldap_email_attribute, :ldap_group_attribute, :ldap_group_base_dn,
         :saml_enabled, :saml_idp_metadata_url, :saml_sp_entity_id,
         :saml_attribute_email, :saml_attribute_name, :saml_attribute_groups,
-        :enforce_sso
+        :enforce_sso, :jit_link_existing_accounts_by_email
       )
     end
 

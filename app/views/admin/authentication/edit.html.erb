@@ -128,9 +128,19 @@
 
       <hr class="my-4">
 
-      <div class="form-check form-switch mb-4">
+      <div class="form-check form-switch mb-2">
         <%= f.check_box :enforce_sso, class: "form-check-input" %>
         <%= f.label :enforce_sso, _("Enforce SSO (hide local login except for the owner)"), class: "form-check-label" %>
+      </div>
+
+      <div class="form-check form-switch mb-4">
+        <%= f.check_box :jit_link_existing_accounts_by_email, class: "form-check-input" %>
+        <%= f.label :jit_link_existing_accounts_by_email,
+            _("Link a new LDAP/SAML identity to an existing local account by matching email"),
+            class: "form-check-label" %>
+        <p class="text-muted small mb-0">
+          <%= _("Off by default: a directory or IdP that lets an email address be reassigned could otherwise take over a pre-existing local account. Turn this on only temporarily, for a one-time migration of existing accounts onto LDAP/SAML, then turn it back off.") %>
+        </p>
       </div>
 
       <%= f.submit _("Save"), class: "btn btn-primary" %>
