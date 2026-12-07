@@ -2,7 +2,7 @@
 
 class PushesController < BaseController
   include SetPushAttributes
-  include AssignNotifyByEmail
+  include Pwpush::AssignNotifiableByEmailFields
   include LogEvents
 
   before_action :clear_flash_for_delivery_pages, only: %i[show preliminary], prepend: true

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Api::V2::PushesController < Api::V1::PushesController
-  include AssignNotifyByEmail
+  include Pwpush::AssignNotifiableByEmailFields
 
   before_action :force_json_format
 
