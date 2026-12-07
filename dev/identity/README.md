@@ -68,7 +68,7 @@ que já existia na PoC anterior (Authentik não tem um jeito trivial de
 provisionar Provider/Application via variável de ambiente nesta versão) —
 não é um problema de infra, é esperado.
 
-1. Abra http://localhost:9000/if/flow/initial-setup/ e crie o usuário `akadmin`.
+1. Abra http://localhost:9000/setup/ e crie o usuário `akadmin`.
 2. **Directory → Groups**: crie os grupos `xpto` e `qwerty` (espelhando os
    grupos LDAP, para o teste de SAML não depender do LDAP rodando também).
 3. **Directory → Users**: crie dois usuários de teste (ex. `alice-saml`,
