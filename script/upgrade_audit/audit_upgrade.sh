@@ -87,6 +87,11 @@ audit_docker_container() { # audit_docker_container <container_id>
     return
   fi
 
+  if ! timeout 10 docker exec "$cid" test -d /opt/PasswordPusher >/dev/null 2>&1; then
+    info "No /opt/PasswordPusher directory inside -- this matched the passwordpusher/pwpush name filter but isn't a Password Pusher app itself (likely a sidecar: db, cache, etc). Skipping app-level checks."
+    return
+  fi
+
   local ports volumes
   ports=$(docker inspect -f '{{range $p, $b := .NetworkSettings.Ports}}{{$p}} {{end}}' "$cid" 2>/dev/null)
   volumes=$(docker inspect -f '{{range .Mounts}}{{.Destination}}<-{{.Source}} {{end}}' "$cid" 2>/dev/null)

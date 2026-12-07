@@ -71,10 +71,17 @@ detect_os() {
 # credentials, and it is a read-only query (ActiveRecord::SchemaMigration), safe on a live app.
 rails_runner_migrations_snippet='puts ActiveRecord::Base.connection.migration_context.get_all_versions.sort.join(",")'
 
+# Looks like what the Rails snippet above actually prints: nothing, or digits joined by commas.
+# Some docker/podman versions put an "OCI runtime exec failed" message on STDOUT (not stderr)
+# when the binary doesn't exist in the target container, and some old app builds print a banner
+# instead of failing outright -- either way, that text must never be mistaken for real migration
+# data, so it's validated by shape before being trusted, not just by "is it non-empty".
+looks_like_migration_list() { [ -z "$1" ] || [[ "$1" =~ ^[0-9]+(,[0-9]+)*$ ]]; }
+
 get_migrations_docker() { # get_migrations_docker <container_id>
   local cid="$1" out
   out=$(timeout 45 docker exec "$cid" bin/rails runner "$rails_runner_migrations_snippet" 2>/dev/null)
-  if [ -n "$out" ]; then echo "$out"; return 0; fi
+  if [ -n "$out" ] && looks_like_migration_list "$out"; then echo "$out"; return 0; fi
 
   # Fallback: sqlite3 only, since that is the one adapter we can query without credentials.
   local db_url
@@ -82,8 +89,9 @@ get_migrations_docker() { # get_migrations_docker <container_id>
   case "$db_url" in
     sqlite3:*)
       local db_path="${db_url#sqlite3:}"
-      timeout 15 docker exec "$cid" sqlite3 "$db_path" \
-        "select group_concat(version) from schema_migrations;" 2>/dev/null
+      out=$(timeout 15 docker exec "$cid" sqlite3 "$db_path" \
+        "select group_concat(version) from schema_migrations;" 2>/dev/null)
+      looks_like_migration_list "$out" && echo "$out"
       ;;
   esac
 }
@@ -91,15 +99,17 @@ get_migrations_docker() { # get_migrations_docker <container_id>
 get_migrations_local() { # get_migrations_local <install_path>
   local root="$1" out
   out=$(cd "$root" && timeout 45 env RAILS_ENV=production bin/rails runner "$rails_runner_migrations_snippet" 2>/dev/null)
-  if [ -n "$out" ]; then echo "$out"; return 0; fi
+  if [ -n "$out" ] && looks_like_migration_list "$out"; then echo "$out"; return 0; fi
 
   local db_url=""
   [ -r "$root/.env.production" ] && db_url=$(grep -oE 'DATABASE_URL="[^"]*"' "$root/.env.production" | sed -E 's/.*="(.*)"/\1/')
   case "$db_url" in
     sqlite3:*)
       local db_path="$root/${db_url#sqlite3:}"
-      [ -r "$db_path" ] && command -v sqlite3 >/dev/null \
-        && sqlite3 "$db_path" "select group_concat(version) from schema_migrations;" 2>/dev/null
+      if [ -r "$db_path" ] && command -v sqlite3 >/dev/null; then
+        out=$(sqlite3 "$db_path" "select group_concat(version) from schema_migrations;" 2>/dev/null)
+        looks_like_migration_list "$out" && echo "$out"
+      fi
       ;;
   esac
 }

@@ -137,7 +137,7 @@ do_docker_migration() {
   local name="$TARGET"
   docker inspect "$name" >/dev/null 2>&1 || { echo "error: no container named '$name'." >&2; exit 1; }
 
-  local image status ports_raw volumes env_raw storage_src
+  local image status ports_raw mounts_raw env_raw storage_src
   image=$(docker inspect -f '{{.Config.Image}}' "$name")
   status=$(docker inspect -f '{{.State.Status}}' "$name")
   [ "$status" = "running" ] || { echo "error: container '$name' is not running; start it first so it can be inspected and health-checked." >&2; exit 1; }
@@ -146,7 +146,11 @@ do_docker_migration() {
   preflight_docker "$name"
   gate_on_findings
 
-  storage_src=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/opt/PasswordPusher/storage"}}{{.Source}}{{end}}{{end}}' "$name")
+  # ALL of the original container's mounts are re-applied to the new one, not just storage --
+  # branding overrides (custom.css, mail templates, ...) are common and must survive the upgrade
+  # too. One "Source\tDestination\tmode" triple per line.
+  mounts_raw=$(docker inspect -f '{{range .Mounts}}{{.Source}}{{"\t"}}{{.Destination}}{{"\t"}}{{if .RW}}rw{{else}}ro{{end}}{{"\n"}}{{end}}' "$name")
+  storage_src=$(echo "$mounts_raw" | awk -F'\t' '$2 == "/opt/PasswordPusher/storage" {print $1}')
   # {{if .HostIp}} avoids emitting a bare leading ":" when no host IP was bound -- some docker
   # versions reject "-p :8080:80" outright, whereas plain "8080:80" is always valid.
   ports_raw=$(docker inspect -f '{{range $p, $conf := .HostConfig.PortBindings}}{{range $conf}}-p {{if .HostIp}}{{.HostIp}}:{{end}}{{.HostPort}}:{{$p}} {{end}}{{end}}' "$name")
@@ -172,6 +176,8 @@ do_docker_migration() {
   echo "  Recreate:     stop/rename '$name' -> '${name}-preupgrade-$TS', run new '$name' from pwpush-fork:$TS"
   echo "  Network mode: $network_mode   Restart policy: ${restart_policy:-none}"
   echo "  Health check: http://localhost:$PORT/up"
+  echo "  Mounts carried over to the new container:"
+  echo "$mounts_raw" | awk -F'\t' 'NF{print "    "$1" -> "$2" ("$3")"}'
   [ -z "$storage_src" ] && warn "No /opt/PasswordPusher/storage mount found -- data may not survive this (see pre-flight above)."
 
   confirm "Proceed with backup?"
@@ -202,7 +208,15 @@ do_docker_migration() {
   docker rename "$name" "${name}-preupgrade-$TS"
 
   local run_args=(-d --name "$name" --network "$network_mode" --restart "${restart_policy:-no}")
-  if [ -n "$storage_src" ]; then run_args+=(-v "$storage_src:/opt/PasswordPusher/storage"); fi
+  local m_src m_dst m_mode
+  while IFS=$'\t' read -r m_src m_dst m_mode; do
+    [ -n "$m_dst" ] || continue
+    if [ "$m_mode" = "ro" ]; then
+      run_args+=(-v "$m_src:$m_dst:ro")
+    else
+      run_args+=(-v "$m_src:$m_dst")
+    fi
+  done <<< "$mounts_raw"
   # shellcheck disable=SC2206 # ports_raw is a trusted, script-built word list of -p flags
   run_args+=($ports_raw)
   local line
