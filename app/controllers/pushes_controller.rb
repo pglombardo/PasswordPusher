@@ -286,7 +286,7 @@ class PushesController < BaseController
 
     assign_notify_by_email_fields(@push, notify_emails_params)
 
-    if @push.valid_notify_email?
+    if @push.valid_notify_by_email?
       log_creation_email_send(@push)
       redirect_to preview_push_path(@push), notice: I18n._("Recipient(s) are added to the queue to be sent.")
     else

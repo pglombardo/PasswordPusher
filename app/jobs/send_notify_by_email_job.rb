@@ -17,7 +17,7 @@ class SendNotifyByEmailJob < ApplicationJob
 
     push = notify_by_email.assign_fields_to_push
 
-    unless push.valid_notify_email?
+    unless push.valid_notify_by_email?
       notify_by_email.update(status: :failed, error_message: push.errors.full_messages.join(". ") + ".", proceed_at: Time.current)
 
       return

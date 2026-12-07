@@ -13,7 +13,7 @@ module Pwpush
       has_many :notify_by_emails_audit_logs, -> { where(kind: :creation_email_send) }, class_name: "AuditLog", dependent: :destroy
       has_many :notify_by_emails, through: :notify_by_emails_audit_logs
 
-      validate :validate_notify_by_email, on: :create
+      validate -> { validate_notify_emails_to_fields(required: false) }, on: :create
 
       validate :notify_emails_to_for_update, on: :update
       validate :notify_emails_to_locale_for_update, on: :update
@@ -27,10 +27,10 @@ module Pwpush
       end
     end
 
-    def valid_notify_email?
+    def valid_notify_by_email?
       errors.clear
 
-      validate_notify_by_email(required: true)
+      validate_notify_emails_to_fields(required: true)
 
       errors.empty?
     end
@@ -50,7 +50,11 @@ module Pwpush
 
     private
 
-    def validate_notify_by_email(required: false)
+    # All validations for the notify_emails_to and notify_emails_to_locale attributes
+    #
+    # @param required [Boolean] true if the notify_emails_to attribute is required, false otherwise
+    # @return [nil]
+    def validate_notify_emails_to_fields(required:)
       validate_notify_emails_to_presence if required
 
       ActiveModel::Validations::InclusionValidator.new(

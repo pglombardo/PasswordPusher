@@ -7,163 +7,193 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     Settings.mail.smtp_address = "smtp.example.com"
 
     @push = pushes(:test_push)
-
     @user = @push.user
     @other_user = users(:luca)
-
-    @push.notify_emails_to = "test@example.com"
-    @push.notify_emails_to_locale = "fr"
   end
 
   teardown do
     Settings.reload!
   end
 
-  test "does not validate presence of notify_emails_to when validation_context is :create" do
+  test "notify_by_email_available? follows the mail setting" do
+    assert @push.notify_by_email_available?
+
+    Settings.mail.smtp_address = nil
+
+    assert_not @push.notify_by_email_available?
+  end
+
+  test "notify_by_email_allowed_for? is true for the owner of a saved push" do
+    assert @push.notify_by_email_allowed_for?(@user)
+  end
+
+  test "notify_by_email_allowed_for? is true for any signed-in user on a new push" do
     push = Push.new(kind: "text", payload: "test", user: @user)
-    push.notify_emails_to = nil
+
+    assert push.notify_by_email_allowed_for?(@other_user)
+  end
+
+  test "notify_by_email_allowed_for? is false for another user, a missing user, or a disabled feature" do
+    assert_not @push.notify_by_email_allowed_for?(@other_user)
+    assert_not @push.notify_by_email_allowed_for?(nil)
+
+    Settings.mail.smtp_address = nil
+
+    assert_not @push.notify_by_email_allowed_for?(@user)
+  end
+
+  test "create does not require recipient emails" do
+    push = Push.new(kind: "text", payload: "test", user: @user)
 
     assert push.valid?
+    assert_empty push.errors[:notify_emails_to]
   end
 
-  test "validates presence of notify_emails_to when validation_context is :notify_emails" do
-    @push.notify_emails_to = nil
+  test "create still rejects an invalid notification locale" do
+    push = new_push(emails: "test@example.com", locale: "invalid_locale")
 
-    assert_not @push.valid_notify_email?
-    assert_includes @push.errors[:notify_emails_to], "cannot be left blank"
+    assert_not push.valid?
+    assert_includes push.errors[:notify_emails_to_locale], "is not within the available options"
   end
 
-  # Test notify_emails_to_locale validation
-  test "accepts valid locale in notify_emails_to_locale" do
+  test "valid_notify_by_email? requires recipient emails and then clears that error" do
     @push.notify_emails_to_locale = "en"
 
-    assert @push.valid_notify_email?
+    assert_not @push.valid_notify_by_email?
+    assert_includes @push.errors[:notify_emails_to], "cannot be left blank"
+
+    @push.notify_emails_to = "test@example.com"
+
+    assert @push.valid_notify_by_email?
+    assert_empty @push.errors
   end
 
-  test "accepts empty locale in notify_emails_to_locale" do
+  test "valid_notify_by_email? accepts a blank locale and rejects an unknown one" do
+    @push.notify_emails_to = "test@example.com"
     @push.notify_emails_to_locale = ""
 
-    assert @push.valid_notify_email?
-  end
+    assert @push.valid_notify_by_email?
 
-  test "accepts blank notify_emails_to_locale" do
-    @push.notify_emails_to_locale = nil
-
-    assert @push.valid_notify_email?
-  end
-
-  test "rejects invalid locale in notify_emails_to_locale" do
     @push.notify_emails_to_locale = "invalid_locale"
 
-    assert_not @push.valid_notify_email?
+    assert_not @push.valid_notify_by_email?
     assert_includes @push.errors[:notify_emails_to_locale], "is not within the available options"
   end
 
-  # Test notify_by_email_availability validation
-  test "rejects email notification when feature is not enabled" do
-    Settings.mail.smtp_address = nil
+  test "valid_notify_by_email? rejects a badly formed recipient list" do
+    @push.notify_emails_to = "not-an-email"
 
-    assert_not @push.valid_notify_email?
+    assert_not @push.valid_notify_by_email?
+    assert @push.errors[:notify_emails_to].any? { |message| message.include?("invalid email") }
+  end
+
+  test "valid_notify_by_email? rejects recipients on an anonymous push" do
+    push = new_push(emails: "test@example.com", locale: "en", user: nil)
+
+    assert_not push.valid_notify_by_email?
+    assert_includes push.errors[:notify_emails_to], "are not allowed for pushes created by anonymous users"
+    assert_includes push.errors[:notify_emails_to_locale], "is not allowed for pushes created by anonymous users"
+  end
+
+  test "valid_notify_by_email? rejects recipients when the owner reached the daily limit" do
+    @push.notify_emails_to = "test@example.com"
+    @push.user.stub(:email_limit_reached?, true) do
+      assert_not @push.valid_notify_by_email?
+    end
+
+    assert_includes @push.errors[:base], "The maximum number of emails has been reached for today"
+  end
+
+  test "valid_notify_by_email? rejects recipients when the feature is disabled" do
+    Settings.mail.smtp_address = nil
+    @push.notify_emails_to = "test@example.com"
+    @push.notify_emails_to_locale = "fr"
+
+    assert_not @push.valid_notify_by_email?
     assert_includes @push.errors[:notify_emails_to], "are not available"
     assert_includes @push.errors[:notify_emails_to_locale], "is not available"
     assert_includes @push.errors[:base], "Notify by email feature is not enabled"
   end
 
-  # Test notify_by_email_limit validation
-  test "accepts up to 5 email recipients for a new push" do
-    push = Push.new(kind: "text", payload: "test", user: @user)
+  test "valid_notify_by_email? runs the host custom validation when the feature is enabled" do
+    push = Push.create!(kind: "text", payload: "secret", user: @user)
+    push.expire!
+    push.notify_emails_to = "test@example.com"
+    push.notify_emails_to_locale = "en"
 
-    emails = Array.new(5) { |i| "user#{i}@example.com" }.join(",")
-    push.notify_emails_to = emails
-
-    assert push.valid?
+    assert_not push.valid_notify_by_email?
+    assert_includes push.errors[:notify_emails_to], "are not available for expired pushes"
+    assert_includes push.errors[:notify_emails_to_locale], "is not available for expired pushes"
   end
 
-  test "rejects more than 5 email recipients for a new push" do
-    push = Push.new(kind: "text", payload: "test", user: @user)
+  test "valid_notify_by_email? allows up to five recipients and rejects a sixth" do
+    push = new_push(emails: emails(5))
+    assert push.valid_notify_by_email?
 
-    emails = Array.new(6) { |i| "user#{i}@example.com" }.join(",")
-    push.notify_emails_to = emails
+    push.notify_emails_to = emails(6)
 
-    refute push.valid_notify_email?
+    assert_not push.valid_notify_by_email?
     assert_includes push.errors[:notify_emails_to], "contains more than 5 email(s)"
   end
 
-  test "accepts emails within remaining limit for existing push with previous notifications" do
-    notify_by_email = notify_by_emails(:one)
+  test "valid_notify_by_email? counts recipients already sent for this push" do
+    assert_equal 1, @push.notify_by_emails.sum(&:recipients_count)
 
-    assert_equal 1, notify_by_email.recipients_count
+    @push.notify_emails_to = emails(4)
+    assert @push.valid_notify_by_email?
 
-    emails = Array.new(4) { |i| "user#{i}@example.com" }.join(",")
-    @push.notify_emails_to = emails
+    @push.notify_emails_to = emails(5)
 
-    assert @push.valid_notify_email?
-  end
-
-  test "rejects emails when remaining limit is exceeded for a new push with previous notifications" do
-    notify_by_email = notify_by_emails(:one)
-
-    assert_equal 1, notify_by_email.recipients_count
-
-    emails = Array.new(5) { |i| "user#{i}@example.com" }.join(",")
-    @push.notify_emails_to = emails
-
-    assert_not @push.valid_notify_email?
+    assert_not @push.valid_notify_by_email?
     assert_includes @push.errors[:base], "You can notify up to 5 email(s) and you have already sent emails to 1 recipients"
   end
 
-  test "rejects email notification for an expired push" do
-    @push.notify_emails_to = nil
-    @push.notify_emails_to_locale = nil
-    @push.expire!
-    @push.notify_emails_to = "test@example.com"
-    @push.notify_emails_to_locale = "en"
+  test "valid_notify_by_email? skips the per-push cap when asked" do
+    @push.notify_emails_to = emails(5)
+    @push.notify_by_email_skip_limit_validation = true
 
-    assert_not @push.valid_notify_email?
-    assert_includes @push.errors[:notify_emails_to], "are not available for expired pushes"
-    assert_includes @push.errors[:notify_emails_to_locale], "is not available for expired pushes"
+    assert @push.valid_notify_by_email?
   end
 
-  # Test associations
-  test "has_many notify_by_emails_audit_logs returns audit logs with creation_email_send kind" do
+  test "an existing push can be saved until a notification field changes" do
+    push = Push.create!(kind: "text", payload: "secret", user: @user)
+
+    assert push.valid?
+
+    push.notify_emails_to = "second@example.com"
+    assert_not push.valid?
+    assert_includes push.errors[:notify_emails_to], "cannot be updated"
+
+    push.restore_notify_emails_to!
+    push.notify_emails_to_locale = "fr"
+
+    assert_not push.valid?
+    assert_includes push.errors[:notify_emails_to_locale], "cannot be updated"
+  end
+
+  test "notify_by_emails comes from creation_email_send audit logs" do
     assert @push.notify_by_emails_audit_logs.exists?
-    assert @push.notify_by_emails_audit_logs.all? { |log| log.creation_email_send? }
-  end
-
-  test "has_many notify_by_emails through audit logs" do
+    assert @push.notify_by_emails_audit_logs.all?(&:creation_email_send?)
     assert_equal 1, @push.notify_by_emails.count
-    assert @push.notify_by_emails.first.is_a?(NotifyByEmail)
+    assert_instance_of NotifyByEmail, @push.notify_by_emails.first
   end
 
-  # Test multiple_emails validator integration
-  test "rejects invalid email format in notify_emails_to" do
-    @push.notify_emails_to = "invalid-email-format"
-
-    assert_not @push.valid_notify_email?
-    assert @push.errors[:notify_emails_to].any? { |m| m.include?("invalid email") }
+  test "human attribute names for the notification fields" do
+    assert_equal "Recipient emails", Push.human_attribute_name(:notify_emails_to)
+    assert_equal "Notification language", Push.human_attribute_name(:notify_emails_to_locale)
+    assert_equal "Url token", Push.human_attribute_name(:url_token)
   end
 
-  test "notify_emails_to is accessible" do
-    @push.notify_emails_to = "test@example.com"
-    assert_equal "test@example.com", @push.notify_emails_to
+  private
+
+  def new_push(emails:, locale: "en", user: @user)
+    push = Push.new(kind: "text", payload: "test", user: user)
+    push.notify_emails_to = emails
+    push.notify_emails_to_locale = locale
+    push
   end
 
-  test "notify_emails_to_locale is accessible" do
-    @push.notify_emails_to_locale = "fr"
-    assert_equal "fr", @push.notify_emails_to_locale
-  end
-
-  test "rejects updating notify_emails_to after it has been stored" do
-    @push.notify_emails_to = "second@example.com"
-
-    assert_not @push.valid?
-    assert_includes @push.errors[:notify_emails_to], "cannot be updated"
-  end
-
-  test "rejects updating notify_emails_to_locale after it has been stored" do
-    @push.notify_emails_to_locale = "fr"
-
-    assert_not @push.valid?
-    assert_includes @push.errors[:notify_emails_to_locale], "cannot be updated"
+  def emails(count)
+    Array.new(count) { |index| "user#{index}@example.com" }.join(",")
   end
 end
