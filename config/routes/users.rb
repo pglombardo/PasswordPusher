@@ -25,6 +25,13 @@ devise_scope :user do
   get "users/auth/saml", to: "users/saml_sessions#new", as: :user_saml_session
   post "users/auth/saml/callback", to: "users/saml_sessions#create", as: :user_saml_session_callback
 
+  # Fase 5: generic OIDC login -- same "plain controller, not omniauth" reasoning, see
+  # lib/pwpush/identity/oidc_authenticator.rb. GET callback (not POST, unlike SAML's
+  # form-POST ACS binding): the OIDC Authorization Code flow returns code/state via a plain
+  # redirect with query params.
+  get "users/auth/oidc", to: "users/oidc_sessions#new", as: :user_oidc_session
+  get "users/auth/oidc/callback", to: "users/oidc_sessions#create", as: :user_oidc_session_callback
+
   # Fase 5: SAML Single Logout (SLO). SP-initiated SLO itself piggybacks on the existing
   # destroy_user_session_path (DELETE /users/sign_out, overridden in Users::SessionsController) --
   # this route only handles what comes back from the IdP: either its reply to that LogoutRequest,

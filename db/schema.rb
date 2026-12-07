@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_200000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -82,6 +82,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_190000) do
     t.string "ldap_host"
     t.integer "ldap_port", default: 389
     t.string "ldap_uid_attribute", default: "uid"
+    t.string "oidc_attribute_email", default: "email"
+    t.string "oidc_attribute_groups", default: "groups"
+    t.string "oidc_authorization_endpoint"
+    t.string "oidc_client_id"
+    t.text "oidc_client_secret"
+    t.boolean "oidc_enabled", default: false, null: false
+    t.string "oidc_issuer"
+    t.string "oidc_jwks_uri"
+    t.string "oidc_token_endpoint"
     t.string "saml_attribute_email", default: "email"
     t.string "saml_attribute_groups", default: "groups"
     t.string "saml_attribute_name", default: "name"

@@ -1,15 +1,15 @@
-# LDAP, SAML (SSO) and Teams/RBAC
+# LDAP, SAML (SSO), OIDC and Teams/RBAC
 
 This covers the identity features added on top of upstream Password Pusher by this fork:
-LDAP login, SAML (SSO) login, Teams, and role-based access control (RBAC). Full product and
-technical rationale lives in [SPEC-0001](specs/0001-ldap-saml-sso-rbac.md); this page is the
-admin-facing how-to.
+LDAP login, SAML (SSO) login, generic OIDC login, Teams, and role-based access control (RBAC).
+Full product and technical rationale lives in [SPEC-0001](specs/0001-ldap-saml-sso-rbac.md); this
+page is the admin-facing how-to.
 
-> **Status:** this is new, unreleased functionality. As of this writing it has never been run
-> against a real Ruby process in this fork's development environment (see the environment notes
-> in SPEC-0001's Fase 1-3 sections) -- `net-ldap` and `ruby-saml` still need to be added via
-> `bundle add` before LDAP or SAML login can work at all. Teams/RBAC (Fase 1) do not depend on
-> either gem.
+> **Status:** unreleased, but implemented and validated for real -- against a real OpenLDAP
+> server, a real Authentik instance (SAML) and real signed fixtures (SAML/OIDC), not just unit
+> tests against stubs. `net-ldap`, `ruby-saml` and `jwt` are real `Gemfile`/`Gemfile.lock`
+> dependencies. See `docs/specs/0001-ldap-saml-sso-rbac.md`'s Fase 1-5 sections for what's been
+> validated how. Multi-IdP and SCIM provisioning (Fase 5) are not implemented yet.
 
 ## Teams and roles
 
@@ -21,7 +21,7 @@ Roles:
 
 | Role | Scope | Can |
 |---|---|---|
-| `owner` | Instance | Everything. The only role that can sign in locally when `enforce_sso` is on. Configures LDAP/SAML/Teams. |
+| `owner` | Instance | Everything. The only role that can sign in locally when `enforce_sso` is on. Configures LDAP/SAML/OIDC/Teams. |
 | `admin` | Instance or Team | Manages users/pushes within their scope. |
 | `member` | Team | Creates, views and expires their own pushes. |
 | `auditor` | Instance or Team | Read-only: sees push metadata and audit logs, never the decrypted payload. |
@@ -70,9 +70,34 @@ browser's local session when the IdP calls back.
 If the IdP's metadata has no SLO endpoint, signing out still works -- it just only clears the
 local session, same as before SLO existed.
 
+## Generic OIDC login
+
+1. At `/admin/authentication`, enable OIDC and fill in the **issuer** (your provider's base URL
+   -- its `/.well-known/openid-configuration` must serve a discovery document), **client ID**
+   and **client secret**. The page shows the redirect URI to register with the provider.
+2. Save, then click **Fetch OIDC discovery document**. This parses the issuer's discovery JSON
+   (Ruby/Rails stdlib only, no extra gem) to pull the authorization/token endpoints and the JWKS
+   URI -- and refuses to proceed if the document's own `issuer` claim doesn't match the one
+   configured (required by the OIDC spec itself, to rule out a mix-up pointing this client at a
+   different authorization server). Re-run this if the provider rotates its endpoints.
+3. Once fetched, the login page shows a "Sign in with OIDC" button.
+
+This is a hand-rolled Authorization Code flow against the real `jwt` gem (ID token signature
+verification via the provider's JWKS, cached for an hour) and Ruby's `Net::HTTP` -- not
+`omniauth`/`omniauth_openid_connect`, same reasoning as SAML (see
+`lib/pwpush/identity/saml_authenticator.rb`'s header comment): a gem that must already be loaded
+when Devise sets up its modules would crash every page, not just OIDC login, if it's ever
+missing from a deploy. Every login round-trip checks `state` (CSRF, no exceptions -- unlike
+SAML's AuthnRequest-ID check, OIDC's `state` is always required here, since there is no
+IdP-initiated flow to accommodate), the ID token's signature, issuer, audience, expiry, and
+`nonce` (replay protection, asserted inside the signed token so it can't be stripped in transit).
+
+There is no Single Logout/RP-initiated-logout equivalent for OIDC yet (unlike SAML's SLO,
+above) -- signing out an OIDC user only clears the local session.
+
 ## Just-in-time (JIT) provisioning and group mapping
 
-The first time someone signs in via LDAP or SAML, pwpush creates a local account automatically
+The first time someone signs in via LDAP, SAML or OIDC, pwpush creates a local account automatically
 (no password usable for local login). On every login, group membership is re-synced:
 
 - An external group mapped via `/admin/teams`'s group mappings puts the user in that team with
@@ -81,20 +106,20 @@ The first time someone signs in via LDAP or SAML, pwpush creates a local account
 - A group the user lost puts them out of the corresponding team -- **except** a membership an
   admin granted by hand (`source: manual`), which JIT sync never touches or removes.
 
-**Linking into a pre-existing local account by email is off by default.** If an LDAP/SAML login
+**Linking into a pre-existing local account by email is off by default.** If an LDAP/SAML/OIDC login
 asserts an email with no `uid`/`provider` match yet, but that email already belongs to an
 existing local account, pwpush refuses the login (logged as a `login_failure` audit event) rather
 than silently signing in as that account. A directory that lets a user edit their own email
 attribute, or a compromised or misconfigured IdP, could otherwise use this to take over any
 pre-existing local account just by asserting its email.
 
-If you're migrating existing local accounts onto LDAP/SAML and want their first SSO login to pick
-up their existing account, turn on **"Link a new LDAP/SAML identity to an existing local account by
+If you're migrating existing local accounts onto LDAP/SAML/OIDC and want their first SSO login to
+pick up their existing account, turn on **"Link a new LDAP/SAML identity to an existing local account by
 matching email"** in `/admin/authentication` for that migration window, then turn it back off.
 
 ## Enforcing SSO (and the break-glass path)
 
-Turn on **Enforce SSO** at `/admin/authentication` to require LDAP/SAML for everyone except the
+Turn on **Enforce SSO** at `/admin/authentication` to require LDAP/SAML/OIDC for everyone except the
 instance owner. This is deliberately **not** an absolute lock: the owner can always reach a
 local-password sign-in, behind a "Instance owner emergency sign-in" disclosure on the login page,
 so a misconfigured or unreachable IdP can never lock every admin out. The check happens before
@@ -112,7 +137,7 @@ for LDAP). See `config/initializers/rack_attack.rb`.
 
 ## Audit log
 
-Every login attempt -- local, LDAP or SAML, success or failure -- and every configuration change
+Every login attempt -- local, LDAP, SAML or OIDC, success or failure -- and every configuration change
 is recorded in `AuthenticationEvent`, independent of the existing push-scoped `AuditLog`.
 
 ## Hardening notes (from an internal pentest pass)

@@ -7,7 +7,7 @@ class AuthenticationEvent < ApplicationRecord
   EVENTS = %w[login_success login_failure jit_provision membership_sync config_change logout logout_response].freeze
   # "local" (Fase 4): enforce_sso can block a local-password sign-in before LDAP/SAML is ever
   # involved -- see Users::SessionsController#reject_if_sso_enforced_and_not_owner!.
-  PROVIDERS = %w[ldap saml local].freeze
+  PROVIDERS = %w[ldap saml oidc local].freeze
 
   belongs_to :user, optional: true
 

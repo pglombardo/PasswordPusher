@@ -7,12 +7,15 @@ class ExternalIdentityTest < ActiveSupport::TestCase
     @user = users(:luca)
   end
 
-  test "provider must be ldap or saml" do
-    identity = ExternalIdentity.new(user: @user, provider: "oidc", uid: "whatever")
+  test "provider must be ldap, saml or oidc" do
+    identity = ExternalIdentity.new(user: @user, provider: "not-a-real-provider", uid: "whatever")
     assert_not identity.valid?
     assert_includes identity.errors[:provider], "is not within the available options"
 
     identity.provider = "saml"
+    assert identity.valid?
+
+    identity.provider = "oidc"
     assert identity.valid?
   end
 

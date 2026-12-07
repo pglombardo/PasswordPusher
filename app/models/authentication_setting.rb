@@ -8,6 +8,7 @@ class AuthenticationSetting < ApplicationRecord
   ENCRYPTIONS = %w[plain simple_tls starttls].freeze
 
   encrypts :ldap_bind_password
+  encrypts :oidc_client_secret
 
   validates :ldap_encryption, inclusion: {in: ENCRYPTIONS}
   validates :ldap_host, :ldap_base_dn, :ldap_bind_dn, :ldap_bind_password, :ldap_uid_attribute,
@@ -18,6 +19,11 @@ class AuthenticationSetting < ApplicationRecord
   # Pwpush::Identity::SamlMetadataFetcher), not typed in directly -- so they can't be required
   # up front the way the other SAML fields are: enabling SAML before ever fetching metadata is a
   # normal, if incomplete, intermediate state, not an invalid one.
+
+  validates :oidc_issuer, :oidc_client_id, :oidc_client_secret, presence: true, if: :oidc_enabled?
+  # oidc_authorization_endpoint/oidc_token_endpoint/oidc_jwks_uri are populated by fetching
+  # oidc_issuer's discovery document (Pwpush::Identity::OidcDiscoveryFetcher), same reasoning as
+  # the SAML fields above.
 
   validate :only_one_record_allowed, on: :create
 
@@ -41,6 +47,14 @@ class AuthenticationSetting < ApplicationRecord
   # the IdP-side round trip and clears the local session only.
   def saml_slo_ready?
     saml_ready? && saml_idp_slo_url.present?
+  end
+
+  # Fase 5: generic OIDC. oidc_enabled? alone isn't enough either, same reasoning as saml_ready?
+  # -- the admin also needs to have fetched the issuer's discovery document at least once (see
+  # Pwpush::Identity::OidcDiscoveryFetcher) so the three endpoint columns are populated.
+  def oidc_ready?
+    oidc_enabled? && oidc_client_id.present? && oidc_client_secret.present? &&
+      oidc_authorization_endpoint.present? && oidc_token_endpoint.present? && oidc_jwks_uri.present?
   end
 
   private

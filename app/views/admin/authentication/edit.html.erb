@@ -135,6 +135,57 @@
 
       <hr class="my-4">
 
+      <div class="form-check form-switch mb-4">
+        <%= f.check_box :oidc_enabled, class: "form-check-input" %>
+        <%= f.label :oidc_enabled, _("Enable generic OIDC login"), class: "form-check-label" %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <label class="form-label"><%= _("Redirect URI") %></label>
+          <p class="text-muted small mb-1"><%= _("Give this to your OIDC provider when registering the application:") %></p>
+          <code class="d-block"><%= user_oidc_session_callback_url %></code>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :oidc_issuer, _("Issuer"), class: "form-label" %>
+        <%= f.text_field :oidc_issuer, class: "form-control", placeholder: "https://accounts.example.org/application/o/pwpush/" %>
+        <div class="form-text"><%= _("The base issuer URL -- its %{path} must serve the OIDC discovery document.") % {path: "/.well-known/openid-configuration"} %></div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :oidc_client_id, _("Client ID"), class: "form-label" %>
+        <%= f.text_field :oidc_client_id, class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :oidc_client_secret, _("Client secret"), class: "form-label" %>
+        <%= f.password_field :oidc_client_secret, class: "form-control", value: "", autocomplete: "new-password" %>
+        <div class="form-text"><%= _("Leave blank to keep the current secret.") %></div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <%= f.label :oidc_attribute_email, _("Email claim"), class: "form-label" %>
+          <%= f.text_field :oidc_attribute_email, class: "form-control" %>
+        </div>
+        <div class="col-md-6">
+          <%= f.label :oidc_attribute_groups, _("Groups claim"), class: "form-label" %>
+          <%= f.text_field :oidc_attribute_groups, class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <% if @setting.oidc_authorization_endpoint.present? %>
+          <p class="text-success small mb-0">✓ <%= _("Discovery document fetched: authorization/token endpoints and JWKS URI are set.") %></p>
+        <% else %>
+          <p class="text-muted small mb-0"><%= _("Discovery document not fetched yet -- save the issuer above, then fetch it.") %></p>
+        <% end %>
+      </div>
+
+      <hr class="my-4">
+
       <div class="form-check form-switch mb-2">
         <%= f.check_box :enforce_sso, class: "form-check-input" %>
         <%= f.label :enforce_sso, _("Enforce SSO (hide local login except for the owner)"), class: "form-check-label" %>
@@ -157,6 +208,8 @@
       <%= button_to _("Test LDAP bind"), test_ldap_bind_admin_authentication_path,
           method: :post, class: "btn btn-outline-secondary" %>
       <%= button_to _("Fetch IdP metadata"), fetch_saml_metadata_admin_authentication_path,
+          method: :post, class: "btn btn-outline-secondary" %>
+      <%= button_to _("Fetch OIDC discovery document"), fetch_oidc_discovery_admin_authentication_path,
           method: :post, class: "btn btn-outline-secondary" %>
     </div>
     <p class="text-muted small mt-2"><%= _("Both test against the settings currently saved above, not any unsaved edits.") %></p>

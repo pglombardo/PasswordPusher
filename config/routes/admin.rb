@@ -14,6 +14,7 @@ authenticated :user, lambda { |u| u.admin? } do
     resource :authentication, only: [:edit, :update], controller: "authentication" do
       post :test_ldap_bind
       post :fetch_saml_metadata
+      post :fetch_oidc_discovery
     end
 
     resource :custom_css, only: [:edit, :update], controller: "custom_css"

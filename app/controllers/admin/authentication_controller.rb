@@ -16,7 +16,7 @@ module Admin
           event: "config_change",
           provider: "ldap",
           user: current_user,
-          detail: "Settings updated (ldap_enabled: #{@setting.ldap_enabled?}, saml_enabled: #{@setting.saml_enabled?})"
+          detail: "Settings updated (ldap_enabled: #{@setting.ldap_enabled?}, saml_enabled: #{@setting.saml_enabled?}, oidc_enabled: #{@setting.oidc_enabled?})"
         )
         redirect_to edit_admin_authentication_path, notice: _("Authentication settings have been updated.")
       else
@@ -54,6 +54,24 @@ module Admin
       end
     end
 
+    # Fetches oidc_issuer's `.well-known/openid-configuration` (the already-saved value, same
+    # reasoning as #fetch_saml_metadata) and stores the three endpoint URLs it needs.
+    def fetch_oidc_discovery
+      setting = AuthenticationSetting.current
+      result = Pwpush::Identity::OidcDiscoveryFetcher.fetch(setting.oidc_issuer)
+
+      if result.success?
+        setting.update!(
+          oidc_authorization_endpoint: result.authorization_endpoint,
+          oidc_token_endpoint: result.token_endpoint,
+          oidc_jwks_uri: result.jwks_uri
+        )
+        redirect_to edit_admin_authentication_path, notice: _("OIDC discovery document fetched successfully.")
+      else
+        redirect_to edit_admin_authentication_path, alert: _("Could not fetch OIDC discovery document: %{error}") % {error: result.error}
+      end
+    end
+
     private
 
     def require_owner
@@ -66,15 +84,19 @@ module Admin
         :ldap_base_dn, :ldap_uid_attribute, :ldap_email_attribute, :ldap_group_attribute, :ldap_group_base_dn,
         :saml_enabled, :saml_idp_metadata_url, :saml_sp_entity_id,
         :saml_attribute_email, :saml_attribute_name, :saml_attribute_groups,
+        :oidc_enabled, :oidc_issuer, :oidc_client_id, :oidc_client_secret,
+        :oidc_attribute_email, :oidc_attribute_groups,
         :enforce_sso, :jit_link_existing_accounts_by_email
       )
     end
 
-    # A blank bind_password in the submitted form means "leave it as-is", not "clear it" -- the
-    # field is never pre-filled with the real (decrypted) secret for an existing setting.
+    # A blank bind_password/client_secret in the submitted form means "leave it as-is", not
+    # "clear it" -- neither field is ever pre-filled with the real (decrypted) secret for an
+    # existing setting.
     def setting_params_keeping_blank_password
       attrs = setting_params
       attrs = attrs.except(:ldap_bind_password) if attrs[:ldap_bind_password].blank?
+      attrs = attrs.except(:oidc_client_secret) if attrs[:oidc_client_secret].blank?
       attrs
     end
   end

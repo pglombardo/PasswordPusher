@@ -592,10 +592,25 @@ Nenhum achado crítico restante.
   -- a verificação de assinatura dessas classes só roda se `Signature` vier nos GET params, o que
   não é o caso aqui (binding redirect não-assinado, o cenário mais comum), então o round-trip
   inteiro roda com as classes de verdade. Suíte completa seguiu limpa (0 regressões).
+- ✅ **OIDC genérico.** `Pwpush::Identity::OidcDiscoveryFetcher` busca o discovery document do
+  issuer (`{issuer}/.well-known/openid-configuration`), validando que o `issuer` retornado bate
+  com o configurado (exigência do próprio spec OIDC, não uma checagem extra inventada aqui --
+  evita um mix-up attack apontando o client pra outro authorization server). `OidcAuthenticator`
+  implementa Authorization Code flow na mão (não via `omniauth`/`omniauth_openid_connect`, mesma
+  razão de `saml_authenticator.rb`: não travar toda página se o gem faltar) usando a gem real
+  `jwt` (dependência explícita nova no Gemfile) pra verificar a assinatura do ID token via JWKS
+  do IdP (RS256, `kid`-based, cacheado 1h em `Rails.cache`), mais `iss`/`aud`/`exp`/`nonce`. Ao
+  contrário do AuthnRequest-ID do SAML (pode ser nulo, pra acomodar fluxo IdP-initiated), o
+  `state` do OIDC aqui é sempre obrigatório -- não existe fluxo IdP-initiated em OIDC pra
+  acomodar. Validado de ponta a ponta com um keypair RSA real gerado no próprio teste e um ID
+  token assinado de verdade com a gem `jwt` (não precisa de fixture externa, diferente do SAML) --
+  cobrindo assinatura inválida, `aud` errado, token expirado e replay de `nonce`, todos rejeitados
+  de verdade. `JitProvisioner`/`ExternalIdentity`/`AuthenticationEvent` ganharam `"oidc"` como
+  provider válido. Suíte completa seguiu limpa (0 regressões).
 - ❌ SCIM provisioning (de-provisioning automático sem esperar o próximo login).
-- ❌ OIDC genérico reaproveitando a mesma camada `JitProvisioner` (hand-rolled, não via
-  `omniauth` -- mesma razão de `saml_authenticator.rb`: não travar toda página se o gem faltar).
 - ❌ Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
+- Deliberadamente fora de escopo por agora: RP-Initiated Logout pro OIDC (equivalente ao SLO do
+  SAML) -- não estava na lista original de 4 itens da Fase 5, então não foi adicionado.
 
 Diferente das Fases 1–4, esta não tem escopo/duração fechados no roadmap original ("sem data
 fixa") — é uma lista de extensões pós-GA, não um próximo passo obrigatório. Teve seu início
