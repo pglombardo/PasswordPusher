@@ -1,0 +1,451 @@
+# SPEC-0001 — Identidade Corporativa: LDAP, SAML/SSO, Segmentação por Grupos e RBAC
+
+| | |
+|---|---|
+| Status | Draft |
+| Repositório | `leaoereno/PasswordPusher` (fork de `pglombardo/PasswordPusher`) |
+| Base de código analisada | `master` @ `4206bb81` |
+| Autor | Rafael Ereno + Claude |
+| Data | 2026-12-07 |
+
+## 0. Resumo executivo
+
+O PasswordPusher (pwpush) OSS hoje é **mono-tenant e binário em permissões**: existe apenas
+`User#admin` (`true`/`false`), autenticação local via Devise (e-mail/senha + TOTP opcional), e
+`Push#user_id` isola os pushes por usuário — mas não existe conceito de **equipe**, **grupo** ou
+**papel (role)** além de "admin" e "usuário comum". Não há nenhuma integração de federação de
+identidade (`Gemfile` não traz `omniauth`, `omniauth-saml`, `net-ldap` ou qualquer gem de SSO).
+
+Esta spec cobre três capacidades que, juntas, viram o pwpush "enterprise-ready":
+
+1. **Federação de identidade**: login via **LDAP** (bind direto) e **SAML 2.0** (SSO), mantendo
+   o login local do Devise como fallback configurável.
+2. **Segmentação de usuários**: introdução de **Teams** (equipes/organizações internas) como
+   unidade de agrupamento, com usuários podendo pertencer a uma ou mais teams.
+3. **RBAC**: papéis (`owner`, `admin`, `member`, `auditor`) aplicados tanto globalmente (instância)
+   quanto por team, substituindo o booleano `admin` por uma matriz de permissões auditável.
+
+Isso evolui diretamente a PoC já validada (`passwordpusher-poc-backup-*`, Authentik + Traefik
+forward-auth, "Opção 4") — lá, o Authentik fazia o gate de acesso *na frente* do pwpush via proxy
+reverso, e o próprio pwpush só garantia isolamento por `user_id`. Esta spec move parte dessa
+responsabilidade **para dentro do pwpush**: LDAP/SAML nativos, grupos reais, e papéis granulares,
+reduzindo a dependência de um IdP externo ficar na borda e permitindo que instâncias sem Authentik
+também tenham SSO.
+
+## 1. Problema e objetivos
+
+### 1.1 Problema atual
+
+- Login local (e-mail/senha) não escala para empresas com diretório corporativo (AD/LDAP) ou IdP
+  SAML (Okta, Azure AD, Authentik, Keycloak, OneLogin).
+- Todo usuário não-admin tem exatamente os mesmos privilégios — não há "admin só da minha equipe",
+  "auditor read-only", nem delegação.
+- Não há agrupamento de usuários/pushes por equipe dentro da própria aplicação — só é possível
+  simular isso com múltiplas instâncias ou com um proxy externo (como a PoC Authentik fazia).
+- Provisionamento é 100% manual (`admin` promovido via `PATCH /admin/users/:id/promote`); não há
+  de-provisionamento automático quando alguém saí do diretório corporativo (risco de offboarding,
+  já levantado na PoC: "comportamento destrutivo de exclusão de conta").
+
+### 1.2 Objetivos (produto)
+
+1. Permitir login via **LDAP** (Active Directory, OpenLDAP, FreeIPA) e **SAML 2.0** (qualquer IdP
+   padrão) sem precisar de proxy externo.
+2. Mapear grupos do diretório (`memberOf` no LDAP, atributo de grupo no assertion SAML) para
+   **Teams** e **Roles** dentro do pwpush — *just-in-time provisioning*.
+3. Permitir múltiplas equipes dentro da mesma instância, com isolamento de pushes por equipe
+   (equivalente ao que a PoC já provou com Authentik, mas nativo).
+4. Introduzir RBAC com no mínimo 4 papéis (ver §3.3), configurável por instância e por team.
+5. Manter 100% de compatibilidade com instalações single-tenant existentes (upgrade transparente).
+6. Preservar o fluxo de API por token (`/api/*`), que **não** deve exigir sessão SSO — comportamento
+   já validado na PoC e que deve continuar funcionando igual.
+
+### 1.3 Não-objetivos (fora do escopo desta spec)
+
+- SCIM provisioning completo (fica como extensão de Fase 5, ver §6).
+- Multi-tenancy com isolamento de banco de dados por cliente (é "teams" dentro de uma instância,
+  não "uma instância por cliente").
+- Suporte a OAuth2/OIDC genérico — pode reaproveitar a mesma infraestrutura `omniauth` depois, mas
+  não é pedido explícito nesta spec (ver §7, riscos/decisões).
+- Substituir o Devise por outra stack de auth — construímos **sobre** o Devise existente.
+
+## 2. Personas e histórias de usuário
+
+| Persona | Necessidade |
+|---|---|
+| **Admin de TI / IdM** | Conectar o pwpush ao AD/LDAP corporativo ou ao IdP SAML da empresa sem editar código, só config. |
+| **Admin de equipe** | Ver e gerenciar só os usuários e pushes da própria equipe, sem acesso a outras equipes. |
+| **Usuário comum** | Logar com a conta corporativa (SSO), criar pushes, ver só os próprios e os da equipe se permitido. |
+| **Auditor / Segurança** | Papel read-only para auditar pushes/acessos sem poder criar, editar ou apagar nada. |
+| **Integração / CI** | Continuar usando API token sem nenhuma mudança — SSO não deve afetar `/api/*`. |
+
+Histórias-chave:
+
+- *Como admin de TI*, quero apontar o pwpush para o LDAP da empresa (host, bind DN, base DN) e ter
+  os usuários logando com a conta de domínio, sem cadastro manual.
+- *Como admin de TI*, quero configurar um IdP SAML (metadata URL/XML) e ter "Login com SSO" na tela
+  de login, com fallback para login local se o SAML cair.
+- *Como admin de equipe*, quero que todo usuário que entra no grupo LDAP `pwpush-xpto` apareça
+  automaticamente na Team "XPTO" com papel `member`, sem eu precisar convidar manualmente.
+- *Como auditor*, quero ver todos os pushes criados na minha equipe (metadata, não o conteúdo
+  descriptografado) sem poder revogar nem apagar nada.
+- *Como usuário de API/CI*, meu token continua funcionando exatamente como hoje, mesmo com SSO
+  obrigatório ligado para a UI.
+
+## 3. Especificação funcional
+
+### 3.1 Login — modos suportados
+
+Config global (`Settings.authentication`, novo bloco em `config/settings.yml`, seguindo o padrão
+`PWP__` já usado no projeto):
+
+```yaml
+authentication:
+  local:
+    enabled: true          # login e-mail/senha (Devise) — hoje é o único modo
+  ldap:
+    enabled: false
+    host: 'ldap.empresa.local'
+    port: 389
+    encryption: starttls    # plain | simple_tls | starttls
+    bind_dn: 'cn=svc_pwpush,ou=service-accounts,dc=empresa,dc=local'
+    bind_password: '<PWP__AUTH_LDAP_BIND_PASSWORD>'
+    base_dn: 'ou=people,dc=empresa,dc=local'
+    uid_attribute: 'sAMAccountName'   # ou 'uid' em OpenLDAP
+    email_attribute: 'mail'
+    group_attribute: 'memberOf'
+    group_base_dn: 'ou=groups,dc=empresa,dc=local'
+  saml:
+    enabled: false
+    idp_metadata_url: 'https://idp.empresa.local/application/saml/pwpush/metadata/'
+    sp_entity_id: 'https://pushes.empresa.local'
+    attribute_map:
+      email: 'email'
+      name: 'name'
+      groups: 'groups'
+  # Se login local, LDAP e SAML estiverem todos habilitados, a tela de login mostra os três.
+  enforce_sso: false   # true = esconde o form local para usuários não-admin (admin sempre pode logar local, "break-glass")
+```
+
+- Isso espelha exatamente o padrão já existente (`enable_user_account_emails`, `PWP__*`), então a
+  curva de aprendizado para quem já opera pwpush é baixa.
+- `enforce_sso: true` nunca bloqueia **100%** do login local — sempre existe uma rota de
+  "break-glass" (login local só para usuários com role `owner`), para não gerar lockout total se o
+  IdP cair. Isso é um requisito de segurança não-negociável.
+
+### 3.2 Teams (segmentação)
+
+- Nova entidade **Team** (nome, slug, "default" flag).
+- Usuário pode pertencer a N teams, via `Membership` (user, team, role).
+- Toda instância existente ganha, na migração, uma team `Default` para a qual todos os usuários e
+  pushes existentes são migrados automaticamente (zero-downtime, zero ação manual).
+- `Push` ganha `team_id` (nullable para retrocompatibilidade com pushes "pessoais" fora de uma
+  team, se o operador optar por não forçar teams).
+- Listagem de pushes (`/`) passa a ser filtrada por team ativa do usuário (seletor de team se ele
+  pertence a mais de uma, como um "workspace switcher").
+- Isolamento: um usuário da team XPTO nunca vê pushes da team QWERTY — igual ao que a PoC já
+  comprovava via `user_id`, agora generalizado para `team_id` + `user_id`.
+
+### 3.3 RBAC — papéis e permissões
+
+| Papel | Escopo | Pode |
+|---|---|---|
+| `owner` | Instância | Tudo. Único papel que pode logar local mesmo com `enforce_sso: true`. Configura LDAP/SAML/Teams. |
+| `admin` | Instância ou Team | Gerencia usuários/pushes **dentro do seu escopo**. Admin de instância = admin de todas as teams; admin de team = só a sua. |
+| `member` | Team | Cria, vê e expira os próprios pushes; vê pushes da team se a política da team permitir. |
+| `auditor` | Instância ou Team | Read-only: vê metadados de pushes e audit logs, não cria/edita/apaga nada, nunca vê o payload descriptografado. |
+
+Implementação: tabela `roles` (ou enum) + `memberships.role` para o escopo "team", e
+`users.instance_role` (substituindo o atual `admin: boolean`) para o escopo "instância". Migração
+automática: `admin: true` → `instance_role: 'owner'`; `admin: false` → `instance_role: 'member'`.
+
+Autorização centralizada com **Pundit** (policy objects), não uma gem de "roles" pesada como
+`rolify` — o domínio de permissões aqui é pequeno e explícito o suficiente para não precisar de
+uma DSL de papéis dinâmica. Cada controller passa a chamar `authorize @push` /
+`authorize @team` em vez do atual `before_action` ad-hoc de checar `current_user.admin?`.
+
+### 3.4 Provisionamento Just-In-Time (JIT)
+
+No primeiro login via LDAP/SAML:
+
+1. Se não existe `User` com aquele e-mail/UID externo, cria um (sem senha local usável — ou com
+   senha aleatória inutilizável, igual ao padrão Devise+Omniauth).
+2. Mapeia grupos do diretório (`memberOf` LDAP / atributo `groups` do SAML assertion) → Teams, via
+   tabela de mapeamento configurável `group_mappings` (`external_group_name` → `team_id` + `role`).
+3. Se o grupo não tiver mapeamento, usuário cai na team `Default` com papel `member`.
+4. Em cada login subsequente, memberships são **ressincronizadas** (grupo removido no AD → role/
+   membership removida no pwpush) — fecha o gap de offboarding citado na PoC.
+
+### 3.5 Admin UI
+
+Novas telas em `/admin`:
+
+- `/admin/authentication` — editar config de LDAP/SAML (ou somente visualizar, se vier de
+  `Settings.yml`/env — decisão técnica em §4.6) e testar conexão ("Test LDAP bind", "Test SAML
+  metadata fetch").
+- `/admin/teams` — CRUD de teams, membros, mapeamentos de grupo externo.
+- `/admin/users` (já existe) ganha coluna de "origem" (local/LDAP/SAML) e "teams".
+- Audit log (já existe `AuditLog` no model do `Push`) ganha eventos: `sso_login`, `jit_provision`,
+  `membership_sync`, `role_change`.
+
+### 3.6 API
+
+Sem mudanças de contrato. `/api/*` continua autenticado só por Bearer token
+(`authentication_token` do `User`), exatamente como hoje — SSO/LDAP não se aplica a esse fluxo,
+preservando o comportamento validado na PoC ("humano via SSO / máquina via token").
+
+## 4. Especificação técnica
+
+### 4.1 Arquitetura (alto nível)
+
+```
+                    ┌────────────────────────────────────────┐
+ Browser ──HTTPS──▶ │ Devise (local) ─┬─ OmniAuth::Strategies::SAML
+                    │                 ├─ Strategy LDAP custom (net-ldap bind)
+                    │                 └─ (fallback local, se enforce_sso=false ou owner)
+                    │                        │
+                    │                        ▼
+                    │              Pwpush::Identity::JitProvisioner
+                    │                        │
+                    │        ┌───────────────┴────────────────┐
+                    │        ▼                                ▼
+                    │   User (upsert)              Membership sync (Team + Role)
+                    │        │                                │
+                    │        ▼                                ▼
+                    │   Pundit policies  ◀── instance_role / membership.role
+                    └────────────────────────────────────────┘
+ CI/Script ──Bearer token──▶ /api/* (inalterado, bypassa tudo acima)
+```
+
+### 4.2 Gems novas
+
+| Gem | Uso | Observação |
+|---|---|---|
+| `net-ldap` | Bind/search LDAP | Mantido/mantida pela comunidade Ruby, sem dependência de libldap nativa — evita dor de build em container Alpine (o `Dockerfile` do pwpush usa Alpine). |
+| `omniauth` | Framework de estratégias externas | Pré-requisito do `omniauth-saml`. |
+| `omniauth-saml` | SAML 2.0 SP | Usa `ruby-saml` por baixo (assinatura/validação de assertion). |
+| `omniauth-rails_csrf_protection` | Protege o `/users/auth/saml` contra CSRF/login forgery (recomendado oficialmente pela gem omniauth para apps Rails). |
+| `pundit` | Autorização (RBAC) | Leve, sem geração de SQL dinâmico, fácil de testar. |
+
+Não adotar: `devise_ldap_authenticatable` (projeto com baixa manutenção, acopla demais ao Devise
+interno) — preferimos uma **estratégia OmniAuth customizada** para LDAP, para reusar o mesmo
+pipeline de JIT provisioning do SAML (`request.env["omniauth.auth"]` como contrato único).
+
+### 4.3 Modelo de dados (migrations)
+
+```ruby
+# 1) Teams
+create_table :teams do |t|
+  t.string  :name, null: false
+  t.string  :slug, null: false, index: {unique: true}
+  t.boolean :default_team, default: false
+  t.timestamps
+end
+
+# 2) Memberships (user <-> team, com role)
+create_table :memberships do |t|
+  t.belongs_to :user, null: false, foreign_key: true
+  t.belongs_to :team, null: false, foreign_key: true
+  t.string :role, null: false, default: "member" # member | admin | auditor
+  t.timestamps
+end
+add_index :memberships, [:user_id, :team_id], unique: true
+
+# 3) Instance-level role (substitui users.admin)
+add_column :users, :instance_role, :string, default: "member", null: false
+# data migration: admin true -> 'owner', admin false -> 'member'
+# users.admin é mantido como coluna read-only por 1 release (deprecada) e removido depois (ver §5)
+
+# 4) Identidade externa federada
+create_table :external_identities do |t|
+  t.belongs_to :user, null: false, foreign_key: true
+  t.string :provider, null: false   # 'ldap' | 'saml'
+  t.string :uid, null: false        # DN (LDAP) ou NameID (SAML)
+  t.jsonb  :raw_info                # atributos retornados, para debug/auditoria
+  t.timestamps
+end
+add_index :external_identities, [:provider, :uid], unique: true
+
+# 5) Mapeamento grupo externo -> team + role
+create_table :group_mappings do |t|
+  t.string :external_group, null: false     # ex: "CN=pwpush-xpto,OU=groups,DC=empresa,DC=local"
+  t.belongs_to :team, null: false, foreign_key: true
+  t.string :role, null: false, default: "member"
+  t.timestamps
+end
+
+# 6) Push ganha team_id
+add_reference :pushes, :team, foreign_key: true, index: true
+```
+
+### 4.4 Fluxo LDAP (estratégia customizada)
+
+1. Form de login LDAP (usuário/senha) → `POST /users/auth/ldap`.
+2. Controller/strategy faz **bind direto** com as credenciais do usuário (não com a conta de
+   serviço) contra `host:port`, usando `base_dn` + `uid_attribute` para resolver o DN — bind do
+   próprio usuário é o único jeito seguro de validar a senha sem armazená-la.
+3. Se bind ok, busca atributos (`email_attribute`, `group_attribute`) com a conta de serviço
+   (`bind_dn`/`bind_password`) ou com a sessão já autenticada, conforme suporte do diretório.
+4. Resultado normalizado no mesmo formato de `omniauth.auth` (`uid`, `info.email`,
+   `extra.raw_info.groups`) para reaproveitar o `JitProvisioner` compartilhado com SAML.
+5. Erros de bind (credenciais inválidas, LDAP fora do ar) **nunca** vazam detalhes do diretório na
+   UI (mensagem genérica "credenciais inválidas"), mas logam detalhe no audit log para o admin.
+
+### 4.5 Fluxo SAML
+
+1. `GET /users/auth/saml` → redireciona para o IdP (`omniauth-saml` monta o `AuthnRequest`).
+2. IdP autentica e faz POST do assertion em `/users/auth/saml/callback`.
+3. `ruby-saml` valida assinatura/certificado contra o metadata do IdP (`idp_metadata_url`,
+   cacheado e com refresh periódico via job, não buscado a cada login).
+4. `JitProvisioner` roda igual ao fluxo LDAP.
+5. Single Logout (SLO) é **fase 2** desta funcionalidade (opcional) — fase 1 cobre só SP-initiated
+   login.
+
+### 4.6 Config: onde fica o segredo do IdP/LDAP
+
+Decisão: seguir o padrão já existente do projeto — **tudo via `config/settings.yml` + override por
+variável de ambiente `PWP__*`** (o projeto já usa a gem `config` para isso). *Não* introduzir um
+segundo mecanismo de configuração (ex. editável 100% pela UI com segredos no banco), para não
+fragmentar a forma como o operador já configura o resto da aplicação. A tela `/admin/authentication`
+é **somente leitura/diagnóstico** (mostra config carregada, testa conectividade) — edição é sempre
+via arquivo/env, igual ao resto do pwpush hoje.
+
+> Isso é uma escolha deliberada e reversível — ver §7 "Decisões abertas" para o trade-off
+> (simplicidade/consistência vs. self-service via UI).
+
+### 4.7 Segurança
+
+- LDAP: `encryption: starttls` como padrão recomendado na doc; `plain` só permitido com aviso
+  explícito ("não use em produção") — mesmo padrão de alerta que o pwpush já usa para
+  `host_protocol`/TLS.
+- SAML: validação de assinatura obrigatória; `NameID` format aceito só `emailAddress` ou
+  `persistent` (rejeitar `unspecified` sem mapeamento de e-mail, para não permitir conta sem e-mail
+  rastreável).
+- Rate limiting no bind LDAP e no callback SAML (reaproveitar `rack-attack`/throttle já presente no
+  projeto, se houver, ou adicionar).
+- Audit log de **toda** tentativa de login SSO (sucesso e falha), reaproveitando o padrão já usado
+  em `Pwpush::Metrics.increment(:authentication_events, labels: {event: ..., mfa: ...})`.
+- "Break-glass" local login para `owner` sempre disponível, independente de `enforce_sso` — ver
+  §3.1.
+- Nenhum payload de push é exposto a `auditor`; policies do Pundit garantem isso no nível de
+  serializer/view, não só de controller.
+
+### 4.8 Testes
+
+- Specs de `JitProvisioner` com fixtures de `omniauth.auth` simulando LDAP e SAML.
+- Specs de `GroupMappingResolver` (grupo externo → team/role), incluindo caso "grupo sem mapeamento
+  → Default/member" e caso "usuário removido do grupo → membership removida".
+- Policies do Pundit 100% cobertas (matriz papel × ação × recurso).
+- Teste de integração "break-glass": com `enforce_sso: true` e LDAP fora do ar, `owner` ainda
+  consegue logar local.
+- Teste de regressão explícito: `/api/*` com Bearer token continua funcionando com
+  `enforce_sso: true`.
+
+## 5. Compatibilidade e migração
+
+- **Zero-downtime**: migrations criam `Default` team e migram todo `User`/`Push` existente para
+  ela automaticamente, no mesmo deploy que introduz as tabelas — não é uma etapa manual separada.
+- Coluna `users.admin` fica como **deprecated alias** (delegando para `instance_role == 'owner'`)
+  por um release, documentada no `UPGRADE-2.0.md`-style changelog do projeto, e removida só depois.
+- Instalações que não configurarem LDAP/SAML continuam 100% iguais a hoje (login local, sem teams
+  visíveis na UI se só existir a `Default`).
+
+## 6. Roadmap de implementação
+
+Fases pensadas para serem **shippable independentemente** (cada uma é um PR/release útil por si só).
+
+### Fase 0 — Design spike & fundação (1–2 semanas)
+- Esta spec revisada e aprovada.
+- Decisão fechada sobre §4.6 (config via arquivo vs. UI) e sobre OIDC (§7).
+- Setup de ambiente de teste: LDAP de dev (`OpenLDAP` em docker-compose, dados fake) + IdP SAML de
+  dev (reaproveitar o Authentik já usado na PoC, que já fala SAML nativamente).
+- Branch `feature/identity-rbac` criada a partir do fork; CI configurado para rodar specs novas.
+
+**Critério de saída:** ambiente de dev com LDAP + SAML de teste rodando via docker-compose.
+
+### Fase 1 — Teams & RBAC (fundação de dados) — 2–3 semanas
+- Migrations de `teams`, `memberships`, `external_identities`, `group_mappings`, `pushes.team_id`,
+  `users.instance_role`.
+- Migração automática de dados existentes (`Default` team, `admin` → `instance_role`).
+- Policies Pundit cobrindo `Push`, `Team`, `User` (ainda sem LDAP/SAML — role atribuída manualmente
+  pelo admin, como hoje).
+- Admin UI: `/admin/teams` (CRUD) e `/admin/users` com coluna de team/role.
+- **Nenhuma mudança visível** para instâncias que não usam teams (tudo cai na `Default`).
+
+**Critério de saída:** RBAC funcional com atribuição manual de papéis; testes de policy 100%
+verdes; nenhuma regressão no fluxo de API.
+
+### Fase 2 — LDAP (2–3 semanas)
+- Gem `net-ldap`, estratégia customizada de bind, `Settings.authentication.ldap`.
+- `JitProvisioner` (user upsert + membership sync a partir de `memberOf`).
+- Tela de login com botão "Entrar com LDAP" quando habilitado.
+- `/admin/authentication` (somente leitura/diagnóstico) com "Test LDAP bind".
+- Audit log de eventos de login LDAP.
+
+**Critério de saída:** login via LDAP funcionando ponta a ponta contra o OpenLDAP de dev, com
+mapeamento de grupo → team validado.
+
+### Fase 3 — SAML / SSO (2–3 semanas, pode rodar em paralelo com a Fase 2 por outra pessoa)
+- Gems `omniauth`, `omniauth-saml`, `omniauth-rails_csrf_protection`.
+- Rotas `/users/auth/saml` e `/users/auth/saml/callback`.
+- Reuso do `JitProvisioner` da Fase 2 (mesmo contrato `omniauth.auth`).
+- Validação com Authentik (já usado na PoC) como IdP de referência, depois testar com um segundo
+  IdP (Okta ou Azure AD trial) para garantir que não houve acoplamento indevido a particularidades
+  do Authentik.
+
+**Critério de saída:** login via SAML funcionando com Authentik **e** com um segundo IdP.
+
+### Fase 4 — Enforcement, break-glass e hardening — 1–2 semanas
+- `enforce_sso` com exceção de break-glass para `owner`.
+- Resync de memberships a cada login (remoção automática quando grupo externo muda).
+- Rate limiting nos endpoints de auth externa.
+- Documentação pública (`Configuration.md` + novo `docs/sso.md`, estilo da doc já existente do
+  projeto) e changelog.
+
+**Critério de saída:** pentest interno leve (checklist OWASP ASVS para SSO/LDAP) sem achados
+críticos; doc publicada.
+
+### Fase 5 — Extensões opcionais (pós-GA, sem data fixa)
+- SCIM provisioning (de-provisioning automático sem esperar o próximo login).
+- Single Logout (SLO) SAML.
+- OIDC genérico reaproveitando a mesma camada `JitProvisioner`/`omniauth`.
+- Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
+
+| Fase | Duração estimada | Pode paralelizar com |
+|---|---|---|
+| 0 — Spike | 1–2 sem | — |
+| 1 — Teams & RBAC | 2–3 sem | — (bloqueia 2 e 3) |
+| 2 — LDAP | 2–3 sem | Fase 3 |
+| 3 — SAML | 2–3 sem | Fase 2 |
+| 4 — Hardening | 1–2 sem | — (depende de 2 e 3) |
+| 5 — Extensões | sem prazo | — |
+
+**Total até GA (fases 0–4): ~8–13 semanas** com uma pessoa full-time, ou ~5–8 semanas com duas
+pessoas rodando LDAP e SAML em paralelo nas fases 2/3.
+
+## 7. Decisões abertas / riscos
+
+1. **Config via arquivo vs. UI para segredos de LDAP/SAML** (§4.6): proposta é arquivo/env, mas se
+   o uso real for multi-instância gerenciada por não-devs, vale revisitar (mover segredo para
+   `credentials.yml.enc` do Rails + UI de edição com audit log de quem mudou o quê).
+2. **OIDC não está no pedido original** mas é quase "de graça" depois da Fase 3 (mesma stack
+   `omniauth`) — decidir se entra como Fase 3.5 ou fica mesmo em "fase 5/backlog".
+3. **Contribuir a feature para o upstream (`pglombardo/PasswordPusher`)** ou manter só no fork
+   `leaoereno/PasswordPusher`? Login federado é um pedido comum na comunidade OSS do pwpush; vale
+   avaliar abrir discussão/issue no upstream antes da Fase 1 para não desenvolver em paralelo com
+   algo que a mantenedora já esteja planejando, e para decidir se o RBAC/Teams é algo que a
+   mantenedora aceitaria no core ou prefere como plugin/extensão.
+4. **Teams obrigatórias por padrão?** Decisão atual é "não" (tudo cai em `Default`, invisível para
+   quem não precisa) — isso evita forçar complexidade em instalações pessoais/pequenas, que são a
+   maioria dos usuários do pwpush hoje.
+5. **Granularidade do `auditor`**: hoje definido como "vê tudo, edita nada"; pode precisar de
+   variante "auditor só da própria team" dependendo do primeiro uso real.
+
+## 8. Métricas de sucesso
+
+- **Produto**: ao menos 1 instalação real (a sua, via Authentik) operando com LDAP **ou** SAML
+  nativo do pwpush substituindo o forward-auth externo, sem regressão de segurança percebida.
+- **Qualidade**: cobertura de specs ≥ 90% nos novos arquivos (`JitProvisioner`, policies, LDAP
+  strategy, SAML controller).
+- **Segurança**: zero achados críticos/altos no checklist de hardening da Fase 4.
+- **Compatibilidade**: suíte de testes existente do pwpush (pré-feature) continua 100% verde após
+  cada fase — nenhuma fase pode quebrar o comportamento atual para quem não habilita LDAP/SAML.
