@@ -16,7 +16,7 @@ module Admin
           event: "config_change",
           provider: "ldap",
           user: current_user,
-          detail: "LDAP settings updated (ldap_enabled: #{@setting.ldap_enabled?})"
+          detail: "Settings updated (ldap_enabled: #{@setting.ldap_enabled?}, saml_enabled: #{@setting.saml_enabled?})"
         )
         redirect_to edit_admin_authentication_path, notice: _("Authentication settings have been updated.")
       else
@@ -39,6 +39,21 @@ module Admin
       end
     end
 
+    # Fetches saml_idp_metadata_url (the already-saved value, same reasoning as #test_ldap_bind)
+    # and stores the parsed SSO URL + certificate -- the one-time, admin-triggered alternative to
+    # a periodic refresh job (see the Fase 3 scope note in docs/specs/0001-ldap-saml-sso-rbac.md).
+    def fetch_saml_metadata
+      setting = AuthenticationSetting.current
+      result = Pwpush::Identity::SamlMetadataFetcher.fetch(setting.saml_idp_metadata_url)
+
+      if result.success?
+        setting.update!(saml_idp_sso_url: result.sso_url, saml_idp_cert: result.certificate)
+        redirect_to edit_admin_authentication_path, notice: _("IdP metadata fetched successfully.")
+      else
+        redirect_to edit_admin_authentication_path, alert: _("Could not fetch IdP metadata: %{error}") % {error: result.error}
+      end
+    end
+
     private
 
     def require_owner
@@ -49,6 +64,8 @@ module Admin
       params.require(:authentication_setting).permit(
         :ldap_enabled, :ldap_host, :ldap_port, :ldap_encryption, :ldap_bind_dn, :ldap_bind_password,
         :ldap_base_dn, :ldap_uid_attribute, :ldap_email_attribute, :ldap_group_attribute, :ldap_group_base_dn,
+        :saml_enabled, :saml_idp_metadata_url, :saml_sp_entity_id,
+        :saml_attribute_email, :saml_attribute_name, :saml_attribute_groups,
         :enforce_sso
       )
     end

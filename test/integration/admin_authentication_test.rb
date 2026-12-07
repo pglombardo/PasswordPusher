@@ -75,4 +75,48 @@ class AdminAuthenticationTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     assert_match(/LDAP bind failed/, flash[:alert])
   end
+
+  test "the owner can view and update SAML settings" do
+    sign_in users(:mr_admin)
+
+    get edit_admin_authentication_path
+    assert_response :success
+    assert_select "input#authentication_setting_saml_sp_entity_id"
+
+    patch admin_authentication_path, params: {
+      authentication_setting: {
+        saml_enabled: "1",
+        saml_idp_metadata_url: "https://idp.example.org/metadata",
+        saml_sp_entity_id: "https://pushes.example.org"
+      }
+    }
+    assert_response :redirect
+    assert AuthenticationSetting.current.saml_enabled?
+    assert_equal "https://idp.example.org/metadata", AuthenticationSetting.current.saml_idp_metadata_url
+  end
+
+  test "fetch_saml_metadata stores the parsed SSO URL and certificate from a saved metadata URL" do
+    sign_in users(:mr_admin)
+    AuthenticationSetting.current.update!(
+      saml_enabled: true,
+      saml_idp_metadata_url: "https://idp.example.org/metadata",
+      saml_sp_entity_id: "https://pushes.example.org"
+    )
+
+    Pwpush::Identity::SamlMetadataFetcher.stub :fetch, Pwpush::Identity::SamlMetadataFetcher::Result.success(sso_url: "https://idp.example.org/sso", certificate: "cert-pem") do
+      post fetch_saml_metadata_admin_authentication_path
+    end
+
+    assert_response :redirect
+    assert_equal "https://idp.example.org/sso", AuthenticationSetting.current.saml_idp_sso_url
+    assert_equal "cert-pem", AuthenticationSetting.current.saml_idp_cert
+  end
+
+  test "fetch_saml_metadata reports the error without raising when it fails" do
+    sign_in users(:mr_admin)
+
+    post fetch_saml_metadata_admin_authentication_path
+    assert_response :redirect
+    assert_match(/Could not fetch IdP metadata/, flash[:alert])
+  end
 end

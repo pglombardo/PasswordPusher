@@ -60,4 +60,36 @@ class AuthenticationSettingTest < ActiveSupport::TestCase
     assert_not setting.valid?
     assert_includes setting.errors[:ldap_encryption], "is not included in the list"
   end
+
+  test "saml fields are required only when saml_enabled is true" do
+    setting = AuthenticationSetting.current
+    assert setting.valid?
+
+    setting.saml_enabled = true
+    assert_not setting.valid?
+    assert_includes setting.errors[:saml_idp_metadata_url], "can't be blank"
+    assert_includes setting.errors[:saml_sp_entity_id], "can't be blank"
+
+    setting.assign_attributes(
+      saml_idp_metadata_url: "https://idp.example.org/metadata",
+      saml_sp_entity_id: "https://pushes.example.org"
+    )
+    assert setting.valid?
+  end
+
+  test "saml_ready? requires saml_enabled plus a fetched SSO URL and certificate" do
+    setting = AuthenticationSetting.current
+    setting.update!(
+      saml_enabled: true,
+      saml_idp_metadata_url: "https://idp.example.org/metadata",
+      saml_sp_entity_id: "https://pushes.example.org"
+    )
+    assert_not setting.saml_ready?
+
+    setting.update!(saml_idp_sso_url: "https://idp.example.org/sso", saml_idp_cert: "cert")
+    assert setting.saml_ready?
+
+    setting.update!(saml_enabled: false)
+    assert_not setting.saml_ready?
+  end
 end

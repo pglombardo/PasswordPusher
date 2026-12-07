@@ -9,7 +9,7 @@
 <div class="card shadow-sm">
   <div class="card-header border-bottom">
     <h1 class="h4 fw-bold text-dark mb-2"><%= _("Authentication") %></h1>
-    <p class="text-muted small mb-0"><%= _("Configure LDAP login and group-to-team mapping.") %></p>
+    <p class="text-muted small mb-0"><%= _("Configure LDAP/SAML login and group-to-team mapping.") %></p>
   </div>
 
   <div class="card-body">
@@ -80,6 +80,55 @@
       <hr class="my-4">
 
       <div class="form-check form-switch mb-4">
+        <%= f.check_box :saml_enabled, class: "form-check-input" %>
+        <%= f.label :saml_enabled, _("Enable SAML (SSO) login"), class: "form-check-label" %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <label class="form-label"><%= _("Service Provider (SP) entity ID / ACS URL") %></label>
+          <p class="text-muted small mb-1"><%= _("Give these to your IdP when creating the application/provider:") %></p>
+          <code class="d-block mb-1"><%= _("Entity ID / Audience:") %> <%= @setting.saml_sp_entity_id.presence || _("(set below)") %></code>
+          <code class="d-block"><%= _("ACS / callback URL:") %> <%= user_saml_session_callback_url %></code>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :saml_sp_entity_id, _("SP entity ID"), class: "form-label" %>
+        <%= f.text_field :saml_sp_entity_id, class: "form-control", placeholder: "https://pushes.example.org" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :saml_idp_metadata_url, _("IdP metadata URL"), class: "form-label" %>
+        <%= f.text_field :saml_idp_metadata_url, class: "form-control", placeholder: "https://idp.example.org/application/saml/pwpush/metadata/" %>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <%= f.label :saml_attribute_email, _("Email attribute"), class: "form-label" %>
+          <%= f.text_field :saml_attribute_email, class: "form-control" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :saml_attribute_name, _("Name attribute"), class: "form-label" %>
+          <%= f.text_field :saml_attribute_name, class: "form-control" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :saml_attribute_groups, _("Groups attribute"), class: "form-label" %>
+          <%= f.text_field :saml_attribute_groups, class: "form-control" %>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <% if @setting.saml_idp_sso_url.present? %>
+          <p class="text-success small mb-0">✓ <%= _("IdP metadata fetched: SSO URL and signing certificate are set.") %></p>
+        <% else %>
+          <p class="text-muted small mb-0"><%= _("IdP metadata not fetched yet -- save the metadata URL above, then fetch it.") %></p>
+        <% end %>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="form-check form-switch mb-4">
         <%= f.check_box :enforce_sso, class: "form-check-input" %>
         <%= f.label :enforce_sso, _("Enforce SSO (hide local login except for the owner)"), class: "form-check-label" %>
       </div>
@@ -87,8 +136,12 @@
       <%= f.submit _("Save"), class: "btn btn-primary" %>
     <% end %>
 
-    <%= button_to _("Test LDAP bind"), test_ldap_bind_admin_authentication_path,
-        method: :post, class: "btn btn-outline-secondary mt-3" %>
-    <p class="text-muted small mt-2"><%= _("Tests the service account bind against the settings currently saved above, not any unsaved edits.") %></p>
+    <div class="d-flex gap-2 mt-3">
+      <%= button_to _("Test LDAP bind"), test_ldap_bind_admin_authentication_path,
+          method: :post, class: "btn btn-outline-secondary" %>
+      <%= button_to _("Fetch IdP metadata"), fetch_saml_metadata_admin_authentication_path,
+          method: :post, class: "btn btn-outline-secondary" %>
+    </div>
+    <p class="text-muted small mt-2"><%= _("Both test against the settings currently saved above, not any unsaved edits.") %></p>
   </div>
 </div>

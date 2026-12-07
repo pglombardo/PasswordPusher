@@ -12,6 +12,13 @@ class AuthenticationSetting < ApplicationRecord
   validates :ldap_encryption, inclusion: {in: ENCRYPTIONS}
   validates :ldap_host, :ldap_base_dn, :ldap_bind_dn, :ldap_bind_password, :ldap_uid_attribute,
     :ldap_email_attribute, presence: true, if: :ldap_enabled?
+
+  validates :saml_idp_metadata_url, :saml_sp_entity_id, presence: true, if: :saml_enabled?
+  # saml_idp_sso_url/saml_idp_cert are populated by fetching saml_idp_metadata_url (see
+  # Pwpush::Identity::SamlMetadataFetcher), not typed in directly -- so they can't be required
+  # up front the way the other SAML fields are: enabling SAML before ever fetching metadata is a
+  # normal, if incomplete, intermediate state, not an invalid one.
+
   validate :only_one_record_allowed, on: :create
 
   # There is only ever one row. Analogous in spirit to Team.default (a well-known singleton
@@ -19,6 +26,13 @@ class AuthenticationSetting < ApplicationRecord
   # (a migration) is responsible for seeding it.
   def self.current
     first_or_create!
+  end
+
+  # saml_enabled? alone isn't enough to actually attempt a login: the admin also needs to have
+  # fetched IdP metadata at least once (see Pwpush::Identity::SamlMetadataFetcher) so
+  # saml_idp_sso_url/saml_idp_cert are populated.
+  def saml_ready?
+    saml_enabled? && saml_idp_sso_url.present? && saml_idp_cert.present?
   end
 
   private

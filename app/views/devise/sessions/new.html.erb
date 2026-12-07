@@ -40,3 +40,8 @@
     <button class="w-100 btn btn-lg btn-outline-primary mt-3" type="submit"><%= _("Sign in with LDAP") %></button>
   <% end %>
 <% end %>
+
+<% if AuthenticationSetting.current.saml_ready? %>
+  <hr class="my-4">
+  <%= link_to _("Sign in with SSO"), user_saml_session_path, class: "w-100 btn btn-lg btn-outline-primary d-block text-center" %>
+<% end %>

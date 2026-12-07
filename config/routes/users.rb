@@ -20,6 +20,11 @@ devise_scope :user do
   # lib/pwpush/identity/ldap_authenticator.rb) that feeds the same JitProvisioner SAML will use.
   post "users/auth/ldap", to: "users/ldap_sessions#create", as: :user_ldap_session
 
+  # SPEC-0001 §4.5: SAML login -- same "plain controller, not omniauth-saml" reasoning, see
+  # lib/pwpush/identity/saml_authenticator.rb.
+  get "users/auth/saml", to: "users/saml_sessions#new", as: :user_saml_session
+  post "users/auth/saml/callback", to: "users/saml_sessions#create", as: :user_saml_session_callback
+
   namespace :user, module: :users do
     resource :two_factor, only: %i[show create destroy], controller: :two_factor do
       get :backup_codes

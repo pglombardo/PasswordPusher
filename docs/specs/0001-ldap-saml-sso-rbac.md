@@ -474,15 +474,52 @@ contra LDAP **nunca foram exercitados**.
 mapeamento de grupo → team validado. *(Não atingido ainda — depende de `bundle add net-ldap` +
 `bin/ci` + um teste manual real contra o LDAP de dev da Fase 0.)*
 
-### Fase 3 — SAML / SSO (2–3 semanas, pode rodar em paralelo com a Fase 2 por outra pessoa)
-- Gems `omniauth`, `omniauth-saml`, `omniauth-rails_csrf_protection`.
-- Rotas `/users/auth/saml` e `/users/auth/saml/callback`.
-- Reuso do `JitProvisioner` da Fase 2 (mesmo contrato `omniauth.auth`).
-- Validação com Authentik (já usado na PoC) como IdP de referência, depois testar com um segundo
-  IdP (Okta ou Azure AD trial) para garantir que não houve acoplamento indevido a particularidades
-  do Authentik.
+### Fase 3 — SAML / SSO (2–3 semanas, pode rodar em paralelo com a Fase 2 por outra pessoa) — ✅ código completo, pendente gem real + `bin/ci`
+- ⚠️ **Desvio de escopo deliberado, maior que o da Fase 2**: implementado como controller comum
+  (`Users::SamlSessionsController`, `GET /users/auth/saml` + `POST /users/auth/saml/callback`)
+  direto sobre a gem `ruby-saml` (`OneLogin::RubySaml::Settings`/`Authrequest`/`Response`), **não**
+  via `omniauth`/`omniauth-saml`/`omniauth-rails_csrf_protection` + `Devise::Models::Omniauthable`.
+  Motivo: o módulo `:omniauthable` do Devise exige a gem `omniauth` **já carregada** no momento em
+  que `app/models/user.rb` chama `devise(*devise_modules)` — sem a gem instalada, isso quebraria o
+  boot da aplicação **inteira** (toda página, não só SAML), não só a feature. Ir direto no
+  `ruby-saml` preserva a mesma propriedade de segurança do `LdapAuthenticator` (toda referência à
+  gem dentro de corpo de método, `require` tardio, nunca no nível de classe/módulo) — ver
+  `lib/pwpush/identity/saml_authenticator.rb`. Gem real necessária agora é só `ruby-saml`, não o
+  trio original.
+- ✅ `Pwpush::Identity::SamlMetadataFetcher`: busca e faz parse do metadata XML do IdP (URL SSO +
+  certificado) via `Net::HTTP` + `REXML` — **ambos stdlib/já em `Gemfile.lock`** (confirmado:
+  `rexml` já é dependência transitiva de outra gem), então essa parte **não tem o problema de gem
+  ausente** e tem testes reais de parsing (`test/lib/pwpush/identity/saml_metadata_fetcher_test.rb`,
+  XML de metadata realista fixo no teste, sem rede). Acionado por um botão "Fetch IdP metadata" no
+  admin, não por job periódico — ver nota de escopo abaixo.
+- ✅ `Pwpush::Identity::SamlAuthenticator`: escrito contra a API documentada do `ruby-saml`
+  (`is_valid?`, `name_id`, `attributes[]`/`attributes.multi`), mesmo padrão lazy-require/
+  fails-closed do `LdapAuthenticator`. **Nunca executado** — API exata não confirmada contra uma
+  instalação real da gem.
+- ✅ Reuso de `Pwpush::Identity::JitProvisioner`/`GroupMappingResolver` da Fase 2, sem nenhuma
+  mudança — o contrato de saída (`uid`/`email`/`groups`/`raw_info`) já era o mesmo.
+- ✅ `/admin/authentication` ganha os campos SAML (metadata URL, SP entity ID, atributos
+  email/name/groups) e o botão "Fetch IdP metadata"; mostra a ACS URL e o Entity ID que o admin
+  precisa colar no IdP (mesma info que a Fase 0 configurou manualmente no Authentik).
+- ✅ Tela de login ganha "Sign in with SSO" quando `AuthenticationSetting#saml_ready?` (enabled +
+  metadata já buscada com sucesso).
+- ❌ **Fora de escopo nesta passada** (bullets do roadmap original, não cortes silenciosos): job
+  periódico de refresh do metadata (§4.5 ponto 3 pedia isso — fica manual/admin-triggered por
+  agora); Single Logout (SLO, já listado como "fase 2 opcional" no próprio §4.5); endpoint de
+  metadata do **SP** (`/users/auth/saml/metadata`) para o IdP consumir — a Fase 0 provou que
+  configurar manualmente no Authentik funciona sem isso; assinatura do AuthnRequest pelo SP (sem
+  chave/certificado de SP nesta passada — funciona com IdPs que não exigem request assinado, como
+  o Authentik da Fase 0 com "implicit consent").
 
-**Critério de saída:** login via SAML funcionando com Authentik **e** com um segundo IdP.
+**Nota de ambiente:** mesma situação da Fase 2 — sem Ruby/Bundler em lugar nenhum acessível nesta
+sessão. `ruby-saml` não está no `Gemfile`/`Gemfile.lock`. Testes de `SamlAuthenticator` cobrem só
+o caminho "gem ausente" e se auto-pulam quando a gem aparecer; o parsing de metadata
+(`SamlMetadataFetcher`) é a única parte desta fase com testes que exercitam lógica real, já que
+usa só stdlib.
+
+**Critério de saída:** login via SAML funcionando com Authentik **e** com um segundo IdP. *(Não
+atingido — depende de `bundle add ruby-saml` + `bin/ci` + validação manual contra o Authentik de
+dev da Fase 0; um segundo IdP nem foi provisionado ainda.)*
 
 ### Fase 4 — Enforcement, break-glass e hardening — 1–2 semanas
 - `enforce_sso` com exceção de break-glass para `owner`.
