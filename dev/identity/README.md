@@ -68,44 +68,56 @@ que já existia na PoC anterior (Authentik não tem um jeito trivial de
 provisionar Provider/Application via variável de ambiente nesta versão) —
 não é um problema de infra, é esperado.
 
-1. Abra http://localhost:9000/setup/ e crie o usuário `akadmin`.
-2. **Directory → Groups**: crie os grupos `xpto` e `qwerty` (espelhando os
+> **Status: concluído** (2026-12-07), via browser automation. Os passos abaixo
+> refletem o que foi efetivamente configurado — incluindo uma simplificação
+> descoberta no caminho (ver nota no passo 5).
+
+1. Abra http://192.168.0.220:9000/setup/ e crie o usuário `akadmin`
+   (e-mail/senha gerados e salvos em `.env`, fora do git).
+2. **Directory → Groups**: criados os grupos `xpto` e `qwerty` (espelhando os
    grupos LDAP, para o teste de SAML não depender do LDAP rodando também).
-3. **Directory → Users**: crie dois usuários de teste (ex. `alice-saml`,
-   `bob-saml`), um em cada grupo, cada um com e-mail preenchido (o `NameID`
-   do assertion vai usar esse e-mail).
+3. **Directory → Users**: criados dois usuários de teste internos,
+   `alice-saml` (grupo `xpto`, e-mail `alice-saml@pwpush.test`) e `bob-saml`
+   (grupo `qwerty`, e-mail `bob-saml@pwpush.test`) — o `NameID` do assertion
+   usa esse e-mail.
 4. **Applications → Providers → Create → SAML Provider**:
    - Name: `pwpush-dev`
+   - Authorization Flow: `default-provider-authorization-implicit-consent`
+     (sem tela de consentimento — ambiente de dev, não produção)
    - ACS URL: `https://pushes.pwpush.test/users/auth/saml/callback`
      (placeholder — é a rota que a Fase 3 da SPEC-0001 vai implementar;
      ajuste aqui se o domínio de dev for outro)
-   - Issuer / SP Entity ID: `https://pushes.pwpush.test`
-   - NameID Property Mapping: `email`
-5. Em **Property Mappings** do Provider, adicione (ou crie) um mapping de
-   expressão que devolva os grupos do usuário no atributo `groups` do
-   assertion — é esse atributo que o `group_attribute`/`attribute_map.groups`
-   da SPEC-0001 (§3.1, §3.4) vai consumir:
-
-   ```python
-   return [group.name for group in request.user.ak_groups.all()]
-   ```
-
-6. **Applications → Applications → Create**: associe ao Provider `pwpush-dev`.
-7. Copie a URL de metadata do Provider (**Applications → Providers → pwpush-dev
-   → Related objects → Metadata URL**) — é o valor que vai em
-   `Settings.authentication.saml.idp_metadata_url` quando a Fase 3 estiver
-   pronta para ser testada contra este ambiente.
+   - Audience / SP Entity ID: `https://pushes.pwpush.test`
+   - NameID Property Mapping: `authentik default SAML Mapping: Email`
+5. **Property Mappings** do Provider: os 7 mappings padrão do Authentik já
+   vêm selecionados por padrão, **incluindo** `authentik default SAML
+   Mapping: Groups` (atributo `http://schemas.xmlsoap.org/claims/Group`) —
+   **não foi necessário criar uma expressão customizada** como o plano
+   original previa. Validado via aba **Preview** do Provider (ver checklist
+   abaixo): para `alice-saml`, o atributo `Group` retorna `xpto` corretamente
+   sem nenhuma configuração extra.
+6. **Applications → Applications → Create → "with Existing Provider"**:
+   aplicação `pwpush-dev` associada ao Provider `pwpush-dev` (o wizard
+   "with New Provider" criaria um Provider duplicado — use a opção
+   "with Existing Provider" no dropdown ao lado do botão "New Application").
+7. Metadata URL do Provider (**Applications → Providers → pwpush-dev →
+   Metadata → Copy download URL**), EntityID/Issuer:
+   `http://192.168.0.220:9000/application/saml/pwpush-dev/metadata/` — é o
+   valor que vai em `Settings.authentication.saml.idp_metadata_url` quando a
+   Fase 3 estiver pronta para ser testada contra este ambiente.
 
 ## Critério de saída da Fase 0 (checklist)
 
-- [ ] `docker compose up -d` sobe sem erro nos 5 serviços.
-- [ ] `ldapwhoami` com `alice`/`TestLdap123!` retorna o DN dela (bind direto ok).
-- [ ] `ldapsearch` com a conta de serviço lista `memberOf`/grupo de `alice` e `bob`.
-- [ ] Application SAML `pwpush-dev` criada no Authentik, metadata URL acessível.
-- [ ] Mapping de `groups` no assertion retorna `["xpto"]` para o usuário de
-      teste daquele grupo (conferível em **Events → Logs** do Authentik após
-      um login de teste na própria UI do Authentik, antes mesmo de existir
-      SP real).
+- [x] `docker compose up -d` sobe sem erro nos 5 serviços.
+- [x] `ldapwhoami` com `alice`/`TestLdap123!` retorna o DN dela (bind direto ok).
+- [x] `ldapsearch` com a conta de serviço lista `memberOf`/grupo de `alice` e `bob`.
+- [x] Application SAML `pwpush-dev` criada no Authentik, metadata URL acessível.
+- [x] Mapping de `groups` no assertion retorna `["xpto"]` para o usuário de
+      teste daquele grupo — confirmado via aba **Preview** do Provider
+      (`Applications → Providers → pwpush-dev → Preview`, usuário
+      `alice-saml`): atributo `Group` = `xpto`.
+
+**Fase 0 concluída em 2026-12-07.**
 
 ## Encerrar / limpar
 
