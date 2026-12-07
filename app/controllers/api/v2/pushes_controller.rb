@@ -86,7 +86,7 @@ class Api::V2::PushesController < Api::V1::PushesController
 
     assign_notify_by_email_fields(@push, notify_emails_params)
 
-    if @push.valid?(:notify_emails)
+    if @push.valid_notify_email?
       log_creation_email_send(@push)
       render json: {message: I18n._("Recipient(s) are added to the queue to be sent.")}, status: :created
     else

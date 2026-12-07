@@ -29,7 +29,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
   test "validates presence of notify_emails_to when validation_context is :notify_emails" do
     @push.notify_emails_to = nil
 
-    assert_not @push.valid?(:notify_emails)
+    assert_not @push.valid_notify_email?
     assert_includes @push.errors[:notify_emails_to], "cannot be left blank"
   end
 
@@ -37,25 +37,25 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
   test "accepts valid locale in notify_emails_to_locale" do
     @push.notify_emails_to_locale = "en"
 
-    assert @push.valid?(:notify_emails)
+    assert @push.valid_notify_email?
   end
 
   test "accepts empty locale in notify_emails_to_locale" do
     @push.notify_emails_to_locale = ""
 
-    assert @push.valid?(:notify_emails)
+    assert @push.valid_notify_email?
   end
 
   test "accepts blank notify_emails_to_locale" do
     @push.notify_emails_to_locale = nil
 
-    assert @push.valid?(:notify_emails)
+    assert @push.valid_notify_email?
   end
 
   test "rejects invalid locale in notify_emails_to_locale" do
     @push.notify_emails_to_locale = "invalid_locale"
 
-    assert_not @push.valid?(:notify_emails)
+    assert_not @push.valid_notify_email?
     assert_includes @push.errors[:notify_emails_to_locale], "is not within the available options"
   end
 
@@ -63,7 +63,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
   test "rejects email notification when feature is not enabled" do
     Settings.mail.smtp_address = nil
 
-    assert_not @push.valid?(:notify_emails)
+    assert_not @push.valid_notify_email?
     assert_includes @push.errors[:notify_emails_to], "are not available"
     assert_includes @push.errors[:notify_emails_to_locale], "is not available"
     assert_includes @push.errors[:base], "Notify by email feature is not enabled"
@@ -85,7 +85,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     emails = Array.new(6) { |i| "user#{i}@example.com" }.join(",")
     push.notify_emails_to = emails
 
-    refute push.valid?(:notify_emails)
+    refute push.valid_notify_email?
     assert_includes push.errors[:notify_emails_to], "contains more than 5 email(s)"
   end
 
@@ -97,7 +97,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     emails = Array.new(4) { |i| "user#{i}@example.com" }.join(",")
     @push.notify_emails_to = emails
 
-    assert @push.valid?(:notify_emails)
+    assert @push.valid_notify_email?
   end
 
   test "rejects emails when remaining limit is exceeded for a new push with previous notifications" do
@@ -108,7 +108,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     emails = Array.new(5) { |i| "user#{i}@example.com" }.join(",")
     @push.notify_emails_to = emails
 
-    assert_not @push.valid?(:notify_emails)
+    assert_not @push.valid_notify_email?
     assert_includes @push.errors[:base], "You can notify up to 5 email(s) and you have already sent emails to 1 recipients"
   end
 
@@ -119,7 +119,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     @push.notify_emails_to = "test@example.com"
     @push.notify_emails_to_locale = "en"
 
-    assert_not @push.valid?(:notify_emails)
+    assert_not @push.valid_notify_email?
     assert_includes @push.errors[:notify_emails_to], "are not available for expired pushes"
     assert_includes @push.errors[:notify_emails_to_locale], "is not available for expired pushes"
   end
@@ -139,7 +139,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
   test "rejects invalid email format in notify_emails_to" do
     @push.notify_emails_to = "invalid-email-format"
 
-    assert_not @push.valid?(:notify_emails)
+    assert_not @push.valid_notify_email?
     assert @push.errors[:notify_emails_to].any? { |m| m.include?("invalid email") }
   end
 

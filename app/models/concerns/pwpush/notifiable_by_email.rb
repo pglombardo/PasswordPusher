@@ -6,19 +6,14 @@ module Pwpush
     MAX_NOTIFY_BY_EMAILS = 5
 
     included do
-      attr_accessor :notify_by_email_skip_limit_validation, :skip_notify_by_email_fields_update_validation
+      attr_accessor :notify_by_email_skip_limit_validation
 
       has_encrypted :notify_emails_to, :notify_emails_to_locale
 
       has_many :notify_by_emails_audit_logs, -> { where(kind: :creation_email_send) }, class_name: "AuditLog", dependent: :destroy
       has_many :notify_by_emails, through: :notify_by_emails_audit_logs
 
-      with_options on: [:create, :notify_emails] do
-        validates :notify_emails_to, multiple_emails: true
-        validates :notify_emails_to_locale, allow_blank: true, inclusion: {in: I18n.available_locales.map(&:to_s)}
-
-        validate :validate_notify_by_email
-      end
+      validate :validate_notify_by_email, on: :create
 
       validate :notify_emails_to_for_update, on: :update
       validate :notify_emails_to_locale_for_update, on: :update
@@ -30,6 +25,14 @@ module Pwpush
       def notify_by_email_available?
         Settings.notify_by_email_available?
       end
+    end
+
+    def valid_notify_email?
+      errors.clear
+
+      validate_notify_by_email(required: true)
+
+      errors.empty?
     end
 
     class_methods do
@@ -47,9 +50,19 @@ module Pwpush
 
     private
 
-    def validate_notify_by_email
-      validate_notify_emails_to_presence if validation_context == :notify_emails
-      return unless notify_emails_to.present? || notify_emails_to_locale.present?
+    def validate_notify_by_email(required: false)
+      validate_notify_emails_to_presence if required
+
+      ActiveModel::Validations::InclusionValidator.new(
+        attributes: :notify_emails_to_locale,
+        in: I18n.available_locales.map(&:to_s),
+        allow_blank: true
+      ).validate(self)
+
+      return unless notify_emails_to.present?
+
+      MultipleEmailsValidator.new(attributes: :notify_emails_to)
+        .validate(self)
 
       validate_notify_by_email_allowed_for_user
       validate_notify_by_email_availability
@@ -84,7 +97,7 @@ module Pwpush
         return
       end
 
-      notify_by_email_custom_validations
+      notify_emails_to_custom_validations
     end
 
     def validate_notify_by_email_limit
@@ -113,8 +126,6 @@ module Pwpush
     #
     # @return [nil]
     def notify_emails_to_for_update
-      return if skip_notify_by_email_fields_update_validation
-
       errors.add(:notify_emails_to, _("cannot be updated")) if will_save_change_to_notify_emails_to?
     end
 
@@ -124,13 +135,11 @@ module Pwpush
     #
     # @return [nil]
     def notify_emails_to_locale_for_update
-      return if skip_notify_by_email_fields_update_validation
-
       errors.add(:notify_emails_to_locale, _("cannot be updated")) if will_save_change_to_notify_emails_to_locale?
     end
 
     # Override this method in the model to add custom validations
-    def notify_by_email_custom_validations
+    def notify_emails_to_custom_validations
       nil
     end
   end
