@@ -521,21 +521,48 @@ usa só stdlib.
 atingido — depende de `bundle add ruby-saml` + `bin/ci` + validação manual contra o Authentik de
 dev da Fase 0; um segundo IdP nem foi provisionado ainda.)*
 
-### Fase 4 — Enforcement, break-glass e hardening — 1–2 semanas
-- `enforce_sso` com exceção de break-glass para `owner`.
-- Resync de memberships a cada login (remoção automática quando grupo externo muda).
-- Rate limiting nos endpoints de auth externa.
-- Documentação pública (`Configuration.md` + novo `docs/sso.md`, estilo da doc já existente do
-  projeto) e changelog.
+### Fase 4 — Enforcement, break-glass e hardening — 1–2 semanas — ✅ código completo, pendente `bin/ci` + pentest real
+- ✅ `enforce_sso` com exceção de break-glass para `owner`: checado em
+  `Users::SessionsController#reject_if_sso_enforced_and_not_owner!`, **antes** de qualquer
+  verificação de senha (uma conta bloqueada nunca tem a senha comparada). Tela de login esconde o
+  form local atrás de um `<details>` ("Instance owner emergency sign-in") quando `enforce_sso` está
+  ligado, mas nunca o remove — owner sempre consegue chegar lá. Testado com LDAP configurado e
+  apontando pra host inexistente, confirmando que um IdP fora do ar não bloqueia o owner
+  (`test/integration/enforce_sso_test.rb`).
+- ✅ Resync de memberships a cada login — **já existia desde a Fase 2**: `JitProvisioner#call`
+  chama `GroupMappingResolver.sync!` em **todo** login (não só no primeiro), tanto no fluxo LDAP
+  quanto SAML. Nada novo foi necessário aqui.
+- ✅ Rate limiting: `rack-attack` **já era dependência real do projeto** (`Gemfile`/`Gemfile.lock`,
+  não um gem novo bloqueado) — adicionados throttles `ldap-logins/ip`, `ldap-logins/username` e
+  `saml-callback/ip` em `config/initializers/rack_attack.rb`, mesmo orçamento (5 tentativas/20s)
+  dos throttles de login local já existentes. Testado em
+  `test/integration/ldap_saml_throttle_test.rb`.
+- ✅ Validação de `NameID` format no SAML (§4.7): `SamlAuthenticator` agora rejeita qualquer
+  formato fora de `emailAddress`/`persistent` — mas essa checagem específica **nunca foi
+  exercitada** (depende de uma `Response` real da gem `ruby-saml`, mesmo bloqueio de ambiente das
+  Fases 2/3).
+- ✅ Documentação: `docs/sso.md` novo (LDAP, SAML, Teams/RBAC, enforce_sso/break-glass, rate
+  limiting, audit log) + `Configuration.md` ganhou um link pra ele. **Não** inclui changelog: o
+  projeto não mantém um `CHANGELOG.md` manual — usa Release Drafter a partir de labels de PR
+  (`RELEASE.md`), que só se aplica quando isto for de fato mergeado como PR.
 
 **Critério de saída:** pentest interno leve (checklist OWASP ASVS para SSO/LDAP) sem achados
-críticos; doc publicada.
+críticos; doc publicada. *(Doc publicada nesta passada. Pentest real não foi feito — depende de um
+ambiente rodando de verdade, mesmo bloqueio de todas as fases anteriores.)*
 
-### Fase 5 — Extensões opcionais (pós-GA, sem data fixa)
+### Fase 5 — Extensões opcionais (pós-GA, sem data fixa) — ❌ não iniciada, de propósito
 - SCIM provisioning (de-provisioning automático sem esperar o próximo login).
 - Single Logout (SLO) SAML.
 - OIDC genérico reaproveitando a mesma camada `JitProvisioner`/`omniauth`.
 - Multi-IdP (mais de um SAML configurado simultaneamente, ex. duas empresas coligadas).
+
+Diferente das Fases 1–4, esta não tem escopo/duração fechados no roadmap original ("sem data
+fixa") — é uma lista de extensões pós-GA, não um próximo passo obrigatório. Cada item é grande e
+pouco especificado o suficiente (SCIM e um segundo protocolo OIDC, em particular) que escrevê-los
+"as ciegas" nesta sessão, sem conseguir rodar nem o que já existe, seria o tipo de código não
+verificável que as Fases 1–4 já acumularam em excesso. Decisão: não iniciar a Fase 5 até que pelo
+menos uma validação real (bundle install + bin/ci + teste manual contra o Authentik/OpenLDAP de
+dev) tenha acontecido nas Fases 0–4.
 
 | Fase | Duração estimada | Pode paralelizar com |
 |---|---|---|

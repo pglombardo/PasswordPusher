@@ -12,8 +12,8 @@ end
 # Same situation as test/lib/pwpush/identity/ldap_authenticator_test.rb: `ruby-saml` is not in
 # the Gemfile yet, so these tests only cover the fail-closed path and self-skip once the gem is
 # installed. Once `bundle add ruby-saml` has been run for real, add tests that exercise
-# #process_response against a real (or fixture) signed SAMLResponse -- that logic has never been
-# exercised.
+# #process_response against a real (or fixture) signed SAMLResponse -- that logic, including the
+# NameID format allowlist (SPEC-0001 §4.7), has never been exercised.
 class Pwpush::Identity::SamlAuthenticatorTest < ActiveSupport::TestCase
   setup do
     @setting = AuthenticationSetting.current

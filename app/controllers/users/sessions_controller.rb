@@ -41,10 +41,33 @@ class Users::SessionsController < Devise::SessionsController
         email: sign_in_params[:email]
       )
       clear_otp_user_from_session
+      return if reject_if_sso_enforced_and_not_owner!(resource)
+
       start_two_factor_if_required if resource&.otp_required_for_login?
     elsif session[:otp_user_id].present?
       complete_two_factor_sign_in
     end
+  end
+
+  # SPEC-0001 §3.1/§4.7 (Fase 4): enforce_sso never blocks 100% of local login -- the owner
+  # always has this "break-glass" path, so a dead IdP can never cause a full instance lockout.
+  # Blocks local login outright -- before any password check -- for every account except the
+  # instance owner, once an admin has turned enforce_sso on. Checking this before the password
+  # (rather than signing in and then kicking the user back out) means a blocked account's
+  # password is never even compared, and the OTP step is never reached either.
+  def reject_if_sso_enforced_and_not_owner!(user)
+    return false if user.nil? # unknown email: let the normal "invalid credentials" flow handle it
+    return false unless AuthenticationSetting.current.enforce_sso?
+    return false if user.owner?
+
+    AuthenticationEvent.create!(
+      event: "login_failure", provider: "local", user: user, ip: request.remote_ip,
+      detail: "blocked: enforce_sso is on and this account is not the instance owner"
+    )
+    Pwpush::Metrics.increment(:authentication_events, labels: {event: "local_login_blocked_by_enforce_sso", mfa: false})
+
+    redirect_to new_user_session_path, alert: _("Local sign-in is disabled. Please use your organization's single sign-on.")
+    true
   end
 
   def start_two_factor_if_required

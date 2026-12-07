@@ -17,9 +17,17 @@ module Pwpush
     # scope note in docs/specs/0001-ldap-saml-sso-rbac.md for the full reasoning.
     #
     # Unverified: no gem to run this against. Signature/attribute API calls below (is_valid?,
-    # name_id, attributes[]/attributes.multi) match ruby-saml's documented public API as of this
-    # writing, but that has not been confirmed against a real installed version.
+    # name_id, name_id_format, attributes[]/attributes.multi) match ruby-saml's documented public
+    # API as of this writing, but that has not been confirmed against a real installed version.
     class SamlAuthenticator
+      # SPEC-0001 §4.7: reject any NameID format other than these two, so every provisioned
+      # account is traceable back to a real, stable identity -- never "unspecified" with no
+      # email guarantee.
+      ALLOWED_NAME_ID_FORMATS = %w[
+        urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+        urn:oasis:names:tc:SAML:2.0:nameid-format:persistent
+      ].freeze
+
       Result = Struct.new(:success?, :uid, :email, :groups, :raw_info, :error, keyword_init: true) do
         def self.failure(error)
           new(success?: false, error: error)
@@ -49,6 +57,10 @@ module Pwpush
 
         response = OneLogin::RubySaml::Response.new(saml_response_param, settings: saml_settings(callback_url))
         return Result.failure(Array(response.errors).join("; ")) unless response.is_valid?
+
+        unless ALLOWED_NAME_ID_FORMATS.include?(response.name_id_format)
+          return Result.failure("unsupported NameID format: #{response.name_id_format.inspect}")
+        end
 
         email = response.attributes[setting.saml_attribute_email]
         return Result.failure("assertion has no #{setting.saml_attribute_email} attribute") if email.blank?

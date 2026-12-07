@@ -1,0 +1,94 @@
+# LDAP, SAML (SSO) and Teams/RBAC
+
+This covers the identity features added on top of upstream Password Pusher by this fork:
+LDAP login, SAML (SSO) login, Teams, and role-based access control (RBAC). Full product and
+technical rationale lives in [SPEC-0001](specs/0001-ldap-saml-sso-rbac.md); this page is the
+admin-facing how-to.
+
+> **Status:** this is new, unreleased functionality. As of this writing it has never been run
+> against a real Ruby process in this fork's development environment (see the environment notes
+> in SPEC-0001's Fase 1-3 sections) -- `net-ldap` and `ruby-saml` still need to be added via
+> `bundle add` before LDAP or SAML login can work at all. Teams/RBAC (Fase 1) do not depend on
+> either gem.
+
+## Teams and roles
+
+Every user belongs to one or more **Teams** via a `Membership` (user, team, role). On upgrade,
+a `Default` team is created automatically and every existing user/push is migrated into it --
+no manual action needed.
+
+Roles:
+
+| Role | Scope | Can |
+|---|---|---|
+| `owner` | Instance | Everything. The only role that can sign in locally when `enforce_sso` is on. Configures LDAP/SAML/Teams. |
+| `admin` | Instance or Team | Manages users/pushes within their scope. |
+| `member` | Team | Creates, views and expires their own pushes. |
+| `auditor` | Instance or Team | Read-only: sees push metadata and audit logs, never the decrypted payload. |
+
+Manage teams at `/admin/teams`.
+
+## LDAP login
+
+Configure at `/admin/authentication` (instance owner only):
+
+1. Enable LDAP, fill in the host, port, encryption (`starttls` recommended; avoid `plain` in
+   production), service account DN/password, base DN, and the UID/email/group attribute names.
+2. Click **Test LDAP bind** to verify the service account can bind before relying on it.
+3. Save. The login page now shows a directory-login form below the local one.
+
+Group membership is resolved two ways, depending on your directory:
+
+- **AD-style**: the user entry itself has a `memberOf` attribute.
+- **POSIX/OpenLDAP-style**: group entries list members separately -- set **Group base DN** so
+  the authenticator searches there instead.
+
+## SAML (SSO) login
+
+1. At `/admin/authentication`, enable SAML and set the **SP entity ID** (your pwpush URL) and
+   the **IdP metadata URL**. The page shows the ACS/callback URL and entity ID to give your IdP.
+2. Create the application/provider on your IdP side using those two values. NameID format must
+   be `emailAddress` or `persistent` -- pwpush rejects any other format, so the IdP must send a
+   real, stable email-backed identity.
+3. Save, then click **Fetch IdP metadata**. This parses the IdP's metadata XML (no extra gem
+   needed -- it's done with Ruby's own `Net::HTTP`/`REXML`) to pull the SSO redirect URL and
+   signing certificate. Re-run this whenever the IdP rotates its certificate.
+4. Once metadata has been fetched, the login page shows a "Sign in with SSO" button.
+
+There is currently no scheduled refresh of IdP metadata (it's admin-triggered, not a background
+job) and no SP metadata endpoint for the IdP to auto-discover -- configure the IdP side manually,
+as in the Fase 0 reference setup against Authentik.
+
+## Just-in-time (JIT) provisioning and group mapping
+
+The first time someone signs in via LDAP or SAML, pwpush creates a local account automatically
+(no password usable for local login). On every login, group membership is re-synced:
+
+- An external group mapped via `/admin/teams`'s group mappings puts the user in that team with
+  that role.
+- An unmapped group puts the user in the `Default` team as a `member`.
+- A group the user lost puts them out of the corresponding team -- **except** a membership an
+  admin granted by hand (`source: manual`), which JIT sync never touches or removes.
+
+## Enforcing SSO (and the break-glass path)
+
+Turn on **Enforce SSO** at `/admin/authentication` to require LDAP/SAML for everyone except the
+instance owner. This is deliberately **not** an absolute lock: the owner can always reach a
+local-password sign-in, behind a "Instance owner emergency sign-in" disclosure on the login page,
+so a misconfigured or unreachable IdP can never lock every admin out. The check happens before
+any password is verified, so a non-owner account's password is never even compared once SSO is
+enforced for them.
+
+The `/api/*` Bearer-token flow is unaffected by `enforce_sso` -- it was never part of the
+session-based login flow it enforces.
+
+## Rate limiting
+
+LDAP bind attempts (`/users/auth/ldap`) and SAML callbacks (`/users/auth/saml/callback`) share
+the same `rack-attack` throttle budgets as local login (5 attempts / 20s by IP, and by username
+for LDAP). See `config/initializers/rack_attack.rb`.
+
+## Audit log
+
+Every login attempt -- local, LDAP or SAML, success or failure -- and every configuration change
+is recorded in `AuthenticationEvent`, independent of the existing push-scoped `AuditLog`.

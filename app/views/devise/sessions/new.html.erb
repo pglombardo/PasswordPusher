@@ -1,29 +1,37 @@
 <% title(I18n.t('devise.general.login')) %>
 <h2 class='my-3'><%= I18n.t('devise.general.login') %></h1>
 
-<%= form_for(resource, as: resource_name, url: session_path(resource_name), data: { turbo: false }) do |f| %>
-  <div class="form-floating">
-    <%= f.email_field :email, class: 'form-control', autofocus: true, autocomplete: "email", placeholder: "name@example.com", required: true %>
-    <%= f.label :email, _('Email'), for: 'user_email' %>
-  </div>
+<% auth_setting = AuthenticationSetting.current %>
 
-  <div class="form-floating">
-    <%= f.password_field :password, class: 'form-control', autocomplete: "current-password", placeholder: 'password', required: true %>
-    <%= f.label :password, _('Password'), for: 'user_password' %>
-  </div>
-
-  <% if devise_mapping.rememberable? %>
-    <div class="checkbox mt-3">
-      <label>
-        <%= f.check_box :remember_me %> <%= I18n.t('devise.general.remember_me') %>
-      </label>
+<% local_form = capture do %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), data: { turbo: false }) do |f| %>
+    <div class="form-floating">
+      <%= f.email_field :email, class: 'form-control', autofocus: true, autocomplete: "email", placeholder: "name@example.com", required: true %>
+      <%= f.label :email, _('Email'), for: 'user_email' %>
     </div>
-  <% end %>
 
-  <button class="w-100 btn btn-lg btn-primary mt-3" type="submit"><%= I18n.t('devise.general.login') %></button>
+    <div class="form-floating">
+      <%= f.password_field :password, class: 'form-control', autocomplete: "current-password", placeholder: 'password', required: true %>
+      <%= f.label :password, _('Password'), for: 'user_password' %>
+    </div>
+
+    <% if devise_mapping.rememberable? %>
+      <div class="checkbox mt-3">
+        <label>
+          <%= f.check_box :remember_me %> <%= I18n.t('devise.general.remember_me') %>
+        </label>
+      </div>
+    <% end %>
+
+    <button class="w-100 btn btn-lg btn-primary mt-3" type="submit"><%= I18n.t('devise.general.login') %></button>
+  <% end %>
 <% end %>
 
-<% if AuthenticationSetting.current.ldap_enabled? %>
+<% unless auth_setting.enforce_sso? %>
+  <%= local_form %>
+<% end %>
+
+<% if auth_setting.ldap_enabled? %>
   <hr class="my-4">
   <h2 class="h6 text-muted mb-3"><%= _("Or sign in with your directory account") %></h2>
   <%= form_tag(user_ldap_session_path, data: {turbo: false}) do %>
@@ -41,7 +49,16 @@
   <% end %>
 <% end %>
 
-<% if AuthenticationSetting.current.saml_ready? %>
+<% if auth_setting.saml_ready? %>
   <hr class="my-4">
   <%= link_to _("Sign in with SSO"), user_saml_session_path, class: "w-100 btn btn-lg btn-outline-primary d-block text-center" %>
+<% end %>
+
+<% if auth_setting.enforce_sso? %>
+  <hr class="my-4">
+  <details class="mt-2">
+    <summary class="text-muted small"><%= _("Instance owner emergency sign-in") %></summary>
+    <p class="text-muted small mt-2"><%= _("Single sign-on is required for this instance. Only the instance owner account can sign in with a local password, so a down or misconfigured identity provider can never lock everyone out.") %></p>
+    <div class="mt-3"><%= local_form %></div>
+  </details>
 <% end %>

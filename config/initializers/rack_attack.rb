@@ -91,5 +91,26 @@ if defined? Rack::Attack
         email.to_s.downcase.gsub(/\s+/, "").presence
       end
     end
+
+    # SPEC-0001 §4.7 (Fase 4): same brute-force budget for LDAP bind attempts as local login.
+    #
+    throttle("ldap-logins/ip", limit: 5, period: 20.seconds) do |req|
+      req.ip if req.path == "/users/auth/ldap" && req.post?
+    end
+
+    throttle("ldap-logins/username", limit: 5, period: 20.seconds) do |req|
+      if req.path == "/users/auth/ldap" && req.post?
+        req.params["username"].to_s.downcase.strip.presence
+      end
+    end
+
+    # SPEC-0001 §4.7 (Fase 4): throttle the SAML ACS endpoint by IP only -- unlike the email/
+    # username params above, SAMLResponse isn't a trustworthy identity until
+    # Pwpush::Identity::SamlAuthenticator validates its signature, so there's no safe
+    # pre-validation identity to key a second throttle on.
+    #
+    throttle("saml-callback/ip", limit: 10, period: 20.seconds) do |req|
+      req.ip if req.path == "/users/auth/saml/callback" && req.post?
+    end
   end
 end

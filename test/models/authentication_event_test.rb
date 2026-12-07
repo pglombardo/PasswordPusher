@@ -12,7 +12,7 @@ class AuthenticationEventTest < ActiveSupport::TestCase
     assert event.valid?
   end
 
-  test "provider is optional (e.g. config_change has none) but must be ldap or saml if present" do
+  test "provider is optional (e.g. config_change has none) but must be ldap, saml or local if present" do
     event = AuthenticationEvent.new(event: "config_change")
     assert event.valid?
 
@@ -20,6 +20,9 @@ class AuthenticationEventTest < ActiveSupport::TestCase
     assert_not event.valid?
 
     event.provider = "ldap"
+    assert event.valid?
+
+    event.provider = "local"
     assert event.valid?
   end
 
