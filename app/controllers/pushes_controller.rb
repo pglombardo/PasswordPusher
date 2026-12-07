@@ -124,8 +124,7 @@ class PushesController < BaseController
 
   # GET /p/:url_token/edit
   def edit
-    # Verify the push belongs to the current user
-    unless @push.owned_by?(current_user)
+    unless policy(@push).update?
       redirect_to :root, notice: I18n._("That push doesn't belong to you.")
       return
     end
@@ -137,7 +136,15 @@ class PushesController < BaseController
   def create
     @push = Push.new(push_params)
 
-    @push.user_id = current_user.id if user_signed_in?
+    if user_signed_in?
+      @push.user_id = current_user.id
+      # Default the push to the user's own team so Team-scoped visibility (PushPolicy::Scope)
+      # has something to work with -- prefer a non-Default team if the user belongs to one,
+      # since that's the team a RBAC setup like SPEC-0001 actually cares about scoping by.
+      membership = current_user.memberships.joins(:team).where(teams: {default_team: false}).first ||
+        current_user.memberships.first
+      @push.team_id = membership&.team_id
+    end
 
     if @push.settings_for_kind.nil?
       redirect_to new_push_path, alert: _("That push type is not supported.")
@@ -171,8 +178,7 @@ class PushesController < BaseController
 
   # PATCH/PUT /p/:url_token
   def update
-    # Verify the push belongs to the current user
-    unless @push.owned_by?(current_user)
+    unless policy(@push).update?
       redirect_to :root, notice: I18n._("That push doesn't belong to you.")
       return
     end
@@ -280,7 +286,7 @@ class PushesController < BaseController
   def notify_emails
     authenticate_user!
 
-    unless @push.owned_by?(current_user)
+    unless policy(@push).update?
       redirect_to :root, notice: I18n._("That push doesn't belong to you.")
       return
     end
@@ -336,7 +342,7 @@ class PushesController < BaseController
       end
       return
     end
-    unless @push.owned_by?(current_user)
+    unless policy(@push).update?
       redirect_to :root, notice: I18n._("That push doesn't belong to you.")
       return
     end
@@ -345,8 +351,9 @@ class PushesController < BaseController
   end
 
   def expire
-    # Check if the push is deletable by the viewer or if the user is the owner
-    unless @push.deletable_by?(current_user)
+    # Deletable by the viewer (Push#deletable_by_viewer, unrelated to any role), by its creator,
+    # by an instance admin, or by a team admin (PushPolicy#destroy?).
+    unless @push.deletable_by_viewer == true || policy(@push).destroy?
       redirect_to :root, notice: I18n._("That push is not deletable by viewers and does not belong to you.")
       return
     end
@@ -365,8 +372,7 @@ class PushesController < BaseController
   end
 
   def delete_file
-    # Verify the push belongs to the current user
-    unless @push.owned_by?(current_user)
+    unless policy(@push).update?
       redirect_to :root, notice: I18n._("That push doesn't belong to you.")
       return
     end
@@ -397,14 +403,17 @@ class PushesController < BaseController
   def index
     @filter = params[:filter]
 
+    # policy_scope (PushPolicy::Scope): own pushes, plus every push in a team the user
+    # administers or audits (SPEC-0001 §3.3) -- a plain team member still only sees their own.
+    base_scope = policy_scope(Push).includes(:audit_logs)
+
     @pushes = if @filter
-      Push.includes(:audit_logs)
-        .where(user_id: current_user.id, expired: @filter == "expired")
+      base_scope
+        .where(expired: @filter == "expired")
         .page(params[:page])
         .order(created_at: :desc)
     else
-      Push.includes(:audit_logs)
-        .where(user_id: current_user.id)
+      base_scope
         .page(params[:page])
         .order(expired: :asc, created_at: :desc)
     end

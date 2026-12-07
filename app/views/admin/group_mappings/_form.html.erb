@@ -1,0 +1,32 @@
+<%= form_with model: group_mapping, url: url, local: true do |f| %>
+  <% if group_mapping.errors.any? %>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% group_mapping.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :external_group, _("External group"), class: "form-label" %>
+    <%= f.text_field :external_group, class: "form-control" %>
+    <div class="form-text">
+      <%= _("The LDAP group's DN or POSIX group name, or the exact value your SAML/OIDC IdP sends in its groups claim. Must be unique across the whole instance -- a group can only map to one team.") %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :role, _("Role granted"), class: "form-label" %>
+    <%= f.select :role, Membership::ROLES, {}, class: "form-select" %>
+    <div class="form-text">
+      <%= _("member: can create pushes, sees only their own. admin: full control over this team's pushes and members. auditor: sees that a push exists, never its decrypted content.") %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to _("Cancel"), admin_team_group_mappings_path(@team), class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

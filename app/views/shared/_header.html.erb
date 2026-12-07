@@ -34,6 +34,15 @@
               </li>
               <li><hr class="dropdown-divider"></li>
             <% end %>
+            <% if current_user.memberships.any? %>
+              <li>
+                <%= link_to teams_path, class: "dropdown-item d-flex align-items-center gap-2 py-2" do %>
+                  <em class="bi bi-people text-secondary"></em>
+                  <%= _('My Teams') %>
+                <% end %>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+            <% end %>
             <li>
               <%= link_to edit_user_registration_path, class: "dropdown-item d-flex align-items-center gap-2 py-2" do %>
                 <em class="bi bi-pencil-square text-secondary"></em>

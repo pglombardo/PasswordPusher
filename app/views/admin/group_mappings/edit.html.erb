@@ -1,0 +1,10 @@
+<% content_for :title, _("Edit Group Mapping: %{team}") % {team: @team.name} %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <h1 class="h5 fw-bold text-dark mb-0"><%= _("Edit mapping for %{group}") % {group: @group_mapping.external_group} %></h1>
+  </div>
+  <div class="card-body">
+    <%= render "form", group_mapping: @group_mapping, url: admin_team_group_mapping_path(@team, @group_mapping) %>
+  </div>
+</div>

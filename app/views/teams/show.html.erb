@@ -1,0 +1,144 @@
+<% title(@team.name) %>
+
+<div class="bg-body-tertiary border rounded-3 p-3 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <em class="bi bi-people-fill fs-4 text-primary"></em>
+      <h1 class="h4 mb-0 fw-semibold"><%= @team.name %></h1>
+      <% if @membership %>
+        <span class="badge bg-light text-dark border"><%= @membership.role %></span>
+      <% end %>
+    </div>
+    <%= link_to teams_path, class: "btn btn-outline-secondary btn-sm" do %>
+      <em class="bi bi-arrow-left me-1"></em><%= _('All Teams') %>
+    <% end %>
+  </div>
+</div>
+
+<main>
+  <div class="card shadow-sm mb-4">
+    <div class="card-header border-bottom d-flex align-items-center justify-content-between">
+      <h2 class="h6 fw-semibold mb-0"><%= _('Team Pushes') %></h2>
+      <span class="text-muted small"><%= _('%{count} pushes') % {count: @pushes.total_count} %></span>
+    </div>
+    <div class="card-body p-0">
+      <% if @pushes.empty? %>
+        <p class="text-muted text-center py-4 mb-0"><%= _('No pushes yet.') %></p>
+      <% else %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3"><%= _('Name / ID') %></th>
+                <th><%= _('Created by') %></th>
+                <th><%= _('Created') %></th>
+                <th><%= _('Status') %></th>
+                <th class="text-end pe-3"><%= _('Actions') %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @pushes.each do |push| %>
+                <tr>
+                  <td class="ps-3">
+                    <% if push.name.present? %>
+                      <%= push.name %>
+                    <% else %>
+                      <code class="text-muted small"><%= push.url_token %></code>
+                    <% end %>
+                  </td>
+                  <td class="text-muted small"><%= push.user&.email || _('(anonymous)') %></td>
+                  <td class="text-muted small"><%= local_time(push.created_at, :short) %></td>
+                  <td>
+                    <% if push.expired? %>
+                      <span class="badge bg-danger-subtle text-danger-emphasis"><%= _('Expired') %></span>
+                    <% else %>
+                      <span class="badge bg-success-subtle text-success-emphasis"><%= _('Active') %></span>
+                    <% end %>
+                  </td>
+                  <td class="text-end pe-3">
+                    <div class="btn-group btn-group-sm">
+                      <%= link_to audit_push_path(push), class: 'btn btn-outline-secondary', rel: 'nofollow', title: _('Audit Log') do %>
+                        <em class="bi bi-list-check"></em>
+                      <% end %>
+                      <% unless push.expired? %>
+                        <%= link_to edit_push_path(push), class: 'btn btn-outline-secondary', rel: 'nofollow', title: _('Edit') do %>
+                          <em class="bi bi-pencil"></em>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-3">
+          <%= paginate @pushes, list_classes: %w(pagination justify-content-center mb-0) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @can_manage_members %>
+    <div class="card shadow-sm">
+      <div class="card-header border-bottom">
+        <h2 class="h6 fw-semibold mb-0"><%= _('Members') %></h2>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive mb-4">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th><%= _('Email') %></th>
+                <th><%= _('Role') %></th>
+                <th><%= _('Source') %></th>
+                <th class="text-end"><%= _('Actions') %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @members.each do |membership| %>
+                <tr>
+                  <td><%= membership.user.email %></td>
+                  <td>
+                    <%= form_with model: membership, url: team_membership_path(@team, membership), method: :patch, local: true, class: "d-inline" do |f| %>
+                      <%= f.select :role, Membership::ROLES, {}, class: "form-select form-select-sm d-inline w-auto", onchange: "this.form.requestSubmit()" %>
+                    <% end %>
+                  </td>
+                  <td><span class="badge bg-light text-dark border"><%= membership.source %></span></td>
+                  <td class="text-end">
+                    <%= button_to team_membership_path(@team, membership),
+                        method: :delete,
+                        class: "btn btn-outline-danger btn-sm",
+                        data: {turbo_confirm: _('Remove %{email} from %{team}?') % {email: membership.user.email, team: @team.name}} do %>
+                      <%= _('Remove') %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="h6 fw-semibold"><%= _('Add a member') %></h3>
+        <%= form_with url: team_memberships_path(@team), method: :post, scope: :membership, local: true do |f| %>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <%= f.label :email, _('Email'), class: "form-label small" %>
+              <%= f.text_field :email, class: "form-control", placeholder: "user@example.org" %>
+            </div>
+            <div class="col-md-4">
+              <%= f.label :role, _('Role'), class: "form-label small" %>
+              <%= f.select :role, Membership::ROLES, {}, class: "form-select" %>
+            </div>
+            <div class="col-md-2">
+              <%= f.submit _('Add'), class: "btn btn-primary w-100" %>
+            </div>
+          </div>
+        <% end %>
+        <p class="text-muted small mt-2 mb-0">
+          <%= _('The user must already have an account. To auto-assign members from LDAP/SAML/OIDC groups instead, ask an instance administrator to set up a Group Mapping.') %>
+        </p>
+      </div>
+    </div>
+  <% end %>
+</main>

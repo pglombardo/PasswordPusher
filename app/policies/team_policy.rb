@@ -28,6 +28,17 @@ class TeamPolicy < ApplicationPolicy
     instance_admin? && !record.default_team?
   end
 
+  class Scope < Scope
+    # The teams list (/teams) a regular user sees: only the ones they belong to. Instance
+    # admin/owner sees every team, same as /admin/teams.
+    def resolve
+      return scope.all if user&.admin?
+      return scope.none if user.nil?
+
+      scope.joins(:memberships).where(memberships: {user_id: user.id}).distinct
+    end
+  end
+
   private
 
   def instance_admin?

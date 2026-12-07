@@ -31,6 +31,22 @@ class PushPolicy < ApplicationPolicy
     update?
   end
 
+  class Scope < Scope
+    # Everyone sees their own pushes. A team-scoped admin or auditor (SPEC-0001 §3.3) additionally
+    # sees every push in a team they admin/audit -- instance admin/owner sees everything.
+    def resolve
+      return scope.all if user&.admin?
+
+      managed_team_ids = Membership.where(user: user, role: %w[admin auditor]).pluck(:team_id)
+
+      if managed_team_ids.any?
+        scope.where(user_id: user&.id).or(scope.where(team_id: managed_team_ids))
+      else
+        scope.where(user_id: user&.id)
+      end
+    end
+  end
+
   private
 
   def creator?

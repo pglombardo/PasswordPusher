@@ -55,6 +55,23 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
   end
 
   # create
+  test "create assigns the push to the signed-in user's team" do
+    team = Team.create!(name: "XPTO", slug: "xpto")
+    Membership.create!(user: @user, team: team, role: "member")
+
+    post pushes_path, params: {push: {kind: "text", payload: "secret"}}
+
+    push_url_token = response.redirect_url.match(/\/p\/(.*)\/preview/)[1]
+    assert_equal team, Push.find_by(url_token: push_url_token).team
+  end
+
+  test "create leaves team blank for a user with no team membership" do
+    post pushes_path, params: {push: {kind: "text", payload: "secret"}}
+
+    push_url_token = response.redirect_url.match(/\/p\/(.*)\/preview/)[1]
+    assert_nil Push.find_by(url_token: push_url_token).team_id
+  end
+
   test "create enqueues SendNotifyByEmailJob when user is signed in and params present" do
     job = assert_enqueued_with(job: SendNotifyByEmailJob) do
       post pushes_path, params: {
@@ -315,5 +332,26 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     assert_redirected_to preview_push_path(@push)
     assert_match(/Too many email notification requests/, flash[:alert])
+  end
+
+  # expire
+  test "expire can be done by anyone when deletable_by_viewer is set, not just the creator" do
+    @push.update!(deletable_by_viewer: true)
+    sign_out @user
+
+    delete expire_push_path(@push)
+
+    assert_response :redirect
+    assert @push.reload.expired
+  end
+
+  test "expire is refused for a stranger when deletable_by_viewer is not set" do
+    @push.update!(deletable_by_viewer: false)
+    sign_out @user
+    sign_in users(:luca)
+
+    delete expire_push_path(@push)
+
+    assert_not @push.reload.expired
   end
 end

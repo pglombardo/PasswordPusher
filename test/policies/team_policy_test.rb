@@ -53,4 +53,27 @@ class TeamPolicyTest < ActiveSupport::TestCase
   test "a user with no membership cannot see a team they do not belong to" do
     assert_not TeamPolicy.new(users(:giuliana), @team).show?
   end
+
+  test "Scope: a regular user only sees teams they belong to" do
+    member = users(:two)
+    Membership.create!(user: member, team: @team, role: "member")
+
+    resolved = TeamPolicy::Scope.new(member, Team.all).resolve
+
+    assert_includes resolved, @team
+    assert_not_includes resolved, @default_team
+  end
+
+  test "Scope: an instance owner/admin sees every team" do
+    resolved = TeamPolicy::Scope.new(users(:mr_admin), Team.all).resolve
+
+    assert_includes resolved, @team
+    assert_includes resolved, @default_team
+  end
+
+  test "Scope: a guest sees no teams" do
+    resolved = TeamPolicy::Scope.new(nil, Team.all).resolve
+
+    assert_empty resolved
+  end
 end

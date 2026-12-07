@@ -107,3 +107,5 @@ gem "net-ldap", "~> 0.21.0"
 gem "ruby-saml", "~> 1.18"
 
 gem "jwt", "~> 3.3"
+
+gem "pundit", ">= 2.5"

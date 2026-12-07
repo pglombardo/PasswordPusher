@@ -8,19 +8,33 @@ module Admin
     def promote
       @user = User.find(params[:id])
 
+      # "admin" is a real instance_role in its own right (User::INSTANCE_ROLES) distinct from
+      # "owner" -- useful for a team that should administer Teams/GroupMappings/users org-wide
+      # (e.g. an access-management team) without the extra things "owner" implies (local-login
+      # break-glass under enforce_sso, SCIM token rotation). Defaults to "owner" so every existing
+      # caller/test of this action keeps its prior behavior unless it opts into "admin".
+      role = params[:role] == "admin" ? "admin" : "owner"
+
+      if role == "owner" && !current_user.owner?
+        redirect_to admin_users_path, alert: "Only the instance owner can promote another user to owner."
+        return
+      end
+
       begin
         # Dual-write: `admin` is a deprecated alias (SPEC-0001 §5) kept in sync for this release
         # so `User.where(admin: true)`-style queries stay accurate; `instance_role` is now the
         # source of truth read by User#admin?/#owner?. Raw SQL bypasses `attr_readonly :admin`,
         # same as before this change.
         ActiveRecord::Base.connection.execute(
-          ActiveRecord::Base.sanitize_sql_array(["UPDATE users SET admin=true, instance_role=? WHERE users.id=?", "owner", @user.id])
+          ActiveRecord::Base.sanitize_sql_array(["UPDATE users SET admin=true, instance_role=? WHERE users.id=?", role, @user.id])
         )
         @user.reload
 
-        redirect_to admin_users_path, notice: "#{@user.email} has been promoted to administrator."
+        # Exact wording of the "owner" branch kept unchanged (existing tests match on it).
+        notice = (role == "admin") ? "#{@user.email} has been promoted to administrator (without owner privileges)." : "#{@user.email} has been promoted to administrator."
+        redirect_to admin_users_path, notice: notice
       rescue => e
-        redirect_to admin_users_path, alert: "Failed to promote #{@user.email} to administrator: #{e.message}"
+        redirect_to admin_users_path, alert: "Failed to promote #{@user.email}: #{e.message}"
       end
     end
 

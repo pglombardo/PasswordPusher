@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     draw :admin
     draw :madmin
     draw :users
+    draw :teams
     draw :pushes
     draw :pwp_api
     draw :scim

@@ -84,4 +84,42 @@ class PushPolicyTest < ActiveSupport::TestCase
     assert PushPolicy.new(users(:two), Push.new).create?
     assert_not PushPolicy.new(nil, Push.new).create?
   end
+
+  test "Scope: a plain member only sees their own pushes" do
+    member = users(:two)
+    Membership.create!(user: member, team: @team, role: "member")
+    own_push = Push.create!(kind: "text", user: member, team: @team, payload: "secret")
+
+    resolved = PushPolicy::Scope.new(member, Push.all).resolve
+
+    assert_includes resolved, own_push
+    assert_not_includes resolved, @push
+  end
+
+  test "Scope: a team admin sees every push in their team, not just their own" do
+    team_admin = users(:two)
+    Membership.create!(user: team_admin, team: @team, role: "admin")
+
+    resolved = PushPolicy::Scope.new(team_admin, Push.all).resolve
+
+    assert_includes resolved, @push
+  end
+
+  test "Scope: a team auditor also sees every push in their team" do
+    auditor = users(:two)
+    Membership.create!(user: auditor, team: @team, role: "auditor")
+
+    resolved = PushPolicy::Scope.new(auditor, Push.all).resolve
+
+    assert_includes resolved, @push
+  end
+
+  test "Scope: an instance owner/admin sees every push" do
+    other_push = Push.create!(kind: "text", user: users(:giuliana), payload: "secret")
+
+    resolved = PushPolicy::Scope.new(users(:mr_admin), Push.all).resolve
+
+    assert_includes resolved, @push
+    assert_includes resolved, other_push
+  end
 end

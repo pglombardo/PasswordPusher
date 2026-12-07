@@ -1,0 +1,83 @@
+<% content_for :title, _("Group Mappings: %{team}") % {team: @team.name} %>
+
+<% content_for :breadcrumbs do %>
+  <li class="breadcrumb-item">
+    <%= link_to _("Team Management"), admin_teams_path, class: "text-muted small text-decoration-none" %>
+  </li>
+  <li class="breadcrumb-item">
+    <div class="d-flex align-items-center">
+      <svg class="text-muted me-1" width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+      </svg>
+      <span class="text-muted small"><%= _("Group Mappings") %></span>
+    </div>
+  </li>
+<% end %>
+
+<div class="card shadow-sm">
+  <div class="card-header border-bottom">
+    <div class="d-flex align-items-center justify-content-between">
+      <div>
+        <h1 class="h4 fw-bold text-dark mb-2 d-flex align-items-center">
+          <svg class="text-primary me-3" width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5.13a4 4 0 10-4-4 4 4 0 004 4zm6 4a4 4 0 10-4-4"></path>
+          </svg>
+          <%= _("Group Mappings: %{team}") % {team: @team.name} %>
+        </h1>
+        <p class="text-muted small mb-0">
+          <%= _("Maps an external LDAP/SAML/OIDC group to this team. Applied on every login (see Pwpush::Identity::GroupMappingResolver).") %>
+        </p>
+      </div>
+      <%= link_to new_admin_team_group_mapping_path(@team), class: "btn btn-primary btn-sm d-flex align-items-center" do %>
+        <svg class="me-1" width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <%= _("New Mapping") %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <% if @group_mappings.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th class="border-0"><%= _("External Group") %></th>
+              <th class="border-0"><%= _("Role Granted") %></th>
+              <th class="border-0 text-end"><%= _("Actions") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @group_mappings.each do |group_mapping| %>
+              <tr>
+                <td class="fw-medium text-dark"><code><%= group_mapping.external_group %></code></td>
+                <td><span class="badge bg-light text-dark border"><%= group_mapping.role %></span></td>
+                <td class="text-end">
+                  <div class="d-flex gap-2 justify-content-end">
+                    <%= link_to edit_admin_team_group_mapping_path(@team, group_mapping), class: "btn btn-outline-secondary btn-sm" do %>
+                      <%= _("Edit") %>
+                    <% end %>
+                    <%= button_to admin_team_group_mapping_path(@team, group_mapping),
+                        method: :delete,
+                        class: "btn btn-outline-danger btn-sm",
+                        data: {
+                          turbo_confirm: _("Remove the mapping for %{group}? Members of this group will no longer be auto-assigned to %{team} on next login.") % {group: group_mapping.external_group, team: @team.name}
+                        } do %>
+                      <%= _("Remove") %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-5">
+        <h3 class="h6 fw-medium text-dark"><%= _("No group mappings yet") %></h3>
+        <p class="text-muted small"><%= _("Map an LDAP/SAML/OIDC group to this team so its members are added automatically on login.") %></p>
+      </div>
+    <% end %>
+  </div>
+</div>

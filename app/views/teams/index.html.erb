@@ -1,0 +1,35 @@
+<% title(_('My Teams')) %>
+
+<div class="bg-body-tertiary border rounded-3 p-3 mb-4">
+  <div class="d-flex align-items-center gap-2">
+    <em class="bi bi-people-fill fs-4 text-primary"></em>
+    <h1 class="h4 mb-0 fw-semibold"><%= _('My Teams') %></h1>
+  </div>
+</div>
+
+<main>
+  <% if @teams.empty? %>
+    <div class="text-center py-5">
+      <em class="bi bi-people fs-1 text-muted mb-3 d-block"></em>
+      <h2 class="h5 text-muted"><%= _("You don't belong to any team yet") %></h2>
+      <p class="text-muted"><%= _('Ask an administrator to add you to one.') %></p>
+    </div>
+  <% else %>
+    <div class="row g-3">
+      <% @teams.each do |team| %>
+        <% membership = team.memberships.find { |m| m.user_id == current_user.id } %>
+        <div class="col-md-6 col-lg-4">
+          <%= link_to team_path(team), class: 'card h-100 text-decoration-none shadow-sm' do %>
+            <div class="card-body">
+              <h3 class="h5 fw-semibold text-dark mb-1"><%= team.name %></h3>
+              <span class="badge bg-light text-dark border"><%= membership&.role || 'member' %></span>
+              <% if team.default_team? %>
+                <span class="badge bg-secondary ms-1"><%= _('Default') %></span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</main>

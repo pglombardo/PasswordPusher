@@ -67,6 +67,7 @@
                       <div>
                         <div class="fw-medium text-dark">
                           <%= user.email %>
+                          <span class="badge <%= user.owner? ? "bg-warning text-dark" : "bg-success" %> ms-2"><%= user.owner? ? _("Owner") : _("Admin") %></span>
                           <% if user == current_user %>
                             <span class="badge bg-primary ms-2"><%= _("You") %></span>
                           <% end %>
@@ -194,16 +195,29 @@
                   </td>
                   <td class="text-end">
                     <div class="d-flex gap-2 justify-content-end">
-                      <%= button_to promote_admin_user_path(user),
+                      <%= button_to promote_admin_user_path(user, role: "admin"),
                           method: :patch,
                           class: "btn btn-outline-success btn-sm d-flex align-items-center",
                           data: {
-                            turbo_confirm: _("Are you sure you want to promote %{email} to administrator? This will give them full access to the administration panel.") % { email: user.email }
+                            turbo_confirm: _("Promote %{email} to administrator? They will get full access to the administration panel (Teams, Group Mappings, LDAP/SAML config, other users), but not the instance owner's local-login break-glass access.") % { email: user.email }
                           } do %>
                         <svg class="me-1" width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                         </svg>
-                        <%= _("Promote") %>
+                        <%= _("Promote to Admin") %>
+                      <% end %>
+                      <% if current_user.owner? %>
+                        <%= button_to promote_admin_user_path(user, role: "owner"),
+                            method: :patch,
+                            class: "btn btn-outline-warning btn-sm d-flex align-items-center",
+                            data: {
+                              turbo_confirm: _("Promote %{email} to instance owner? This grants everything an administrator has, plus local-login break-glass access even when Enforce SSO is on.") % { email: user.email }
+                            } do %>
+                          <svg class="me-1" width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                          </svg>
+                          <%= _("Promote to Owner") %>
+                        <% end %>
                       <% end %>
                       <%= render "shared/delete_user_button", user: user, path: admin_user_path(user), push_count: user.pushes.count %>
                     </div>

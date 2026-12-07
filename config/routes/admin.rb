@@ -9,7 +9,9 @@ authenticated :user, lambda { |u| u.admin? } do
       end
     end
 
-    resources :teams
+    resources :teams do
+      resources :group_mappings, except: [:show]
+    end
 
     resources :saml_identity_providers, except: [:show] do
       post :fetch_metadata, on: :member
