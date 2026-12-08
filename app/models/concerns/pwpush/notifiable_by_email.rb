@@ -18,21 +18,17 @@ module Pwpush
       validate :notify_emails_to_for_update, on: :update
       validate :notify_emails_to_locale_for_update, on: :update
 
+      def valid_notify_by_email?
+        errors.clear
+
+        validate_notify_emails_to_fields(required: true)
+
+        errors.empty?
+      end
+
       def notify_by_email_allowed_for?(cur_user)
         notify_by_email_available? && cur_user.present? && (!persisted? || (cur_user == user))
       end
-
-      def notify_by_email_available?
-        Settings.notify_by_email_available?
-      end
-    end
-
-    def valid_notify_by_email?
-      errors.clear
-
-      validate_notify_emails_to_fields(required: true)
-
-      errors.empty?
     end
 
     class_methods do
@@ -49,6 +45,10 @@ module Pwpush
     end
 
     private
+
+    def notify_by_email_available?
+      Settings.notify_by_email_available?
+    end
 
     # All validations for the notify_emails_to and notify_emails_to_locale attributes
     #
@@ -81,7 +81,7 @@ module Pwpush
 
     def validate_notify_by_email_allowed_for_user
       if user.present?
-        if user.email_limit_reached?
+        if user.email_limit_reached? && !notify_by_email_skip_limit_validation
           errors.add(:base, _("The maximum number of emails has been reached for today"))
         end
       else
