@@ -2,8 +2,8 @@
 
 class PushesController < BaseController
   include SetPushAttributes
-  include Pwpush::AssignNotifiableByEmailFields
   include LogEvents
+  include Pwpush::AssignNotifiableByEmailFields
 
   before_action :clear_flash_for_delivery_pages, only: %i[show preliminary], prepend: true
   before_action :set_push, except: %i[new create index]
@@ -274,6 +274,7 @@ class PushesController < BaseController
     @secret_url = helpers.secret_url(@push)
     @qr_code = helpers.qr_code(@secret_url)
     @share_message = helpers.push_share_message_text(@push, secret_url: @secret_url)
+    @push.notify_emails_to = nil
   end
 
   def notify_emails
