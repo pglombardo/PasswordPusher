@@ -72,7 +72,7 @@ gem "puma"
 gem "kaminari", "~> 1.3"
 gem "invisible_captcha", "~> 2.3"
 gem "devise-i18n"
-gem "rails-i18n", "~> 8.1.1"
+gem "rails-i18n", "~> 8.1.2"
 gem "translation"
 gem "local_time"
 
