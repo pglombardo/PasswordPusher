@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_233000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_004000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -113,6 +113,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_233000) do
     t.text "notify_emails_to_ciphertext"
     t.text "notify_emails_to_locale_ciphertext"
     t.boolean "authenticated_recipients", default: false, null: false
+    t.boolean "notify_recipients", default: false, null: false
     t.index ["url_token"], name: "index_pushes_on_url_token", unique: true
     t.index ["user_id"], name: "index_pushes_on_user_id"
   end

@@ -17,6 +17,7 @@ module Pwpush
 
       validate :notify_emails_to_for_update, on: :update
       validate :notify_emails_to_locale_for_update, on: :update
+      validate :notify_recipients_for_update, on: :update
 
       def valid_notify_by_email?
         errors.clear
@@ -138,6 +139,10 @@ module Pwpush
     # @return [nil]
     def notify_emails_to_locale_for_update
       errors.add(:notify_emails_to_locale, _("cannot be updated")) if will_save_change_to_notify_emails_to_locale?
+    end
+
+    def notify_recipients_for_update
+      errors.add(:notify_recipients, _("cannot be updated")) if will_save_change_to_notify_recipients?
     end
 
     # Override this method in the model to add custom validations

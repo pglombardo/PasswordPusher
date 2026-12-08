@@ -85,4 +85,16 @@ module SetPushAttributes
       Settings.authenticated_recipients.default &&
       push.notify_emails_to.present?
   end
+
+  # Omitted requests keep today's behavior: recipient emails still receive the
+  # secret link. An explicit false stores the addresses without sending.
+  def assign_notify_recipients(push, push_params)
+    if push_params.key?(:notify_recipients)
+      raw = push_params[:notify_recipients].to_s.downcase
+      push.notify_recipients = %w[on yes checked true 1].include?(raw)
+      return
+    end
+
+    push.notify_recipients = push.notify_emails_to.present?
+  end
 end

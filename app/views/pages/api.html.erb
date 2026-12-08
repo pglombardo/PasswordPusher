@@ -176,7 +176,8 @@
                 <tr><td><code>passphrase</code></td><td>string</td><td><%= _("No") %></td><td><%= _("Requires this passphrase to retrieve the payload.") %></td></tr>
                 <tr><td><code>name</code></td><td>string</td><td><%= _("No") %></td><td><%= _("Optional label shown to the owner.") %></td></tr>
                 <tr><td><code>note</code></td><td>string</td><td><%= _("No") %></td><td><%= _("Optional owner-only note.") %></td></tr>
-                <tr><td><code>notify_emails_to</code></td><td>string</td><td><%= _("No") %></td><td><%= _("Optional recipients for the push creation email. Comma-separated list of email addresses. Maximum 5 emails. Requires authentication when provided.") %></td></tr>
+                <tr><td><code>notify_emails_to</code></td><td>string</td><td><%= _("No") %></td><td><%= _("Optional recipients. Comma-separated list of email addresses. Maximum 5 emails. Requires authentication when provided. These addresses can open the push when email verification is on, and receive the secret link when notify_recipients is true.") %></td></tr>
+                <tr><td><code>notify_recipients</code></td><td>boolean</td><td><%= _("No") %></td><td><%= _("Email the secret link to notify_emails_to. When omitted, this is true if recipient emails are present. Set false to keep the addresses without sending the link.") %></td></tr>
                 <tr><td><code>notify_emails_to_locale</code></td><td>string</td><td><%= _("No") %></td><td><%= _("Optional locale for the push creation email. See the list of available locales in the") %> <a href="#supported-locales"><%= _("Supported Locales") %></a> <%= _("section. Defaults to #{I18n.default_locale}.") %></td></tr>
               </tbody>
             </table>
@@ -197,6 +198,7 @@
     "retrieval_step": true,
     "notify_emails_to": "email1@example.com, email2@example.com",
     "notify_emails_to_locale": "fr",
+    "notify_recipients": true,
     "authenticated_recipients": true
   }
 }</code></pre>

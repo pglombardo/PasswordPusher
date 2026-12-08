@@ -35,6 +35,10 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "input[name=?]", "push[notify_emails_to]", count: 1
+    assert_select "label", text: "Recipients"
+    assert_select "label", text: "Email the link"
+    assert_select "input[name=?][checked]", "push[notify_recipients]"
+    assert_select "label", text: "Verify before viewing"
   end
 
   test "notify_emails_to field is not shown when mail service is not configured" do
@@ -77,6 +81,26 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "recipient@example.com", notify_by_email.recipients
     assert_equal "fr", notify_by_email.locale
     assert_equal push, notify_by_email.push
+  end
+
+  test "create stores recipients without sending the link when email the link is unchecked" do
+    assert_no_enqueued_jobs only: SendNotifyByEmailJob do
+      post pushes_path, params: {
+        push: {
+          kind: "text",
+          payload: "secret",
+          notify_emails_to: "ada@example.com",
+          notify_recipients: "0",
+          authenticated_recipients: "1"
+        }
+      }
+      assert_response :redirect
+    end
+
+    push = Push.order(:id).last
+    assert_equal "ada@example.com", push.notify_emails_to
+    assert_not push.notify_recipients
+    assert push.authenticated_recipients
   end
 
   test "create doesn't enqueue SendNotifyByEmailJob when user is not signed in" do

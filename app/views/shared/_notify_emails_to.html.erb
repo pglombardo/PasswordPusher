@@ -1,31 +1,47 @@
 <% if (action_name != 'edit') && f.object.notify_by_email_allowed_for?(current_user) %>
-  <div class="row">
-    <div class="col">
-      <label class="form-label fw-medium mt-3"><%= _('Auto-Dispatch: Send Secret Link To') %></label>
-      <% if current_user.present? && current_user.email_limit_reached? %>
-        <div class="alert alert-info">
-          <%= _('You have reached the maximum number of emails you can send today.') %>
-        </div>
-      <% else %>
-        <div class="input-group">
-          <span class="input-group-text">
-            <i class="bi bi-envelope" aria-hidden="true"></i>
-          </span>
-          <%= f.text_field :notify_emails_to, class: "form-control", placeholder: _('recipient@example.com, another@example.com') %>
-          <%= render "shared/notify_emails_to_locale", f: f %>
-        </div>
-        <div class="form-text">
-          <%= _('Separate multiple addresses with commas (max 5).') %>
+  <div class="mt-4">
+    <label class="form-label fw-medium mb-0" for="push_notify_emails_to"><%= _('Recipients') %></label>
+    <div class="form-text mt-0 mb-2"><%= _('Optional. Who should be able to open this.') %></div>
+    <% if current_user.present? && current_user.email_limit_reached? %>
+      <div class="alert alert-info mb-0">
+        <%= _('You have reached the maximum number of emails you can send today.') %>
+      </div>
+    <% else %>
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-envelope" aria-hidden="true"></i>
+        </span>
+        <%= f.text_field :notify_emails_to,
+              class: "form-control",
+              placeholder: _('ada@example.com, grace@example.com'),
+              autocomplete: "off" %>
+        <%= render "shared/notify_emails_to_locale", f: f %>
+      </div>
+      <div class="form-text"><%= _('Separate multiple addresses with commas (max 5).') %></div>
+      <% email_link_checked = params[:push].nil? ? true : f.object.notify_recipients %>
+      <div class="row g-3 mt-1">
+        <div class="<%= Settings.authenticated_recipients.enabled ? "col-md-6" : "col-12" %>">
+          <div class="border rounded p-3 h-100">
+            <div class="form-check mb-0">
+              <%= f.check_box :notify_recipients, class: "form-check-input", checked: email_link_checked %>
+              <%= f.label :notify_recipients, _('Email the link'), class: "form-check-label fw-medium" %>
+            </div>
+            <div class="form-text ms-4 mb-0"><%= _('Send the secret link to these recipients automatically.') %></div>
+          </div>
         </div>
         <% if Settings.authenticated_recipients.enabled %>
           <% auth_checked = params.dig(:push, :authenticated_recipients).nil? ? Settings.authenticated_recipients.default : f.object.authenticated_recipients %>
-          <div class="form-check mt-3">
-            <%= f.check_box :authenticated_recipients, class: "form-check-input", checked: auth_checked %>
-            <%= f.label :authenticated_recipients, _('Verify before viewing'), class: "form-check-label" %>
-            <div class="form-text"><%= _('They must enter a one-time email code before the secret is shown.') %></div>
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <div class="form-check mb-0">
+                <%= f.check_box :authenticated_recipients, class: "form-check-input", checked: auth_checked %>
+                <%= f.label :authenticated_recipients, _('Verify before viewing'), class: "form-check-label fw-medium" %>
+              </div>
+              <div class="form-text ms-4 mb-0"><%= _('They must enter a one-time email code before the secret is shown.') %></div>
+            </div>
           </div>
         <% end %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
   </div>
 <% end %>

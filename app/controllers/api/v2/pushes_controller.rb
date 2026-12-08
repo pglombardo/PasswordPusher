@@ -40,10 +40,11 @@ class Api::V2::PushesController < Api::V1::PushesController
     assign_deletable_by_viewer(@push, permitted_params)
     assign_retrieval_step(@push, permitted_params)
     assign_authenticated_recipients(@push, permitted_params)
+    assign_notify_recipients(@push, permitted_params)
 
     if @push.save
       log_creation(@push)
-      log_creation_email_send(@push)
+      log_creation_email_send(@push) if @push.notify_recipients?
 
       render template: "pushes/show", status: :created
     else
@@ -116,7 +117,7 @@ class Api::V2::PushesController < Api::V1::PushesController
   def push_params
     permitted = params.require(:push).permit(:name, :kind, :expire_after_days, :expire_after_views,
       :deletable_by_viewer, :retrieval_step, :payload, :note, :passphrase, :notify_emails_to, :notify_emails_to_locale,
-      :authenticated_recipients, files: [])
+      :authenticated_recipients, :notify_recipients, files: [])
 
     # For v2 requests, file uploads imply a file push unless kind is explicit.
     if permitted[:kind].blank? && permitted[:files].present?

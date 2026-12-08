@@ -28,6 +28,8 @@ class NotifyByEmailTest < ApplicationSystemTestCase
     visit new_push_path(tab: "text")
 
     assert_selector "input[name='push[notify_emails_to]']"
+    assert_text "Recipients"
+    assert_text "Email the link"
     assert_text "Verify before viewing"
   end
 end

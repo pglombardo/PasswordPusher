@@ -206,10 +206,11 @@ class PushesController < BaseController
     assign_deletable_by_viewer(@push, push_params)
     assign_retrieval_step(@push, push_params)
     assign_authenticated_recipients(@push, push_params)
+    assign_notify_recipients(@push, push_params)
 
     if @push.save
       log_creation(@push)
-      log_creation_email_send(@push)
+      log_creation_email_send(@push) if @push.notify_recipients?
 
       redirect_to preview_push_path(@push)
     else
@@ -503,7 +504,7 @@ class PushesController < BaseController
   end
 
   def push_params
-    base = %i[kind name expire_after_days expire_after_views retrieval_step payload note passphrase notify_emails_to notify_emails_to_locale authenticated_recipients]
+    base = %i[kind name expire_after_days expire_after_views retrieval_step payload note passphrase notify_emails_to notify_emails_to_locale authenticated_recipients notify_recipients]
     case params.dig(:push, :kind)
     when "url"
       params.require(:push).permit(*base)

@@ -29,6 +29,7 @@ class ApiAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
     assert_response :created
     body = JSON.parse(response.body)
     assert_equal true, body["authenticated_recipients"]
+    assert_equal true, body["notify_recipients"]
 
     get "/api/v2/pushes/#{body["url_token"]}", as: :json
 
@@ -36,6 +37,28 @@ class ApiAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
     denied = JSON.parse(response.body)
     assert_equal "email_verification_required", denied["error"]
     assert_equal 0, Push.find_by!(url_token: body["url_token"]).view_count
+  end
+
+  test "v2 can keep recipient emails without emailing the link" do
+    assert_no_enqueued_jobs only: SendNotifyByEmailJob do
+      post "/api/v2/pushes",
+        params: {
+          push: {
+            payload: "api-secret",
+            notify_emails_to: "ada@example.com",
+            notify_recipients: false,
+            authenticated_recipients: true
+          }
+        },
+        headers: bearer_headers,
+        as: :json
+    end
+
+    assert_response :created
+    body = JSON.parse(response.body)
+    assert_equal false, body["notify_recipients"]
+    assert_equal true, body["authenticated_recipients"]
+    assert_equal "ada@example.com", body["notify_emails_to"]
   end
 
   test "v2 omits the flag and keeps today's behavior" do

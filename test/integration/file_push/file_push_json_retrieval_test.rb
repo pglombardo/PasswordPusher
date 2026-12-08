@@ -141,6 +141,7 @@ class FilePushJsonRetrievalTest < ActionDispatch::IntegrationTest
     "expired" => true,
     "retrieval_step" => true,
     "authenticated_recipients" => false,
+    "notify_recipients" => false,
     "passphrase" => nil,
     "expire_after_days" => 7,
     "days_remaining" => 7,
