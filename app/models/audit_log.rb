@@ -3,7 +3,11 @@
 class AuditLog < ApplicationRecord
   MAX_AUDIT_LOGS_PER_PUSH_OR_PULL = 2000
 
-  enum :kind, [:creation, :view, :failed_view, :expire, :failed_passphrase, :admin_view, :owner_view, :edit, :creation_email_send], validate: true
+  enum :kind, [
+    :creation, :view, :failed_view, :expire, :failed_passphrase,
+    :admin_view, :owner_view, :edit, :creation_email_send,
+    :email_challenge_requested, :email_challenge_verified, :email_challenge_failed
+  ], validate: true
 
   belongs_to :push
   belongs_to :user, optional: true

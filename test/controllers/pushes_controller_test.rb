@@ -180,11 +180,11 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_select "div.collapse#notifyByEmailCollapse", count: 0
   end
 
-  test "preview shows notify_emails_to field when user is signed in and email service is configured" do
+  test "preview does not show the notify by email form" do
     get preview_push_path(@push)
 
-    assert_select "input[name=?]", "push[notify_emails_to]", count: 1
-    assert_select "div.collapse#notifyByEmailCollapse.show", count: 0
+    assert_select "input[name=?]", "push[notify_emails_to]", count: 0
+    assert_select "div.collapse#notifyByEmailCollapse", count: 0
   end
 
   # notify_emails
@@ -213,7 +213,7 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "notify_emails retains form values when validation fails" do
+  test "notify_emails redirects with an alert when validation fails" do
     post notify_emails_push_path(@push), params: {
       push: {
         notify_emails_to: "invalid-email, another-invalid",
@@ -221,10 +221,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_response :unprocessable_content
-    assert_select "input[name=?][value=?]", "push[notify_emails_to]", "invalid-email, another-invalid"
-    assert_select "input[name=?][value=?]", "push[notify_emails_to_locale]", "fr"
-    assert_select "div.collapse#notifyByEmailCollapse.show", count: 1
+    assert_redirected_to preview_push_path(@push)
+    assert_match(/invalid/i, flash[:alert])
   end
 
   test "notify_emails redirects to preview when user is not signed in and disable_logins is true" do
@@ -262,8 +260,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_response :unprocessable_content
-    assert_includes response.body, "Recipient emails are not available"
+    assert_redirected_to preview_push_path(@push)
+    assert_match(/not available/i, flash[:alert])
   end
 
   test "notify_emails redirects to preview when push does not belong to user and disable_logins is false" do

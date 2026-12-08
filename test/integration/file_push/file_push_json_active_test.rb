@@ -50,12 +50,13 @@ class FilePushJsonActiveTest < ActionDispatch::IntegrationTest
     assert_equal false, push["deleted"]
     assert push.key?("deletable_by_viewer")
     assert_equal true, push["deletable_by_viewer"]
-    assert_equal push.keys.sort, ["created_at", "days_remaining", "deletable_by_viewer", "deleted", "expire_after_days", "expire_after_views", "expired", "expired_on", "html_url", "json_url", "name", "note", "passphrase", "retrieval_step", "updated_at", "url_token", "views_remaining"].sort
+    assert_equal push.keys.sort, ["authenticated_recipients", "created_at", "days_remaining", "deletable_by_viewer", "deleted", "expire_after_days", "expire_after_views", "expired", "expired_on", "html_url", "json_url", "name", "note", "passphrase", "retrieval_step", "updated_at", "url_token", "views_remaining"].sort
     assert_equal push.except("url_token", "created_at", "updated_at", "html_url", "json_url", "expired_on"), {
       "expire_after_views" => 5,
       "expired" => false,
       "deletable_by_viewer" => true,
       "retrieval_step" => true,
+      "authenticated_recipients" => false,
       "passphrase" => "",
       "expire_after_days" => 7,
       "days_remaining" => 7,

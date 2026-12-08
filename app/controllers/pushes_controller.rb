@@ -4,6 +4,7 @@ class PushesController < BaseController
   include SetPushAttributes
   include LogEvents
   include Pwpush::AssignNotifiableByEmailFields
+  include Pwpush::EmailChallengeAccess
 
   before_action :clear_flash_for_delivery_pages, only: %i[show preliminary], prepend: true
   before_action :set_push, except: %i[new create index]
@@ -24,10 +25,23 @@ class PushesController < BaseController
     scope: :passphrase_attempts, name: "per-push",
     with: -> { redirect_to passphrase_push_path(@push), alert: I18n._("Too many passphrase attempts. Please try again in a minute.") }
 
+  rate_limit to: 5, within: 15.minutes, only: :create_email_challenge,
+    with: -> { redirect_to email_challenge_push_path(@push.url_token), alert: _("Too many verification requests. Please try again later.") }
+
+  rate_limit to: 10, within: 15.minutes, only: :verify_email_otp,
+    with: -> { redirect_to email_otp_push_path(@push.url_token, email: params[:email]), alert: _("Too many verification attempts. Please try again later.") }
+
   def show
     # Expire pushes that are already past days/views so passphrase-protected
     # exhausted pushes still skip the passphrase gate (legacy behavior).
     @push.check_limits
+
+    # Email OTP before passphrase and before a view is claimed.
+    # Already-expired pushes skip both gates.
+    if !@push.expired? && @push.authenticated_recipients_enabled? && !email_challenge_verified?(@push)
+      redirect_to email_challenge_push_path(@push.url_token)
+      return
+    end
 
     # Passphrase gate before any payload access or view claim
     if @push.passphrase.present? && !@push.expired?
@@ -52,6 +66,7 @@ class PushesController < BaseController
       user_agent: request.env["HTTP_USER_AGENT"],
       referrer: request.env["HTTP_REFERER"]
     )
+    clear_email_challenge_cookie(@push)
 
     if result.expired?
       render template: "pushes/show_expired", layout: "naked"
@@ -79,6 +94,50 @@ class PushesController < BaseController
   def passphrase
     respond_to do |format|
       format.html { render action: "passphrase", layout: "naked" }
+    end
+  end
+
+  # GET /p/:url_token/email_challenge
+  def email_challenge
+    redirect_unless_email_challenge_required
+    return if performed?
+
+    if email_challenge_verified?(@push)
+      redirect_to push_path(@push.url_token)
+      return
+    end
+
+    render action: "email_challenge", layout: "naked"
+  end
+
+  # POST /p/:url_token/email_challenge
+  def create_email_challenge
+    redirect_unless_email_challenge_required
+    return if performed?
+
+    issue_email_challenge_for(@push)
+    redirect_to email_otp_push_path(@push.url_token, email: EmailChallenge.normalize_email(params[:email]))
+  end
+
+  # GET /p/:url_token/email_otp
+  def email_otp
+    redirect_unless_email_challenge_required
+    return if performed?
+
+    @email = EmailChallenge.normalize_email(params[:email])
+    render action: "email_otp", layout: "naked"
+  end
+
+  # POST /p/:url_token/email_otp
+  def verify_email_otp
+    redirect_unless_email_challenge_required
+    return if performed?
+
+    if verify_email_challenge_for(@push)
+      redirect_to push_path(@push.url_token)
+    else
+      flash[:alert] = _("That verification code is incorrect or has expired. Please try again.")
+      redirect_to email_otp_push_path(@push.url_token, email: EmailChallenge.normalize_email(params[:email]))
     end
   end
 
@@ -146,6 +205,7 @@ class PushesController < BaseController
 
     assign_deletable_by_viewer(@push, push_params)
     assign_retrieval_step(@push, push_params)
+    assign_authenticated_recipients(@push, push_params)
 
     if @push.save
       log_creation(@push)
@@ -291,10 +351,7 @@ class PushesController < BaseController
       log_creation_email_send(@push)
       redirect_to preview_push_path(@push), notice: I18n._("Recipient(s) are added to the queue to be sent.")
     else
-      @secret_url = helpers.secret_url(@push)
-      @qr_code = helpers.qr_code(@secret_url)
-
-      render action: "preview", status: :unprocessable_content
+      redirect_to preview_push_path(@push), alert: @push.errors.full_messages.to_sentence
     end
   end
 
@@ -446,7 +503,7 @@ class PushesController < BaseController
   end
 
   def push_params
-    base = %i[kind name expire_after_days expire_after_views retrieval_step payload note passphrase notify_emails_to notify_emails_to_locale]
+    base = %i[kind name expire_after_days expire_after_views retrieval_step payload note passphrase notify_emails_to notify_emails_to_locale authenticated_recipients]
     case params.dig(:push, :kind)
     when "url"
       params.require(:push).permit(*base)
@@ -525,7 +582,7 @@ class PushesController < BaseController
       return
     end
 
-    @push_kind = if %w[preview print_preview preliminary passphrase access show expire audit edit update delete_file notify_emails].include?(action_name)
+    @push_kind = if %w[preview print_preview preliminary passphrase access show expire audit edit update delete_file notify_emails email_challenge create_email_challenge email_otp verify_email_otp].include?(action_name)
       @push.kind
     elsif action_name == "new"
       case params["tab"]
@@ -550,7 +607,7 @@ class PushesController < BaseController
         return
       end
       if Settings.enable_file_pushes
-        unless %w[preliminary passphrase access show expire].include?(action_name)
+        unless %w[preliminary passphrase access show expire email_challenge create_email_challenge email_otp verify_email_otp].include?(action_name)
           authenticate_user!
         end
       else
@@ -564,7 +621,7 @@ class PushesController < BaseController
       end
 
       if !Settings.allow_anonymous
-        unless %w[preview print_preview preliminary passphrase access show expire].include?(action_name)
+        unless %w[preview print_preview preliminary passphrase access show expire email_challenge create_email_challenge email_otp verify_email_otp].include?(action_name)
           authenticate_user!
         end
       end
@@ -576,13 +633,13 @@ class PushesController < BaseController
       end
 
       if !Settings.allow_anonymous
-        unless %w[preview print_preview preliminary passphrase access show expire].include?(action_name)
+        unless %w[preview print_preview preliminary passphrase access show expire email_challenge create_email_challenge email_otp verify_email_otp].include?(action_name)
           authenticate_user!
         end
       end
 
     when "text"
-      unless %w[new create preview print_preview preliminary passphrase access show expire].include?(action_name)
+      unless %w[new create preview print_preview preliminary passphrase access show expire email_challenge create_email_challenge email_otp verify_email_otp].include?(action_name)
         authenticate_user!
       end
 

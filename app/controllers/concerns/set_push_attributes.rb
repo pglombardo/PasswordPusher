@@ -59,4 +59,30 @@ module SetPushAttributes
       push.retrieval_step = false
     end
   end
+
+  # HTML checkboxes submit "0"/"1". A missing JSON key uses the settings default,
+  # but that default does not turn the flag on unless recipient emails are present.
+  # Anonymous creates always store false. An explicit true while the feature is
+  # disabled is left set so validation can reject it.
+  def assign_authenticated_recipients(push, push_params)
+    if push.user.blank?
+      push.authenticated_recipients = false
+      return
+    end
+
+    if push_params.key?(:authenticated_recipients)
+      raw = push_params[:authenticated_recipients].to_s.downcase
+      push.authenticated_recipients = %w[on yes checked true 1].include?(raw)
+      return
+    end
+
+    if request.format.html?
+      push.authenticated_recipients = false
+      return
+    end
+
+    push.authenticated_recipients = Settings.authenticated_recipients.enabled &&
+      Settings.authenticated_recipients.default &&
+      push.notify_emails_to.present?
+  end
 end

@@ -17,6 +17,14 @@
         <div class="form-text">
           <%= _('Separate multiple addresses with commas (max 5).') %>
         </div>
+        <% if Settings.authenticated_recipients.enabled %>
+          <% auth_checked = params.dig(:push, :authenticated_recipients).nil? ? Settings.authenticated_recipients.default : f.object.authenticated_recipients %>
+          <div class="form-check mt-3">
+            <%= f.check_box :authenticated_recipients, class: "form-check-input", checked: auth_checked %>
+            <%= f.label :authenticated_recipients, _('Verify before viewing'), class: "form-check-label" %>
+            <div class="form-text"><%= _('They must enter a one-time email code before the secret is shown.') %></div>
+          </div>
+        <% end %>
       <% end %>
     </div>
   </div>

@@ -4,6 +4,7 @@ require "addressable/uri"
 
 class Push < ApplicationRecord
   include Pwpush::NotifiableByEmail
+  include Pwpush::AuthenticatedRecipients
 
   # Result of an atomic retrieval claim (see #claim_view!).
   # +expire_after_response+ is true when the caller should expire the push after

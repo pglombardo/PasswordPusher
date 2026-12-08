@@ -41,6 +41,14 @@ class Api::V1::PushesController < Api::BaseController
     # exhausted pushes still skip the passphrase gate (legacy behavior).
     @push.check_limits
 
+    if !@push.expired? && @push.authenticated_recipients_enabled?
+      render json: {
+        error: "email_verification_required",
+        message: _("This push requires email verification. Open the secret URL in a browser to complete verification.")
+      }, status: :forbidden
+      return
+    end
+
     # Passphrase gate before any payload access or view claim
     if @push.passphrase.present? && !@push.expired?
       # JSON requests must pass the passphrase in the params
@@ -85,6 +93,7 @@ class Api::V1::PushesController < Api::BaseController
     param :expire_after_views, Integer, desc: "Expire secret link and delete after this many views."
     param :deletable_by_viewer, %w[true false], desc: "Allow users to delete passwords once retrieved."
     param :retrieval_step, %w[true false], desc: "Helps to avoid chat systems and URL scanners from eating up views."
+    param :authenticated_recipients, %w[true false], desc: "Require a one-time email code before viewing. Requires recipient emails, which this v1 endpoint does not accept, so true is rejected."
     param :kind, %w[text file url qr], desc: "The kind of push to create. Defaults to 'text'.", required: false
   end
   formats ["JSON"]
@@ -176,6 +185,7 @@ class Api::V1::PushesController < Api::BaseController
 
     assign_deletable_by_viewer(@push, permitted_params)
     assign_retrieval_step(@push, permitted_params)
+    assign_authenticated_recipients(@push, permitted_params)
 
     if @push.save
       log_creation(@push)
@@ -473,10 +483,10 @@ class Api::V1::PushesController < Api::BaseController
   def push_params
     if request.path.start_with?("/f")
       params.require(:file_push).permit(:name, :expire_after_days, :expire_after_views, :deletable_by_viewer,
-        :retrieval_step, :payload, :note, :passphrase, files: [])
+        :retrieval_step, :payload, :note, :passphrase, :authenticated_recipients, files: [])
     elsif request.path.start_with?("/r")
       params.require(:url).permit(:name, :expire_after_days, :expire_after_views,
-        :retrieval_step, :payload, :note, :passphrase)
+        :retrieval_step, :payload, :note, :passphrase, :authenticated_recipients)
     else
       # https://docs.pwpush.com/docs/json-api/#curl
       # curl -X POST -H "X-User-Email: <email>" -H "X-User-Token: MyAPIToken"
@@ -491,7 +501,7 @@ class Api::V1::PushesController < Api::BaseController
       #
       # More, kind can be used to create different kind pushes.
       params.require(:password).permit(:name, :kind, :expire_after_days, :expire_after_views, :deletable_by_viewer,
-        :retrieval_step, :payload, :note, :passphrase, files: [])
+        :retrieval_step, :payload, :note, :passphrase, :authenticated_recipients, files: [])
     end
   rescue => e
     Rails.logger.error("Error in push_params: #{e.message}")

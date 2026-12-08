@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_044100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_233000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -62,6 +62,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_044100) do
     t.index ["name"], name: "index_data_migration_statuses_on_name", unique: true
   end
 
+  create_table "email_challenges", force: :cascade do |t|
+    t.string "challengable_type", null: false
+    t.bigint "challengable_id", null: false
+    t.text "email_ciphertext", null: false
+    t.string "email_digest", null: false
+    t.string "code_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.string "request_ip"
+    t.string "user_agent"
+    t.integer "failed_attempts", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["challengable_type", "challengable_id", "email_digest"], name: "index_email_challenges_on_challengable_and_email_digest"
+    t.index ["challengable_type", "challengable_id"], name: "index_email_challenges_on_challengable"
+    t.index ["expires_at"], name: "index_email_challenges_on_expires_at"
+  end
+
   create_table "notify_by_emails", force: :cascade do |t|
     t.integer "audit_log_id", null: false
     t.datetime "created_at", null: false
@@ -94,6 +112,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_044100) do
     t.integer "user_id"
     t.text "notify_emails_to_ciphertext"
     t.text "notify_emails_to_locale_ciphertext"
+    t.boolean "authenticated_recipients", default: false, null: false
     t.index ["url_token"], name: "index_pushes_on_url_token", unique: true
     t.index ["user_id"], name: "index_pushes_on_user_id"
   end

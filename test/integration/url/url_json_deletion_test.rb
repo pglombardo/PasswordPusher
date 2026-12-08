@@ -53,10 +53,11 @@ class UrlJsonDeletionTest < ActionDispatch::IntegrationTest
     assert res.key?("deletable_by_viewer")
     assert_nil res["deletable_by_viewer"]
 
-    assert_equal res.keys.sort, ["created_at", "days_remaining", "deletable_by_viewer", "deleted", "expire_after_days", "expire_after_views", "expired", "expired_on", "html_url", "json_url", "passphrase", "retrieval_step", "updated_at", "url_token", "views_remaining"].sort
+    assert_equal res.keys.sort, ["authenticated_recipients", "created_at", "days_remaining", "deletable_by_viewer", "deleted", "expire_after_days", "expire_after_views", "expired", "expired_on", "html_url", "json_url", "passphrase", "retrieval_step", "updated_at", "url_token", "views_remaining"].sort
     assert_equal res.except("url_token", "created_at", "updated_at", "expired_on", "html_url", "json_url"), {"expire_after_views" => 5,
       "expired" => true,
       "retrieval_step" => true,
+      "authenticated_recipients" => false,
       "passphrase" => nil,
       "expire_after_days" => 7,
       "days_remaining" => 7,
