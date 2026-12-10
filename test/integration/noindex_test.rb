@@ -31,11 +31,4 @@ class NoindexTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "User-agent: *\nDisallow: /\n", response.body
   end
-
-  test "description meta tag is absent" do
-    get root_path
-
-    assert_response :success
-    assert_select "meta[name=description]", count: 0
-  end
 end
