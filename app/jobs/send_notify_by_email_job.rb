@@ -31,7 +31,7 @@ class SendNotifyByEmailJob < ApplicationJob
       notify_by_email.processing!
 
       locale = notify_by_email.locale
-      recipients = notify_by_email.recipients.split(",").map(&:strip)
+      recipients = push.class.sanitize_notify_emails(notify_by_email.recipients)
 
       recipients.each do |recipient|
         mail = PushCreatedMailer.with(push: push, recipient: recipient, locale: locale).notify

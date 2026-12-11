@@ -205,8 +205,6 @@ class PushesController < BaseController
 
     assign_deletable_by_viewer(@push, push_params)
     assign_retrieval_step(@push, push_params)
-    assign_authenticated_recipients(@push, push_params)
-    assign_notify_recipients(@push, push_params)
 
     if @push.save
       log_creation(@push)

@@ -42,6 +42,12 @@ module SettingsExtensions
       !disable_logins &&
       mail&.smtp_address.present?
   end
+
+  def authenticated_recipients_available?
+    authenticated_recipients&.enabled &&
+      !disable_logins &&
+      mail&.smtp_address.present?
+  end
 end
 
 Settings.extend(SettingsExtensions)

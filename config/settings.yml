@@ -1391,17 +1391,13 @@ notify_by_email:
 # emails. Those addresses are the allowlist. JSON retrieval of an opted-in
 # push returns 403; the recipient verifies in the browser.
 #
-# Requires Notify by Email (a signed-in creator and SMTP). Existing pushes
-# stay off. The default applies only when an API client omits the field and
-# recipient emails are present.
-#
-# Environment variable overrides:
-# PWP__AUTHENTICATED_RECIPIENTS__ENABLED='false'
-# PWP__AUTHENTICATED_RECIPIENTS__DEFAULT='false'
-#
 authenticated_recipients:
+  # Set to false to disable Authenticated recipients entirely (hides UI, blocks API).
+  #
+  # Default: true
+  #
+  # Environment Variable Override: PWP__AUTHENTICATED_RECIPIENTS__ENABLED='false'
   enabled: true
-  default: false
 
 ### Purge After
 #

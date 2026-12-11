@@ -24,12 +24,6 @@ module Pwpush
       authenticated_recipients == true
     end
 
-    def notify_emails_to_list
-      return [] if notify_emails_to.blank?
-
-      notify_emails_to.to_s.split(",").map { |address| address.gsub(/[\r\n]+/, "").strip }.reject(&:blank?)
-    end
-
     private
 
     def authenticated_recipients_for_creation

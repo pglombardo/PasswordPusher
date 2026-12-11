@@ -22,13 +22,27 @@ module Pwpush
       def valid_notify_by_email?
         errors.clear
 
+        @previous_notify_recipients = notify_recipients
+        self.notify_recipients = true
         validate_notify_emails_to_fields(required: true)
+        self.notify_recipients = @previous_notify_recipients
 
         errors.empty?
       end
 
-      def notify_by_email_allowed_for?(cur_user)
-        notify_by_email_available? && cur_user.present? && (!persisted? || (cur_user == user))
+      ## notify_emails_to_list
+      #
+      # Returns the notify_emails_to value as a sanitized array of email
+      # addresses. Each address has surrounding whitespace and any embedded
+      # CR/LF characters removed. Blank entries are dropped.
+      #
+      # This is the safe accessor to use when handing addresses to ActionMailer
+      # so SMTP delivery can never be tripped up by stray "\n" or "\r" in the
+      # stored value (see mail-2.9 SmtpEnvelope#validate_addr).
+      #
+      # @return [Array<String>]
+      def notify_emails_to_list
+        self.class.sanitize_notify_emails(notify_emails_to)
       end
     end
 
@@ -42,6 +56,20 @@ module Pwpush
         else
           super
         end
+      end
+
+      ## sanitize_notify_emails
+      #
+      # Splits a comma-separated email string and returns a sanitized array
+      # with whitespace and CR/LF characters stripped from each entry. Blank
+      # entries are dropped.
+      #
+      # @param value [String, nil]
+      # @return [Array<String>]
+      def sanitize_notify_emails(value)
+        return [] if value.blank?
+
+        value.to_s.split(",").map { |email| email.gsub(/[\r\n]+/, "").strip }.reject(&:blank?)
       end
     end
 
@@ -66,12 +94,14 @@ module Pwpush
 
       return unless notify_emails_to.present?
 
+      normalize_notify_emails_to
+
       MultipleEmailsValidator.new(attributes: :notify_emails_to)
         .validate(self)
 
       validate_notify_by_email_allowed_for_user
       validate_notify_by_email_availability
-      validate_notify_by_email_limit unless notify_by_email_skip_limit_validation
+      validate_notify_by_email_limit if !notify_by_email_skip_limit_validation && notify_recipients
     end
 
     def validate_notify_emails_to_presence
@@ -82,7 +112,7 @@ module Pwpush
 
     def validate_notify_by_email_allowed_for_user
       if user.present?
-        if user.email_limit_reached? && !notify_by_email_skip_limit_validation
+        if user.email_limit_reached? && !notify_by_email_skip_limit_validation && notify_recipients
           errors.add(:base, _("The maximum number of emails has been reached for today"))
         end
       else
@@ -123,6 +153,22 @@ module Pwpush
       notify_by_emails.sum(&:recipients_count)
     end
 
+    ## normalize_notify_emails_to
+    #
+    # Rewrites the notify_emails_to attribute so the persisted value is
+    # always a clean, comma-separated list. This guards against malformed
+    # input (e.g. trailing newlines pasted into the form) reaching SMTP.
+    #
+    # @return [nil]
+    def normalize_notify_emails_to
+      return nil if notify_emails_to.blank?
+
+      sanitized = self.class.sanitize_notify_emails(notify_emails_to).join(", ")
+      self.notify_emails_to = sanitized if sanitized != notify_emails_to
+
+      nil
+    end
+
     ## notify_emails_to_for_update
     #
     # It prevents the notify_emails_to attribute from being updated
@@ -141,8 +187,15 @@ module Pwpush
       errors.add(:notify_emails_to_locale, _("cannot be updated")) if will_save_change_to_notify_emails_to_locale?
     end
 
+    ## notify_recipients_for_update
+    #
+    # Prevents the notify_recipients attribute from being updated after create.
+    #
+    # @return [nil]
     def notify_recipients_for_update
-      errors.add(:notify_recipients, _("cannot be updated")) if will_save_change_to_notify_recipients?
+      if will_save_change_to_notify_recipients?
+        errors.add(:notify_recipients, :cannot_be_updated)
+      end
     end
 
     # Override this method in the model to add custom validations
