@@ -59,4 +59,24 @@ module SetPushAttributes
       push.retrieval_step = false
     end
   end
+
+  # An omitted flag means "use the instance default", but only when recipient
+  # emails are present. A default of true must not send mail for a push that
+  # has none. HTML checkboxes always submit the key.
+  def assign_notify_recipients(push, push_params)
+    return if push_params.key?(:notify_recipients)
+    return if push.notify_emails_to.blank?
+
+    push.notify_recipients = ActiveModel::Type::Boolean.new.cast(Settings.notify_by_email.default)
+  end
+
+  # An omitted flag means "use the instance default", but only when recipient
+  # emails are present. A default of true must not require verification for a
+  # push that has none. HTML checkboxes always submit the key.
+  def assign_authenticated_recipients(push, push_params)
+    return if push_params.key?(:authenticated_recipients)
+    return if push.notify_emails_to.blank?
+
+    push.authenticated_recipients = ActiveModel::Type::Boolean.new.cast(Settings.authenticated_recipients.default)
+  end
 end

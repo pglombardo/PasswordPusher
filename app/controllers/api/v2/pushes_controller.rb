@@ -39,6 +39,8 @@ class Api::V2::PushesController < Api::V1::PushesController
 
     assign_deletable_by_viewer(@push, permitted_params)
     assign_retrieval_step(@push, permitted_params)
+    assign_notify_recipients(@push, permitted_params)
+    assign_authenticated_recipients(@push, permitted_params)
 
     if @push.save
       log_creation(@push)

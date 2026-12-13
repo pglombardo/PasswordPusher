@@ -18,12 +18,12 @@
         <%= render "shared/notify_emails_to_locale", f: f %>
       </div>
       <div class="form-text"><%= _('Separate multiple addresses with commas (max 5).') %></div>
-      <% email_link_checked = params[:push].nil? ? true : f.object.notify_recipients %>
       <div class="row g-3 mt-1">
 
         <% if Settings.notify_by_email_available? %>
           <div class="col-md-6">
             <div class="border rounded p-3 h-100">
+              <% email_link_checked = params.dig(:push, :notify_recipients).nil? ? Settings.notify_by_email.default : f.object.notify_recipients %>
               <div class="form-check mb-0">
                 <%= f.check_box :notify_recipients, class: "form-check-input", checked: email_link_checked %>
                 <%= f.label :notify_recipients, _('Email the link'), class: "form-check-label fw-medium" %>
