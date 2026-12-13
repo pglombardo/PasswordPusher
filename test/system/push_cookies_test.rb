@@ -5,6 +5,7 @@ require "application_system_test_case"
 class PushCookiesTest < ApplicationSystemTestCase
   setup do
     Settings.enable_password_pushes = true
+    Settings.mail.smtp_address = "smtp.example.com"
     Rails.application.reload_routes!
     @user = users(:luca)
     login_as(@user, scope: :user)
@@ -39,6 +40,8 @@ class PushCookiesTest < ApplicationSystemTestCase
     # Check form elements have correct knobs targets
     assert_equal "retrievalStepCheckbox", find("#push_retrieval_step")["data-knobs-target"]
     assert_equal "deletableByViewerCheckbox", find("#push_deletable_by_viewer")["data-knobs-target"]
+    assert_equal "notifyRecipientsCheckbox", find("#push_notify_recipients")["data-knobs-target"]
+    assert_equal "authenticatedRecipientsCheckbox", find("#push_authenticated_recipients")["data-knobs-target"]
   end
 
   test "saving settings persists when revisiting password page" do
@@ -52,6 +55,8 @@ class PushCookiesTest < ApplicationSystemTestCase
     default_views = evaluate_script("document.querySelector('#push_expire_after_views').value")
     default_retrieval_step = find("#push_retrieval_step").checked?
     default_deletable_by_viewer = find("#push_deletable_by_viewer").checked?
+    default_notify_recipients = find("#push_notify_recipients").checked?
+    default_authenticated_recipients = find("#push_authenticated_recipients").checked?
 
     # Set custom values (different from defaults)
     custom_days = (default_days.to_i + 3).to_s
@@ -78,6 +83,18 @@ class PushCookiesTest < ApplicationSystemTestCase
       check "push_deletable_by_viewer"
     end
 
+    if default_notify_recipients
+      uncheck "push_notify_recipients"
+    else
+      check "push_notify_recipients"
+    end
+
+    if default_authenticated_recipients
+      uncheck "push_authenticated_recipients"
+    else
+      check "push_authenticated_recipients"
+    end
+
     # Save the settings
     find("#cookie-save a").click
 
@@ -96,5 +113,7 @@ class PushCookiesTest < ApplicationSystemTestCase
     assert_equal custom_views, evaluate_script("document.querySelector('#push_expire_after_views').value")
     assert_equal !default_retrieval_step, find("#push_retrieval_step").checked?
     assert_equal !default_deletable_by_viewer, find("#push_deletable_by_viewer").checked?
+    assert_equal !default_notify_recipients, find("#push_notify_recipients").checked?
+    assert_equal !default_authenticated_recipients, find("#push_authenticated_recipients").checked?
   end
 end

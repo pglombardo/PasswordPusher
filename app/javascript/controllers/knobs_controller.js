@@ -8,6 +8,8 @@ export default class extends Controller {
         "saveSettings",
         "deletableByViewerCheckbox",
         "retrievalStepCheckbox",
+        "notifyRecipientsCheckbox",
+        "authenticatedRecipientsCheckbox",
         "generatePasswordButton"
      ]
     static values = {
@@ -70,6 +72,8 @@ export default class extends Controller {
             }
             // else: when editing, keep the value from server (already set in checked attribute)
         }
+        this.loadCheckboxFromCookie(this.hasNotifyRecipientsCheckboxTarget, "notifyRecipientsCheckbox", "notify_recipients")
+        this.loadCheckboxFromCookie(this.hasAuthenticatedRecipientsCheckboxTarget, "authenticatedRecipientsCheckbox", "authenticated_recipients")
     }
 
     saveSettings(event) {
@@ -82,6 +86,12 @@ export default class extends Controller {
         }
         if (this.hasRetrievalStepCheckboxTarget) {
             Cookies.set(`pwpush_${this.tabNameValue}_retrieval_step`, this.retrievalStepCheckboxTarget.checked, { expires: 365 })
+        }
+        if (this.hasNotifyRecipientsCheckboxTarget) {
+            Cookies.set(`pwpush_${this.tabNameValue}_notify_recipients`, this.notifyRecipientsCheckboxTarget.checked, { expires: 365 })
+        }
+        if (this.hasAuthenticatedRecipientsCheckboxTarget) {
+            Cookies.set(`pwpush_${this.tabNameValue}_authenticated_recipients`, this.authenticatedRecipientsCheckboxTarget.checked, { expires: 365 })
         }
 
         let defaultTextValue = this.langSaveValue
@@ -100,6 +110,21 @@ export default class extends Controller {
             return key
         }
         return label
+    }
+
+    // Cookie overrides apply only on create forms, which mark the checkbox with x-default.
+    // When no cookie is stored, the server-rendered checked state (settings default or a
+    // validation re-render) is left as-is.
+    loadCheckboxFromCookie(present, targetName, cookieSuffix) {
+        if (!present) return
+
+        const target = this[`${targetName}Target`]
+        if (!target.hasAttribute("x-default")) return
+
+        const checkboxValue = Cookies.get(`pwpush_${this.tabNameValue}_${cookieSuffix}`)
+        if (typeof checkboxValue == "string") {
+            target.checked = this.toBoolean(checkboxValue)
+        }
     }
 
     toBoolean(candidate) {

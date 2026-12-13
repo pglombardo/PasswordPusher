@@ -37,8 +37,10 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?]", "push[notify_emails_to]", count: 1
     assert_select "label", text: "Recipients"
     assert_select "label", text: "Email the link"
-    assert_select "input[name=?][checked]", "push[notify_recipients]"
+    assert_select "input[name=?][checked][data-knobs-target=?][x-default=?]", "push[notify_recipients]", "notifyRecipientsCheckbox", "true"
     assert_select "label", text: "Verify before viewing"
+    assert_select "input[name=?][data-knobs-target=?][x-default=?]", "push[authenticated_recipients]", "authenticatedRecipientsCheckbox", "false"
+    assert_select "input[name=?][checked]", "push[authenticated_recipients]", count: 0
   end
 
   test "notify_emails_to field is not shown when mail service is not configured" do
@@ -81,6 +83,21 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "recipient@example.com", notify_by_email.recipients
     assert_equal "fr", notify_by_email.locale
     assert_equal push, notify_by_email.push
+  end
+
+  test "failed create keeps verify-before-viewing checked and out of the page-default cookie" do
+    post pushes_path, params: {
+      push: {
+        kind: "text",
+        payload: "secret",
+        notify_emails_to: "",
+        authenticated_recipients: "1"
+      }
+    }
+
+    assert_response :unprocessable_content
+    assert_select "input#push_authenticated_recipients.is-invalid[checked]"
+    assert_select "input#push_authenticated_recipients[x-default]", count: 0
   end
 
   test "create stores recipients without sending the link when email the link is unchecked" do
