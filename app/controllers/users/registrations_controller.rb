@@ -3,6 +3,10 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   include EnforceRequiredMfa
 
+  # Devise prepends authenticate_scope! for destroy/update; keep token
+  # verification ahead of that callback.
+  prepend_before_action :verify_authenticity_token
+
   invisible_captcha only: :create
 
   layout "application", only: %i[edit update token regen_token]

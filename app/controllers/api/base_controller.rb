@@ -4,6 +4,10 @@ class Api::BaseController < ApplicationController
   # Fixed page size for paginated API list endpoints.
   API_PAGE_SIZE = 50
 
+  # Token-authenticated and unauthenticated API clients do not send a browser
+  # authenticity token. Session-authenticated requests still must.
+  skip_forgery_protection if: :skip_forgery_protection_for_api?
+
   prepend_before_action :require_api_authentication
 
   helper :all
@@ -62,6 +66,12 @@ class Api::BaseController < ApplicationController
     end
 
     page
+  end
+
+  def skip_forgery_protection_for_api?
+    return true if user_from_token.present?
+
+    !user_signed_in?
   end
 
   def require_api_authentication
@@ -125,10 +135,10 @@ class Api::BaseController < ApplicationController
   end
 
   def user_from_token
-    api_token = token_from_header
-    return nil if api_token.blank?
+    return @user_from_token if defined?(@user_from_token)
 
-    User.find_by_authentication_token(api_token)
+    api_token = token_from_header
+    @user_from_token = api_token.blank? ? nil : User.find_by_authentication_token(api_token)
   end
 
   rescue_from ActionController::ParameterMissing do |exception|

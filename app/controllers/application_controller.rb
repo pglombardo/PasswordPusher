@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
-  protect_from_forgery unless: -> { request.format.json? }
+  protect_from_forgery with: :exception, prepend: true
   add_flash_types :info, :error, :success, :warning
   before_action :set_robots_header
   before_action :configure_permitted_parameters, if: :devise_controller?
