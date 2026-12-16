@@ -87,27 +87,17 @@ class ApiAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
     assert_equal "requires recipient emails", body["authenticated_recipients"][0]
   end
 
-  test "v2 default true does not fail a create that has no recipient emails" do
-    Settings.authenticated_recipients.default = true
-
-    post "/api/v2/pushes",
-      params: {push: {payload: "api-secret"}},
-      as: :json
-
-    assert_response :created
-    assert_equal false, JSON.parse(response.body)["authenticated_recipients"]
-  end
-
-  test "v2 default true turns the flag on when recipient emails are present" do
-    Settings.authenticated_recipients.default = true
-
+  test "v2 omits the flag and leaves verification off when recipient emails are present" do
     post "/api/v2/pushes",
       params: {push: {payload: "api-secret", notify_emails_to: "ada@example.com"}},
       headers: bearer_headers,
       as: :json
 
     assert_response :created
-    assert_equal true, JSON.parse(response.body)["authenticated_recipients"]
+    body = JSON.parse(response.body)
+    assert_equal false, body["authenticated_recipients"]
+    assert_equal true, body["notify_recipients"]
+    assert_equal "ada@example.com", body["notify_emails_to"]
   end
 
   test "v2 rejects an explicit flag when the feature is disabled" do

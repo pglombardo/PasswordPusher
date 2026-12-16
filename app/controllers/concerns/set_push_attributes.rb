@@ -60,25 +60,16 @@ module SetPushAttributes
     end
   end
 
-  # An omitted flag means "use the instance default", but only when recipient
-  # emails are present. A default of true must not send mail for a push that
-  # has none. HTML checkboxes always submit the key.
+  # An omitted flag sends the link when recipient emails are present.
+  # A push with no recipient emails does not send mail. HTML checkboxes
+  # always submit the key.
   def assign_notify_recipients(push, push_params)
-    return if push_params.key?(:notify_recipients)
-    return if push.notify_emails_to.blank?
-
-    push.notify_recipients = ActiveModel::Type::Boolean.new.cast(Settings.notify_by_email.default)
+    push.notify_recipients = true
   end
 
-  # An omitted flag means "use the instance default", but only when recipient
-  # emails are present. A default of true must not require verification for a
-  # push that has none. HTML checkboxes always submit the key.
+  # Anonymous creates cannot require verification. A signed-in create that
+  # omits the flag leaves it off. HTML checkboxes always submit the key.
   def assign_authenticated_recipients(push, push_params)
-    if push.user.blank?
-      push.authenticated_recipients = false
-    else
-      return if push_params.key?(:authenticated_recipients)
-      push.authenticated_recipients = ActiveModel::Type::Boolean.new.cast(Settings.authenticated_recipients.default)
-    end
+    push.authenticated_recipients = false if push.user.blank?
   end
 end
