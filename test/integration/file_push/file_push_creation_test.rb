@@ -74,6 +74,36 @@ class FilePushCreationTest < ActionDispatch::IntegrationTest
     assert(download_link.first.content.include?("monkey.png"))
   end
 
+  def test_file_push_creation_with_several_files
+    post pushes_path, params: {
+      push: {
+        kind: "file",
+        payload: "Message",
+        files: [
+          fixture_file_upload("test-file.txt", "text/plain"),
+          fixture_file_upload("test-file-2.txt", "text/plain"),
+          fixture_file_upload("monkey.png", "image/jpeg")
+        ]
+      }
+    }
+    assert_response :redirect
+
+    follow_redirect!
+    assert_response :success
+    assert_select "h2", "Push Created"
+
+    get request.url.sub("/preview", "")
+    assert_response :success
+    assert_select "p", "Attached Files"
+
+    download_links = css_select "a.list-group-item.list-group-item-action"
+    names = download_links.map(&:content)
+    assert_equal 3, download_links.length
+    assert names.any? { |name| name.include?("test-file.txt") }
+    assert names.any? { |name| name.include?("test-file-2.txt") }
+    assert names.any? { |name| name.include?("monkey.png") }
+  end
+
   def test_file_push_creation_with_limits
     Settings.files.max_file_uploads = 1
 
