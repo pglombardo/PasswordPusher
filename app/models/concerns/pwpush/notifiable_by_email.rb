@@ -13,7 +13,8 @@ module Pwpush
       has_many :notify_by_emails_audit_logs, -> { where(kind: :creation_email_send) }, class_name: "AuditLog", dependent: :destroy
       has_many :notify_by_emails, through: :notify_by_emails_audit_logs
 
-      validate -> { validate_notify_emails_to_fields(required: false) }, on: :create
+      validate :validate_notify_emails_to_fields, on: :create
+      validate :validate_notify_recipients, on: :create, if: -> { notify_recipients && notify_emails_to.present? }
 
       validate :notify_emails_to_for_update, on: :update
       validate :notify_emails_to_locale_for_update, on: :update
@@ -22,10 +23,9 @@ module Pwpush
       def valid_notify_by_email?
         errors.clear
 
-        @previous_notify_recipients = notify_recipients
-        self.notify_recipients = true
-        validate_notify_emails_to_fields(required: true)
-        self.notify_recipients = @previous_notify_recipients
+        validate_notify_emails_to_fields
+        validate_notify_emails_to_presence
+        validate_notify_recipients
 
         errors.empty?
       end
@@ -83,9 +83,7 @@ module Pwpush
     #
     # @param required [Boolean] true if the notify_emails_to attribute is required, false otherwise
     # @return [nil]
-    def validate_notify_emails_to_fields(required:)
-      validate_notify_emails_to_presence if required
-
+    def validate_notify_emails_to_fields
       ActiveModel::Validations::InclusionValidator.new(
         attributes: :notify_emails_to_locale,
         in: I18n.available_locales.map(&:to_s),
@@ -99,9 +97,22 @@ module Pwpush
       MultipleEmailsValidator.new(attributes: :notify_emails_to)
         .validate(self)
 
-      validate_notify_by_email_allowed_for_user
+      validate_user_presence
+    end
+
+    def validate_user_presence
+      unless user.present?
+        errors.add(:notify_emails_to, _("are not allowed for pushes created by anonymous users")) if notify_emails_to.present?
+        errors.add(:notify_emails_to_locale, _("is not allowed for pushes created by anonymous users")) if notify_emails_to_locale.present?
+        errors.add(:notify_recipients, _("is not allowed for pushes created by anonymous users")) if notify_recipients.present?
+      end
+    end
+
+    def validate_notify_recipients
       validate_notify_by_email_availability
-      validate_notify_by_email_limit if !notify_by_email_skip_limit_validation && notify_recipients
+      validate_user_total_email_limit
+      validate_notify_by_email_limit
+      notify_recipients_custom_validations
     end
 
     def validate_notify_emails_to_presence
@@ -110,30 +121,23 @@ module Pwpush
       end
     end
 
-    def validate_notify_by_email_allowed_for_user
-      if user.present?
-        if user.email_limit_reached? && !notify_by_email_skip_limit_validation && notify_recipients
-          errors.add(:base, _("The maximum number of emails has been reached for today"))
-        end
-      else
-        errors.add(:notify_emails_to, _("are not allowed for pushes created by anonymous users")) if notify_emails_to.present?
-        errors.add(:notify_emails_to_locale, _("is not allowed for pushes created by anonymous users")) if notify_emails_to_locale.present?
+    def validate_user_total_email_limit
+      if user.present? && user.email_limit_reached? && !notify_by_email_skip_limit_validation
+        errors.add(:base, _("The maximum number of emails has been reached for today"))
       end
     end
 
     def validate_notify_by_email_availability
       unless notify_by_email_available?
-        errors.add(:notify_emails_to, _("are not available")) if notify_emails_to.present?
-        errors.add(:notify_emails_to_locale, _("is not available")) if notify_emails_to_locale.present?
         errors.add(:base, _("Notify by email feature is not enabled"))
-
-        return
+        errors.add(:notify_emails_to, _("cannot be used when notify by email feature is not enabled"))
+        errors.add(:notify_emails_to_locale, _("cannot be used when notify by email feature is not enabled"))
+        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not enabled"))
       end
-
-      notify_emails_to_custom_validations
     end
 
     def validate_notify_by_email_limit
+      return if notify_by_email_skip_limit_validation
       return if notify_emails_to.blank?
 
       # This validation is done by multiple_emails validator
@@ -199,7 +203,7 @@ module Pwpush
     end
 
     # Override this method in the model to add custom validations
-    def notify_emails_to_custom_validations
+    def notify_recipients_custom_validations
       nil
     end
   end

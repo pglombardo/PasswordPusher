@@ -70,6 +70,7 @@ class ApiV2VersionTest < ActionDispatch::IntegrationTest
       "pushes" => {
         "enabled" => true,
         "email_auto_dispatch" => Settings.notify_by_email_available?,
+        "authenticated_recipients" => Settings.authenticated_recipients_available?,
         "file_attachments" => {
           "enabled" => Settings.enable_file_pushes,
           "requires_authentication" => true

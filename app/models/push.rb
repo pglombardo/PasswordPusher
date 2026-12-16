@@ -390,8 +390,9 @@ class Push < ApplicationRecord
     audit_logs.reorder(nil).limit(1).offset(AuditLog::MAX_AUDIT_LOGS_PER_PUSH_OR_PULL - 1).exists?
   end
 
-  def notify_emails_to_custom_validations
+  def notify_recipients_custom_validations
     if expired?
+      errors.add(:notify_recipients, _("is not available for expired pushes"))
       errors.add(:notify_emails_to, _("are not available for expired pushes")) if notify_emails_to.present?
       errors.add(:notify_emails_to_locale, _("is not available for expired pushes")) if notify_emails_to_locale.present?
     end

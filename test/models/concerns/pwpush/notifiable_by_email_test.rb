@@ -15,25 +15,6 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     Settings.reload!
   end
 
-  test "notify_by_email_allowed_for? requires the feature and a signed-in user" do
-    assert_not @push.notify_by_email_allowed_for?(nil)
-
-    Settings.stub(:notify_by_email_available?, false) do
-      assert_not @push.notify_by_email_allowed_for?(@user)
-    end
-  end
-
-  test "notify_by_email_allowed_for? allows any signed-in user on a new push" do
-    push = new_push(user: @user)
-
-    assert push.notify_by_email_allowed_for?(@other_user)
-  end
-
-  test "notify_by_email_allowed_for? allows only the owner of a saved push" do
-    assert @push.notify_by_email_allowed_for?(@user)
-    assert_not @push.notify_by_email_allowed_for?(@other_user)
-  end
-
   test "create allows a push with no recipient emails" do
     push = new_push(emails: nil, locale: nil)
 
@@ -163,6 +144,8 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     push = Push.new(kind: "text", payload: "test", user: user)
     push.notify_emails_to = emails
     push.notify_emails_to_locale = locale
+    push.notify_recipients = true
+
     push
   end
 

@@ -74,9 +74,11 @@ module SetPushAttributes
   # emails are present. A default of true must not require verification for a
   # push that has none. HTML checkboxes always submit the key.
   def assign_authenticated_recipients(push, push_params)
-    return if push_params.key?(:authenticated_recipients)
-    return if push.notify_emails_to.blank?
-
-    push.authenticated_recipients = ActiveModel::Type::Boolean.new.cast(Settings.authenticated_recipients.default)
+    if push.user.blank?
+      push.authenticated_recipients = false
+    else
+      return if push_params.key?(:authenticated_recipients)
+      push.authenticated_recipients = ActiveModel::Type::Boolean.new.cast(Settings.authenticated_recipients.default)
+    end
   end
 end
