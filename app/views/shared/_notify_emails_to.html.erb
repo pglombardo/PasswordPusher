@@ -23,15 +23,8 @@
         <% if Settings.notify_by_email_available? %>
           <div class="col-md-6">
             <div class="border rounded p-3 h-100">
-              <% email_link_checked = params.dig(:push, :notify_recipients).nil? ? Settings.notify_by_email.default : f.object.notify_recipients %>
-              <% notify_options = {class: "form-check-input", checked: email_link_checked} %>
-              <% if params.dig(:push, :notify_recipients).nil? %>
-                <% notify_options = checkbox_options_for_push(f.object, "notifyRecipients", Settings.notify_by_email.default).merge(notify_options) %>
-              <% else %>
-                <% notify_options["data-knobs-target"] = "notifyRecipientsCheckbox" %>
-              <% end %>
               <div class="form-check mb-0">
-                <%= f.check_box :notify_recipients, notify_options %>
+                <%= f.check_box :notify_recipients, checkbox_options_for_push(f.object, "notifyRecipients", true) %>
                 <%= f.label :notify_recipients, _('Email the link'), class: "form-check-label fw-medium" %>
               </div>
               <div class="form-text ms-4 mb-0"><%= _('Send the secret link to these recipients automatically.') %></div>
@@ -40,17 +33,10 @@
         <% end %>
 
         <% if Settings.authenticated_recipients.enabled %>
-          <% auth_checked = params.dig(:push, :authenticated_recipients).nil? ? Settings.authenticated_recipients.default : f.object.authenticated_recipients %>
-          <% auth_options = {class: "form-check-input", checked: auth_checked} %>
-          <% if params.dig(:push, :authenticated_recipients).nil? %>
-            <% auth_options = checkbox_options_for_push(f.object, "authenticatedRecipients", Settings.authenticated_recipients.default).merge(auth_options) %>
-          <% else %>
-            <% auth_options["data-knobs-target"] = "authenticatedRecipientsCheckbox" %>
-          <% end %>
           <div class="col-md-6">
             <div class="border rounded p-3 h-100">
               <div class="form-check mb-0">
-                <%= f.check_box :authenticated_recipients, auth_options %>
+                <%= f.check_box :authenticated_recipients, checkbox_options_for_push(f.object, "authenticatedRecipients", false) %>
                 <%= f.label :authenticated_recipients, _('Verify before viewing'), class: "form-check-label fw-medium" %>
               </div>
               <div class="form-text ms-4 mb-0"><%= _('They must enter a one-time email code before the secret is shown.') %></div>
