@@ -29,8 +29,8 @@ module Pwpush
     def authenticated_recipients_for_creation
       return unless authenticated_recipients
 
-      unless Settings.authenticated_recipients.enabled
-        errors.add(:authenticated_recipients, _("is not available"))
+      unless Settings.authenticated_recipients_available?
+        errors.add(:authenticated_recipients, _("cannot be used when authenticated recipients feature is not available"))
         return
       end
 

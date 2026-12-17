@@ -97,15 +97,21 @@ module Pwpush
       MultipleEmailsValidator.new(attributes: :notify_emails_to)
         .validate(self)
 
-      validate_user_presence
+      validate_user_presence_for_notify_emails_to_fields
     end
 
-    def validate_user_presence
+    def validate_user_presence_for_notify_emails_to_fields
       unless user.present?
         errors.add(:notify_emails_to, _("are not allowed for pushes created by anonymous users")) if notify_emails_to.present?
         errors.add(:notify_emails_to_locale, _("is not allowed for pushes created by anonymous users")) if notify_emails_to_locale.present?
-        errors.add(:notify_recipients, _("is not allowed for pushes created by anonymous users")) if notify_recipients.present?
       end
+    end
+
+    def validate_notify_emails_to_presence
+      ActiveModel::Validations::PresenceValidator.new(
+        attributes: :notify_emails_to,
+        message: :blank
+      ).validate(self)
     end
 
     def validate_notify_recipients
@@ -113,11 +119,12 @@ module Pwpush
       validate_user_total_email_limit
       validate_notify_by_email_limit
       notify_recipients_custom_validations
+      validate_user_presence_for_notify_recipients
     end
 
-    def validate_notify_emails_to_presence
-      unless notify_emails_to.present?
-        errors.add(:notify_emails_to, :blank)
+    def validate_user_presence_for_notify_recipients
+      unless user.present?
+        errors.add(:notify_recipients, _("is not allowed for pushes created by anonymous users")) if notify_recipients.present?
       end
     end
 

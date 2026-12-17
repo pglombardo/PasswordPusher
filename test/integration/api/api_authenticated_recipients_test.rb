@@ -115,7 +115,7 @@ class ApiAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
       as: :json
 
     assert_response :unprocessable_content
-    assert_equal "is not available", JSON.parse(response.body)["authenticated_recipients"][0]
+    assert_equal "cannot be used when authenticated recipients feature is not available", JSON.parse(response.body)["authenticated_recipients"][0]
   end
 
   test "v1 create and retrieve stay unchanged when the flag is omitted" do

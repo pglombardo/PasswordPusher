@@ -91,7 +91,7 @@ class EmailChallengeTest < ActiveSupport::TestCase
     )
 
     assert_not push.save
-    assert_includes push.errors[:authenticated_recipients], "is not available"
+    assert_includes push.errors[:authenticated_recipients], "cannot be used when authenticated recipients feature is not available"
   end
 
   test "anonymous pushes cannot store the flag" do
