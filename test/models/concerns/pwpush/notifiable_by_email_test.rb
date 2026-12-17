@@ -71,9 +71,10 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     push = new_push
 
     assert_not push.valid?
-    assert_includes push.errors[:notify_emails_to], "are not available"
-    assert_includes push.errors[:notify_emails_to_locale], "is not available"
-    assert_includes push.errors[:base], "Notify by email feature is not enabled"
+    assert_includes push.errors[:notify_emails_to], "cannot be used when notify by email feature is not available"
+    assert_includes push.errors[:notify_emails_to_locale], "cannot be used when notify by email feature is not available"
+    assert_includes push.errors[:notify_recipients], "cannot be used when notify by email feature is not available"
+    assert_includes push.errors[:base], "Notify by email feature is not available"
   end
 
   test "custom email validations run when the feature is available" do

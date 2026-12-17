@@ -129,10 +129,10 @@ module Pwpush
 
     def validate_notify_by_email_availability
       unless notify_by_email_available?
-        errors.add(:base, _("Notify by email feature is not enabled"))
+        errors.add(:base, _("Notify by email feature is not available"))
         errors.add(:notify_emails_to, _("cannot be used when notify by email feature is not available")) if notify_emails_to.present?
         errors.add(:notify_emails_to_locale, _("cannot be used when notify by email feature is not available")) if notify_emails_to_locale.present?
-        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not enabled")) if notify_recipients.present?
+        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not available")) if notify_recipients.present?
       end
     end
 

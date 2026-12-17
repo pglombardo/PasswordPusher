@@ -234,7 +234,7 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       assert_response :unprocessable_content
       assert_includes response.body, "Recipient emails cannot be used when notify by email feature is not available"
       assert_includes response.body, "Notification language cannot be used when notify by email feature is not available"
-      assert_includes response.body, "Notify by email feature is not enabled"
+      assert_includes response.body, "Notify recipients cannot be used when notify by email feature is not available"
     end
   end
 
@@ -254,7 +254,7 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       assert_response :unprocessable_content
       assert_includes response.body, "Recipient emails cannot be used when notify by email feature is not available"
       assert_includes response.body, "Notification language cannot be used when notify by email feature is not available"
-      assert_includes response.body, "Notify by email feature is not enabled"
+      assert_includes response.body, "Notify recipients cannot be used when notify by email feature is not available"
     end
   end
 

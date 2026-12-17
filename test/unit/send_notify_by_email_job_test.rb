@@ -72,7 +72,7 @@ class SendNotifyByEmailJobTest < ActiveJob::TestCase
 
     @notify_by_email.reload
     assert_equal "failed", @notify_by_email.status, "Status should be failed"
-    assert_equal "Notify by email feature is not enabled. Recipient emails cannot be used when notify by email feature is not enabled. Notification language cannot be used when notify by email feature is not enabled. Notify recipients cannot be used when notify by email feature is not enabled.", @notify_by_email.error_message
+    assert_equal "Notify by email feature is not available. Recipient emails cannot be used when notify by email feature is not available. Notification language cannot be used when notify by email feature is not available. Notify recipients cannot be used when notify by email feature is not available.", @notify_by_email.error_message
   end
 
   test "perform logs error and does not send mail if notify_by_email is not found" do
