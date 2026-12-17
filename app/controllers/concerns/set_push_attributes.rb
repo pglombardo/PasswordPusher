@@ -60,11 +60,14 @@ module SetPushAttributes
     end
   end
 
-  # An omitted flag sends the link when recipient emails are present.
-  # A push with no recipient emails does not send mail. HTML checkboxes
-  # always submit the key.
+  # Anonymous creates cannot email the link. A signed-in create that
+  # omits the flag turns it on. HTML checkboxes always submit the key.
   def assign_notify_recipients(push, push_params)
-    push.notify_recipients = true
+    if push.user.blank?
+      push.notify_recipients = false
+    elsif !push_params.key?(:notify_recipients)
+      push.notify_recipients = true
+    end
   end
 
   # Anonymous creates cannot require verification. A signed-in create that

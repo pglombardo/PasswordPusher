@@ -20,14 +20,74 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
   end
 
   # new
-  test "notify_emails_to field is not shown when feature is disabled" do
+  test "recipient field stays visible and email the link is hidden when notify by email is disabled" do
     Settings.notify_by_email.enabled = false
     Rails.application.reload_routes!
 
     get new_push_path
 
     assert_response :success
-    assert_select "input[name=?]", "push[notify_emails_to]", count: 0
+    assert_select "input[name=?]", "push[notify_emails_to]", count: 1
+    assert_select "label", text: "Recipients"
+    assert_select "#push_notify_recipients", count: 0
+    assert_select "label", text: "Email the link", count: 0
+    assert_select "div.col-12 #push_authenticated_recipients"
+    assert_select "label", text: "Verify before viewing"
+  end
+
+  test "daily email limit disables email the link and keeps recipient fields" do
+    Settings.notify_by_email.enabled = true
+    Settings.notify_by_email.daily_limit = 1
+    @user.update!(email_sent_count: 1, email_sent_count_reset_at: Time.current)
+
+    get new_push_path
+
+    assert_response :success
+    assert_select "input[name=?]", "push[notify_emails_to]", count: 1
+    assert_select "input[type=hidden][name=?][value=?]", "push[notify_recipients]", "0"
+    assert_select "input[type=checkbox][name=?][disabled]", "push[notify_recipients]"
+    assert_select "input[type=checkbox][name=?][checked]", "push[notify_recipients]", count: 0
+    assert_select "input[name=?][data-knobs-target=?]", "push[notify_recipients]", "notifyRecipientsCheckbox", count: 0
+    assert_select "input[type=checkbox][name=?]", "push[authenticated_recipients]", count: 1
+    assert_select "div.col-md-6 #push_notify_recipients"
+    assert_select "div.col-md-6 #push_authenticated_recipients"
+    assert_match "You have reached the maximum number of emails you can send today.", response.body
+  end
+
+  test "a single recipient option spans the row" do
+    Settings.notify_by_email.enabled = false
+    Settings.authenticated_recipients.enabled = true
+
+    get new_push_path
+
+    assert_response :success
+    assert_select "div.col-12 #push_authenticated_recipients"
+    assert_select "div.col-md-6 #push_authenticated_recipients", count: 0
+    assert_select "#push_notify_recipients", count: 0
+  end
+
+  test "create stores recipients when the daily email limit is reached and email the link is off" do
+    Settings.notify_by_email.enabled = true
+    Settings.notify_by_email.daily_limit = 1
+    @user.update!(email_sent_count: 1, email_sent_count_reset_at: Time.current)
+
+    assert_no_enqueued_jobs only: SendNotifyByEmailJob do
+      post pushes_path, params: {
+        push: {
+          kind: "text",
+          payload: "secret",
+          notify_emails_to: "ada@example.com",
+          notify_recipients: "0",
+          authenticated_recipients: "1"
+        }
+      }
+      assert_response :redirect
+    end
+
+    push = Push.order(:id).last
+    assert_equal "ada@example.com", push.notify_emails_to
+    assert_not push.notify_recipients
+    assert push.authenticated_recipients
   end
 
   test "notify_emails_to field is shown when mail service is configured and user is signed in" do
@@ -37,19 +97,39 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?]", "push[notify_emails_to]", count: 1
     assert_select "label", text: "Recipients"
     assert_select "label", text: "Email the link"
-    assert_select "input[name=?][checked][data-knobs-target=?][x-default=?]", "push[notify_recipients]", "notifyRecipientsCheckbox", "true"
+    assert_select "input[type=checkbox][name=?][data-knobs-target=?][x-default=?]", "push[notify_recipients]", "notifyRecipientsCheckbox", "true"
+    assert_select "input[type=checkbox][name=?][checked]", "push[notify_recipients]", count: 0
     assert_select "label", text: "Verify before viewing"
     assert_select "input[name=?][data-knobs-target=?][x-default=?]", "push[authenticated_recipients]", "authenticatedRecipientsCheckbox", "false"
     assert_select "input[name=?][checked]", "push[authenticated_recipients]", count: 0
   end
 
-  test "notify_emails_to field is not shown when mail service is not configured" do
+  test "recipient fields are hidden when mail is not configured" do
     Settings.mail.smtp_address = nil
 
     get new_push_path
 
     assert_response :success
     assert_select "input[name=?]", "push[notify_emails_to]", count: 0
+    assert_select "input[name=?]", "push[notify_emails_to_locale]", count: 0
+    assert_select "label", text: "Recipients", count: 0
+    assert_select "#push_notify_recipients", count: 0
+    assert_select "#push_authenticated_recipients", count: 0
+  end
+
+  test "recipient fields are hidden when notify by email and verify before viewing are unavailable" do
+    Settings.notify_by_email.enabled = false
+    Settings.authenticated_recipients.enabled = false
+    Rails.application.reload_routes!
+
+    get new_push_path
+
+    assert_response :success
+    assert_select "input[name=?]", "push[notify_emails_to]", count: 0
+    assert_select "input[name=?]", "push[notify_emails_to_locale]", count: 0
+    assert_select "label", text: "Recipients", count: 0
+    assert_select "#push_notify_recipients", count: 0
+    assert_select "#push_authenticated_recipients", count: 0
   end
 
   test "notify_emails_to fields are not shown when user is not signed in" do
@@ -85,7 +165,7 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_equal push, notify_by_email.push
   end
 
-  test "failed create keeps verify-before-viewing checked and out of the page-default cookie" do
+  test "failed create keeps verify-before-viewing checked" do
     post pushes_path, params: {
       push: {
         kind: "text",
@@ -96,8 +176,7 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_select "input#push_authenticated_recipients.is-invalid[checked]"
-    assert_select "input#push_authenticated_recipients[x-default]", count: 0
+    assert_select "input#push_authenticated_recipients.is-invalid[checked][data-knobs-target=?][x-default=?]", "authenticatedRecipientsCheckbox", "false"
   end
 
   test "create stores recipients without sending the link when email the link is unchecked" do
@@ -153,8 +232,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       }
 
       assert_response :unprocessable_content
-      assert_includes response.body, "Recipient emails are not available"
-      assert_includes response.body, "Notification language is not available"
+      assert_includes response.body, "Recipient emails cannot be used when notify by email feature is not available"
+      assert_includes response.body, "Notification language cannot be used when notify by email feature is not available"
       assert_includes response.body, "Notify by email feature is not enabled"
     end
   end
@@ -173,8 +252,9 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
       }
 
       assert_response :unprocessable_content
-      assert_includes response.body, "Recipient emails are not available"
-      assert_includes response.body, "Notification language is not available"
+      assert_includes response.body, "Recipient emails cannot be used when notify by email feature is not available"
+      assert_includes response.body, "Notification language cannot be used when notify by email feature is not available"
+      assert_includes response.body, "Notify by email feature is not enabled"
     end
   end
 
