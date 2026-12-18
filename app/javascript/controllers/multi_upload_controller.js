@@ -136,11 +136,10 @@ export default class extends Controller {
 
   addFile(event) {
     const originalInput = event.target
-    const originalParent = originalInput.parentNode
     const maxFiles = this.maxFilesValue
+    const pickedFiles = Array.from(originalInput.files)
 
-    let arrayLength = event.target.files.length
-    if (arrayLength > maxFiles || fileCount + arrayLength > maxFiles) {
+    if (pickedFiles.length > maxFiles || fileCount + pickedFiles.length > maxFiles) {
       alert(`You can only upload ${maxFiles} files at a time.`)
       event.preventDefault()
       event.stopPropagation()
@@ -149,8 +148,7 @@ export default class extends Controller {
     }
 
     if (this.maxFileSizeValue > 0) {
-      for (let i = 0; i < arrayLength; i++) {
-        const file = originalInput.files[i]
+      for (const file of pickedFiles) {
         if (file.size > this.maxFileSizeValue) {
           this.showFileTooLarge(file.name)
           event.preventDefault()
@@ -163,14 +161,23 @@ export default class extends Controller {
 
     this.clearFileTooLarge()
 
-    for (let i = 0; i < arrayLength; i++) {
+    for (const file of pickedFiles) {
       fileCount += 1
 
-      let fileName = originalInput.files[i].name + ' (' + formatBytes(originalInput.files[i].size) + ')'
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(file)
+
+      const fileInput = originalInput.cloneNode()
+      fileInput.files = dataTransfer.files
+      fileInput.removeAttribute("required")
+      fileInput.removeAttribute("id")
+      fileInput.removeAttribute("data-action")
+      fileInput.removeAttribute("style")
+      fileInput.style.display = "none"
 
       const selectedFile = document.createElement("li")
       selectedFile.classList = "list-group-item selected-file list-group-item-primary small"
-      selectedFile.append(originalInput)
+      selectedFile.append(fileInput)
 
       let trashIcon = document.createElement("em")
       trashIcon.classList = 'bi bi-trash me-2'
@@ -180,18 +187,15 @@ export default class extends Controller {
       trashLink.appendChild(trashIcon)
       selectedFile.appendChild(trashLink)
 
-      let textElement = document.createTextNode(fileName);
+      let textElement = document.createTextNode(file.name + ' (' + formatBytes(file.size) + ')')
       selectedFile.appendChild(textElement)
 
       this.filesTarget.append(selectedFile)
     }
 
-    originalInput.removeAttribute('required')
+    originalInput.value = ""
+    originalInput.removeAttribute("required")
     this.updateFilesFooter()
-
-    const newInput = originalInput.cloneNode()
-    newInput.value = ""
-    originalParent.append(newInput)
   }
 
   updateFilesFooter() {
@@ -289,8 +293,7 @@ export default class extends Controller {
 
   selectedFiles() {
     return [...this.filesTarget.querySelectorAll("input[type=file]")]
-      .map((input) => input.files[0])
-      .filter(Boolean)
+      .flatMap((input) => [...input.files])
   }
 
   async uploadFile(file, index) {
