@@ -17,6 +17,7 @@ class Users::SessionsController < Devise::SessionsController
   prepend_before_action :authenticate_with_two_factor, only: [:create]
   prepend_before_action :reject_when_logins_disabled, only: [:new, :create]
   prepend_before_action :reject_non_html_format, only: [:new, :create]
+  prepend_before_action :verify_authenticity_token
 
   # before_action :configure_sign_in_params, only: [:create]
 
