@@ -11,6 +11,9 @@ constraints(format: :json) do
         get "expired", on: :collection
         post "notify_emails", on: :member if Settings.notify_by_email.enabled != false
       end
+
+      # After all real v2 endpoints: unmatched /api/v2/* always JSON 404.
+      match "*path", to: "catch_all#show", via: :all, as: :catch_all
     end
   end
 
