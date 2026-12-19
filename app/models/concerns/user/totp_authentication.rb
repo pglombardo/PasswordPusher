@@ -68,18 +68,17 @@ module User::TotpAuthentication
 
     normalized = code.to_s.strip
 
-    if otp_secret.present?
-      with_lock do
-        reload # fresh last_otp_timestep; lock prevents concurrent TOTP replays
+    with_lock do # lock! reloads OTP state; prevents concurrent TOTP and backup-code replays
+      if otp_secret.present?
         token_time = totp.verify(normalized, after: last_otp_timestep, drift_behind: 15)
         if token_time
           update!(last_otp_timestep: token_time.to_i)
-          return true
+          next true
         end
       end
-    end
 
-    consume_backup_code!(normalized)
+      consume_backup_code!(normalized)
+    end
   end
 
   # Returns plaintext codes once; persists only digests. Caller should stash plaintext in session for display.
