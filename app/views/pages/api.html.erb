@@ -216,6 +216,8 @@
         <div class="card-body">
           <h3 class="h5 mb-2"><code>GET /api/v2/pushes/:url_token</code></h3>
           <p class="mb-2"><%= _("Retrieve a push payload by token. This counts as a view and may expire the push when limits are reached.") %></p>
+          <p class="mb-2"><%= _("Views made with the push creator's own token (owner_view) or an admin's token (admin_view) are recorded in the audit log, do not decrement views_remaining, and do not expire the push.") %></p>
+          <p class="mb-2"><%= _("When testing view counting or expiration, omit authentication headers, or use a different user's token.") %></p>
           <p class="mb-2"><strong><%= _("Query parameters:") %></strong> <code>passphrase</code> (<%= _("optional, required when the push is passphrase-protected") %>)</p>
           <p class="mb-2"><strong><%= _("cURL example:") %></strong></p>
           <pre class="bg-light border rounded p-3 mb-0"><code>curl -X GET https://<%= request.host %>/api/v2/pushes/YOUR_URL_TOKEN</code></pre>
