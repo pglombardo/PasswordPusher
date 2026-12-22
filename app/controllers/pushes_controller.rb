@@ -10,10 +10,6 @@ class PushesController < BaseController
   before_action :set_push, except: %i[new create index]
   before_action :check_allowed
 
-  rate_limit to: 5, within: 1.minute, only: :notify_emails,
-    by: -> { current_user&.id },
-    with: -> { redirect_to preview_push_path(@push), alert: I18n._("Too many email notification requests. Please try again in a minute.") }
-
   rate_limit to: 5, within: 1.minute, only: :access,
     by: -> { params[:id] },
     scope: :passphrase_attempts, name: "per-push",
@@ -205,8 +201,6 @@ class PushesController < BaseController
 
     assign_deletable_by_viewer(@push, push_params)
     assign_retrieval_step(@push, push_params)
-    assign_notify_recipients(@push, push_params)
-    assign_authenticated_recipients(@push, push_params)
 
     if @push.save
       log_creation(@push)
@@ -336,24 +330,6 @@ class PushesController < BaseController
     @qr_code = helpers.qr_code(@secret_url)
     @share_message = helpers.push_share_message_text(@push, secret_url: @secret_url)
     @push.notify_emails_to = nil
-  end
-
-  def notify_emails
-    authenticate_user!
-
-    unless @push.owned_by?(current_user)
-      redirect_to :root, notice: I18n._("That push doesn't belong to you.")
-      return
-    end
-
-    assign_notify_by_email_fields(@push, notify_emails_params)
-
-    if @push.valid_notify_by_email?
-      log_creation_email_send(@push)
-      redirect_to preview_push_path(@push), notice: I18n._("Recipient(s) are added to the queue to be sent.")
-    else
-      redirect_to preview_push_path(@push), alert: @push.errors.full_messages.to_sentence
-    end
   end
 
   def print_preview

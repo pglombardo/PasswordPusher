@@ -148,7 +148,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
           kind: "text",
           payload: "secret",
           notify_emails_to: "recipient@example.com",
-          notify_emails_to_locale: "fr"
+          notify_emails_to_locale: "fr",
+          notify_recipients: "1"
         }
       }
 
@@ -208,7 +209,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
           kind: "text",
           payload: "secret",
           notify_emails_to: "someone@example.com",
-          notify_emails_to_locale: "fr"
+          notify_emails_to_locale: "fr",
+          notify_recipients: "1"
         }
       }
 
@@ -227,7 +229,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
           kind: "text",
           payload: "secret",
           notify_emails_to: "someone@example.com",
-          notify_emails_to_locale: "fr"
+          notify_emails_to_locale: "fr",
+          notify_recipients: "1"
         }
       }
 
@@ -247,7 +250,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
           kind: "text",
           payload: "secret",
           notify_emails_to: "someone@example.com",
-          notify_emails_to_locale: "fr"
+          notify_emails_to_locale: "fr",
+          notify_recipients: "1"
         }
       }
 
@@ -265,7 +269,8 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
           kind: "text",
           payload: "secret",
           notify_emails_to: "",
-          notify_emails_to_locale: "fr"
+          notify_emails_to_locale: "fr",
+          notify_recipients: "1"
         }
       }
     end
@@ -323,82 +328,6 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "notify_emails enqueues SendNotifyByEmailJob when user is signed in and params present" do
-    assert_enqueued_with(job: SendNotifyByEmailJob) do
-      post notify_emails_push_path(@push), params: {
-        push: {
-          notify_emails_to: "recipient@example.com",
-          notify_emails_to_locale: "en"
-        }
-      }
-    end
-  end
-
-  test "notify_emails redirects with an alert when validation fails" do
-    post notify_emails_push_path(@push), params: {
-      push: {
-        notify_emails_to: "invalid-email, another-invalid",
-        notify_emails_to_locale: "fr"
-      }
-    }
-
-    assert_redirected_to preview_push_path(@push)
-    assert_match(/invalid/i, flash[:alert])
-  end
-
-  test "notify_emails redirects to preview when user is not signed in and disable_logins is true" do
-    Settings.disable_logins = true
-    sign_out @user
-
-    post notify_emails_push_path(@push), params: {
-      push: {
-        notify_emails_to: "recipient@example.com"
-      }
-    }
-
-    assert_response :redirect
-    assert_redirected_to new_user_session_path
-  end
-
-  test "notify_emails redirects non-owner to root" do
-    sign_in users(:luca)
-
-    post notify_emails_push_path(@push), params: {
-      push: {
-        notify_emails_to: "recipient@example.com"
-      }
-    }
-
-    assert_redirected_to root_url
-  end
-
-  test "notify_emails fails with error when user login is disabled" do
-    Settings.disable_logins = true
-
-    post notify_emails_push_path(@push), params: {
-      push: {
-        notify_emails_to: "recipient@example.com"
-      }
-    }
-
-    assert_redirected_to preview_push_path(@push)
-    assert_match(/not available/i, flash[:alert])
-  end
-
-  test "notify_emails redirects to preview when push does not belong to user and disable_logins is false" do
-    sign_out @user
-
-    post notify_emails_push_path(@push), params: {
-      push: {
-        notify_emails_to: "recipient@example.com"
-      }
-    }
-
-    assert_response :redirect
-    assert_redirected_to new_user_session_path
-    assert_nil flash[:notice]
-  end
-
   test "access is rate limited after five attempts per push" do
     @push.update!(passphrase: "secret")
 
@@ -412,27 +341,5 @@ class PushesControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     assert_redirected_to passphrase_push_path(@push)
     assert_match(/Too many passphrase attempts/, flash[:alert])
-  end
-
-  test "notify_emails is rate limited after five bursts per user" do
-    Rails.cache.clear
-
-    5.times do |i|
-      post notify_emails_push_path(@push), params: {
-        push: {
-          notify_emails_to: "recipient#{i}@example.com"
-        }
-      }
-    end
-
-    post notify_emails_push_path(@push), params: {
-      push: {
-        notify_emails_to: "recipient5@example.com"
-      }
-    }
-
-    assert_response :redirect
-    assert_redirected_to preview_push_path(@push)
-    assert_match(/Too many email notification requests/, flash[:alert])
   end
 end

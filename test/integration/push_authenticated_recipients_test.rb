@@ -89,13 +89,33 @@ class PushAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
     assert_select "body"
   end
 
-  test "anonymous create stores the flag as false" do
-    post pushes_path, params: {
-      push: {kind: "text", payload: "anon-secret", authenticated_recipients: "1"}
-    }
+  test "anonymous cannot create a push with authenticated recipients" do
+    assert_no_difference("Push.count") do
+      post pushes_path, params: {
+        push: {kind: "text", payload: "anon-secret", authenticated_recipients: "1"}
+      }
+    end
 
-    assert_response :redirect
-    assert_not Push.order(:id).last.authenticated_recipients
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Authenticated recipients is not allowed for pushes created by anonymous users"
+  end
+
+  test "don't allow creating a push with authenticated recipients when the feature is disabled" do
+    Settings.authenticated_recipients.enabled = false
+
+    sign_in @user
+    assert_no_enqueued_jobs only: SendEmailChallengeJob do
+      post pushes_path, params: {
+        push: {
+          kind: "text",
+          payload: "top-secret",
+          notify_emails_to: "ada@example.com",
+          authenticated_recipients: "1"
+        }
+      }
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Authenticated recipients cannot be used when authenticated recipients feature is not available"
   end
 
   test "audit page renders the email challenge events" do
@@ -111,6 +131,17 @@ class PushAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Verification code sent"
     assert_includes response.body, "Recipient verified"
     assert_includes response.body, "Failed email verification"
+  end
+
+  test "is not allowed to retrieve a push with authenticated recipients for API requests" do
+    push = create_protected_push
+    get api_v2_push_path(push)
+    assert_response :forbidden
+    assert_includes response.body, "This push requires email verification. Open the secret URL in a browser to complete verification."
+
+    get password_path(push, format: :json)
+    assert_response :forbidden
+    assert_includes response.body, "This push requires email verification. Open the secret URL in a browser to complete verification."
   end
 
   private

@@ -222,7 +222,8 @@ class PasswordCreationTest < ActionDispatch::IntegrationTest
           kind: "text",
           payload: "testpw",
           notify_emails_to: "test@example.com",
-          notify_emails_to_locale: "fr"
+          notify_emails_to_locale: "fr",
+          notify_recipients: "1"
         }
       }
       assert_response :redirect

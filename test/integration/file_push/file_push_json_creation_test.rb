@@ -45,7 +45,7 @@ class FilePushJsonCreationTest < ActionDispatch::IntegrationTest
     "deletable_by_viewer" => true,
     "retrieval_step" => true,
     "authenticated_recipients" => false,
-      "notify_recipients" => false,
+    "notify_recipients" => false,
     "expired_on" => nil,
     "passphrase" => "",
     "expire_after_days" => 7,

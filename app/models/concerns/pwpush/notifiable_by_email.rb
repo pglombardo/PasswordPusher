@@ -124,7 +124,7 @@ module Pwpush
 
     def validate_user_presence_for_notify_recipients
       unless user.present?
-        errors.add(:notify_recipients, _("is not allowed for pushes created by anonymous users")) if notify_recipients.present?
+        errors.add(:notify_recipients, _("is not allowed for pushes created by anonymous users"))
       end
     end
 
@@ -137,9 +137,7 @@ module Pwpush
     def validate_notify_by_email_availability
       unless notify_by_email_available?
         errors.add(:base, _("Notify by email feature is not available"))
-        errors.add(:notify_emails_to, _("cannot be used when notify by email feature is not available")) if notify_emails_to.present?
-        errors.add(:notify_emails_to_locale, _("cannot be used when notify by email feature is not available")) if notify_emails_to_locale.present?
-        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not available")) if notify_recipients.present?
+        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not available"))
       end
     end
 

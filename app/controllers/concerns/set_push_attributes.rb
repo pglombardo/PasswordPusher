@@ -60,19 +60,12 @@ module SetPushAttributes
     end
   end
 
-  # Anonymous creates cannot email the link. A signed-in create that
-  # omits the flag turns it on. HTML checkboxes always submit the key.
+  # Previously, notify_recipients wasn't used to determine if the push should be notified by email.
+  # So, it should be set to true if notify_emails_to is present for backward compatibility.
+  #
   def assign_notify_recipients(push, push_params)
-    if push.user.blank?
-      push.notify_recipients = false
-    elsif !push_params.key?(:notify_recipients)
+    if !push_params.key?(:notify_recipients) && push_params.key?(:notify_emails_to)
       push.notify_recipients = true
     end
-  end
-
-  # Anonymous creates cannot require verification. A signed-in create that
-  # omits the flag leaves it off. HTML checkboxes always submit the key.
-  def assign_authenticated_recipients(push, push_params)
-    push.authenticated_recipients = false if push.user.blank?
   end
 end
