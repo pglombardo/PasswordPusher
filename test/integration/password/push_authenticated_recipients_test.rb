@@ -133,17 +133,6 @@ class PushAuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Failed email verification"
   end
 
-  test "is not allowed to retrieve a push with authenticated recipients for API requests" do
-    push = create_protected_push
-    get api_v2_push_path(push)
-    assert_response :forbidden
-    assert_includes response.body, "This push requires email verification. Open the secret URL in a browser to complete verification."
-
-    get password_path(push, format: :json)
-    assert_response :forbidden
-    assert_includes response.body, "This push requires email verification. Open the secret URL in a browser to complete verification."
-  end
-
   private
 
   def create_protected_push(passphrase: nil)

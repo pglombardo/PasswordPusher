@@ -1,0 +1,84 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class ApiV1AuthenticatedRecipientsTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  setup do
+    Settings.mail.smtp_address = "smtp.example.com"
+    @user = users(:one)
+  end
+
+  teardown do
+    Settings.reload!
+  end
+
+  test "v1 create and retrieve stay unchanged when the flag is omitted" do
+    post "/p.json",
+      params: {password: {payload: "v1-secret"}},
+      as: :json
+
+    assert_response :created
+    body = JSON.parse(response.body)
+    assert_equal false, body["authenticated_recipients"]
+
+    get "/p/#{body["url_token"]}.json", as: :json
+
+    assert_response :success
+    assert_equal "v1-secret", JSON.parse(response.body)["payload"]
+  end
+
+  test "v1 create ignores authenticated_recipients" do
+    post "/p.json",
+      params: {password: {payload: "v1-secret", authenticated_recipients: true}},
+      headers: bearer_headers,
+      as: :json
+
+    assert_response :created
+    body = JSON.parse(response.body)
+    assert_equal false, body["authenticated_recipients"]
+    assert_equal "v1-secret", Push.find_by!(url_token: body["url_token"]).payload
+  end
+
+  test "v1 retrieve of an opted-in push requires browser verification" do
+    post "/api/v2/pushes",
+      params: {
+        push: {
+          payload: "api-secret",
+          notify_emails_to: "ada@example.com",
+          authenticated_recipients: true
+        }
+      },
+      headers: bearer_headers,
+      as: :json
+
+    url_token = JSON.parse(response.body)["url_token"]
+
+    get "/p/#{url_token}.json", as: :json
+
+    assert_response :forbidden
+    assert_equal "email_verification_required", JSON.parse(response.body)["error"]
+    assert_equal 0, Push.find_by!(url_token: url_token).view_count
+  end
+
+  test "v1 ignores notify_emails_to and does not send mail" do
+    assert_no_enqueued_jobs only: SendNotifyByEmailJob do
+      post "/p.json",
+        params: {password: {payload: "v1-secret", notify_emails_to: "ada@example.com"}},
+        headers: bearer_headers,
+        as: :json
+    end
+
+    assert_response :created
+    push = Push.find_by!(url_token: JSON.parse(response.body)["url_token"])
+    assert_nil push.notify_emails_to
+    assert_not push.authenticated_recipients
+  end
+
+  private
+
+  def bearer_headers
+    {"Authorization" => "Bearer #{api_token_for(@user)}"}
+  end
+end
