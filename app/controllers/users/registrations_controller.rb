@@ -3,6 +3,9 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   include EnforceRequiredMfa
 
+  # Verify authenticity token before Devise's prepended callbacks.
+  prepend_before_action :verify_authenticity_token
+
   invisible_captcha only: :create
 
   layout "application", only: %i[edit update token regen_token]

@@ -382,7 +382,7 @@ Consider [Translation.io](https://translation.io/?utm_source=pwpush) for your co
 | [Łukasz](https://github.com/drpt) | [Polish](https://pwpush.com/pl/p/nowy) |
 | [Jair Henrique](https://github.com/jairhenrique/), [Fabrício Rodrigues](https://www.linkedin.com/in/ifabriciorodrigues/), [Ivan Freitas](https://github.com/IvanMFreitas), Sara Faria | [Portuguese (BR)](https://pwpush.com/pt-br/p/novo) |
 | Pedro Marques | [European Portuguese](https://pwpush.com/pt-pt/p/novo) |
-| johan323, Fredrik Arvas | [Swedish](https://pwpush.com/sv/p/ny) |
+| johan323, Fredrik Arvas | [Swedish](https://eu.pwpush.com/p/new?locale=sv) |
 
 Thanks also to [Translation.io](https://translation.io) for managing translations (free for open source).
 

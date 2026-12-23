@@ -29,6 +29,16 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Too many requests (notify_emails or generate)"
   end
 
+  def test_help_api_page_documents_owner_and_admin_views
+    get "/help/api"
+
+    assert_response :success
+    assert_includes response.body, "owner_view"
+    assert_includes response.body, "admin_view"
+    assert_includes response.body, "views_remaining"
+    assert_includes response.body, "omit authentication headers"
+  end
+
   def test_legacy_api_v1_docs_are_redirected
     get "/api"
     assert_response :redirect
