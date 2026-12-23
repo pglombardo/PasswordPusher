@@ -38,7 +38,13 @@ load_legacy_environment_variables
 
 module SettingsExtensions
   def notify_by_email_available?
-    notify_by_email&.enabled != false &&
+    notify_by_email&.enabled &&
+      !disable_logins &&
+      mail&.smtp_address.present?
+  end
+
+  def authenticated_recipients_available?
+    authenticated_recipients&.enabled &&
       !disable_logins &&
       mail&.smtp_address.present?
   end

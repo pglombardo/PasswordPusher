@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Api::V2::PushesController < Api::V1::PushesController
-  include Pwpush::AssignNotifiableByEmailFields
-
   before_action :force_json_format
 
   before_action :set_push, only: %i[show preview audit destroy notify_emails]
@@ -39,11 +37,11 @@ class Api::V2::PushesController < Api::V1::PushesController
 
     assign_deletable_by_viewer(@push, permitted_params)
     assign_retrieval_step(@push, permitted_params)
-    assign_notify_by_email_fields(@push, required: false)
+    assign_notify_recipients(@push, permitted_params)
 
     if @push.save
       log_creation(@push)
-      log_creation_email_send(@push)
+      log_creation_email_send(@push) if @push.notify_recipients?
 
       render template: "pushes/show", status: :created
     else
@@ -85,10 +83,10 @@ class Api::V2::PushesController < Api::V1::PushesController
       return
     end
 
-    @push.assign_attributes(notify_emails_params)
-    assign_notify_by_email_fields(@push, required: true)
+    @push.notify_emails_to = params[:notify_emails_to]
+    @push.notify_emails_to_locale = params[:notify_emails_to_locale]
 
-    if @push.valid?
+    if @push.valid_notify_by_email?
       log_creation_email_send(@push)
       render json: {message: I18n._("Recipient(s) are added to the queue to be sent.")}, status: :created
     else
@@ -116,7 +114,8 @@ class Api::V2::PushesController < Api::V1::PushesController
 
   def push_params
     permitted = params.require(:push).permit(:name, :kind, :expire_after_days, :expire_after_views,
-      :deletable_by_viewer, :retrieval_step, :payload, :note, :passphrase, :notify_emails_to, :notify_emails_to_locale, files: [])
+      :deletable_by_viewer, :retrieval_step, :payload, :note, :passphrase, :notify_emails_to, :notify_emails_to_locale,
+      :authenticated_recipients, :notify_recipients, files: [])
 
     # For v2 requests, file uploads imply a file push unless kind is explicit.
     if permitted[:kind].blank? && permitted[:files].present?

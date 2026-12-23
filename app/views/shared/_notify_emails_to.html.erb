@@ -1,23 +1,62 @@
-<% if (action_name != 'edit') && f.object.notify_by_email_allowed_for?(current_user) %>
-  <div class="row">
-    <div class="col">
-      <label class="form-label fw-medium mt-3"><%= _('Auto-Dispatch: Send Secret Link To') %></label>
-      <% if current_user.present? && current_user.email_limit_reached? %>
-        <div class="alert alert-info">
-          <%= _('You have reached the maximum number of emails you can send today.') %>
-        </div>
-      <% else %>
-        <div class="input-group">
-          <span class="input-group-text">
-            <i class="bi bi-envelope" aria-hidden="true"></i>
-          </span>
-          <%= f.text_field :notify_emails_to, class: "form-control", placeholder: _('recipient@example.com, another@example.com') %>
-          <%= render "shared/notify_emails_to_locale", f: f %>
-        </div>
-        <div class="form-text">
-          <%= _('Separate multiple addresses with commas (max 5).') %>
-        </div>
-      <% end %>
+<% if (action_name != "edit") && user_signed_in? %>
+  <% show_notify_recipients = Settings.notify_by_email_available? %>
+  <% show_authenticated_recipients = Settings.authenticated_recipients_available? %>
+  <% if show_notify_recipients || show_authenticated_recipients %>
+    <div class="mt-4">
+      <label class="form-label fw-medium mb-0" for="push_notify_emails_to"><%= _('Recipients') %></label>
+      <div class="form-text mt-0 mb-2"><%= _('Optional. Who should be able to open this.') %></div>
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-envelope" aria-hidden="true"></i>
+        </span>
+        <%= f.text_field :notify_emails_to, class: "form-control", placeholder: _('recipient@example.com, another@example.com') %>
+        <%= render "shared/notify_emails_to_locale", f: f %>
+      </div>
+      <div class="form-text"><%= _('Separate multiple addresses with commas (max 5).') %></div>
+      <% option_column = (show_notify_recipients && show_authenticated_recipients) ? "col-md-6" : "col-12" %>
+      <div class="row g-3 mt-1">
+
+        <% if show_notify_recipients %>
+          <% email_limit_reached = current_user.email_limit_reached? %>
+          <div class="<%= option_column %>">
+            <div class="border rounded p-3 h-100">
+              <div class="form-check mb-0">
+                <% if email_limit_reached %>
+                  <%# A disabled checkbox drops Rails' hidden 0, and a missing key defaults notify_recipients on. %>
+                  <%= f.hidden_field :notify_recipients, value: "0" %>
+                  <%= f.check_box :notify_recipients,
+                        class: "form-check-input flex-shrink-0",
+                        checked: false,
+                        disabled: true,
+                        include_hidden: false %>
+                <% else %>
+                  <%= f.check_box :notify_recipients, checkbox_options_for_push(f.object, "notifyRecipients", true) %>
+                <% end %>
+                <%= f.label :notify_recipients, _('Email the link'), class: "form-check-label fw-medium" %>
+              </div>
+              <div class="form-text ms-4 mb-0">
+                <% if email_limit_reached %>
+                  <%= _('You have reached the maximum number of emails you can send today.') %>
+                <% else %>
+                  <%= _('Send the secret link to these recipients automatically.') %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <% if show_authenticated_recipients %>
+          <div class="<%= option_column %>">
+            <div class="border rounded p-3 h-100">
+              <div class="form-check mb-0">
+                <%= f.check_box :authenticated_recipients, checkbox_options_for_push(f.object, "authenticatedRecipients", false) %>
+                <%= f.label :authenticated_recipients, _('Verify before viewing'), class: "form-check-label fw-medium" %>
+              </div>
+              <div class="form-text ms-4 mb-0"><%= _('They must enter a one-time email code before the secret is shown.') %></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
     </div>
-  </div>
+  <% end %>
 <% end %>

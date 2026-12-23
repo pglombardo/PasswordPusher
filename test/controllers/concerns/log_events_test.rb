@@ -169,9 +169,8 @@ class LogEventsTest < ActionController::TestCase
 
     sign_in @user
 
-    @push.notify_by_email_recipients = "test@test.com"
-    @push.notify_by_email_locale = "en"
-    @push.notify_by_email_creator = @user
+    @push.notify_emails_to = "test@test.com"
+    @push.notify_emails_to_locale = "en"
 
     assert_difference "AuditLog.count", 1 do
       assert_difference "NotifyByEmail.count", 1 do
@@ -194,10 +193,10 @@ class LogEventsTest < ActionController::TestCase
     assert_equal "pending", notify_by_email.status
   end
 
-  test "log_creation_email_send does not create audit_log or notify_by_email record when notify_by_email_recipients is blank" do
+  test "log_creation_email_send does not create audit_log or notify_by_email record when notify_emails_to is blank" do
     sign_in @user
 
-    @push.notify_by_email_recipients = ""
+    @push.notify_emails_to = ""
 
     refute_enqueued_jobs do
       assert_no_difference "AuditLog.count" do

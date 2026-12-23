@@ -63,7 +63,6 @@ class PasswordTest < ActiveSupport::TestCase
       notify_emails_to_locale: "fr",
       user: user
     )
-    password.notify_by_email_creator = user
 
     assert password.valid?
   ensure
@@ -92,5 +91,6 @@ class PasswordTest < ActiveSupport::TestCase
 
     assert_not password.valid?
     assert password.errors[:notify_emails_to_locale].present?
+    assert_includes password.errors[:notify_emails_to_locale], "is not within the available options"
   end
 end

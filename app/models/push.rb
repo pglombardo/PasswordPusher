@@ -4,6 +4,7 @@ require "addressable/uri"
 
 class Push < ApplicationRecord
   include Pwpush::NotifiableByEmail
+  include Pwpush::AuthenticatedRecipients
 
   # Result of an atomic retrieval claim (see #claim_view!).
   # +expire_after_response+ is true when the caller should expire the push after
@@ -110,6 +111,8 @@ class Push < ApplicationRecord
     attr_hash.delete("payload_ciphertext")
     attr_hash.delete("note_ciphertext")
     attr_hash.delete("passphrase_ciphertext")
+    attr_hash.delete("notify_emails_to_ciphertext")
+    attr_hash.delete("notify_emails_to_locale_ciphertext")
     attr_hash.delete("user_id")
     attr_hash.delete("id")
 
@@ -387,10 +390,9 @@ class Push < ApplicationRecord
     audit_logs.reorder(nil).limit(1).offset(AuditLog::MAX_AUDIT_LOGS_PER_PUSH_OR_PULL - 1).exists?
   end
 
-  def notify_by_email_custom_validations
+  def notify_recipients_custom_validations
     if expired?
-      errors.add(:notify_emails_to, _("are not available for expired pushes")) if notify_emails_to.present?
-      errors.add(:notify_emails_to_locale, _("is not available for expired pushes")) if notify_emails_to_locale.present?
+      errors.add(:notify_recipients, _("is not available for expired pushes"))
     end
   end
 end

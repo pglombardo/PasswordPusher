@@ -8,8 +8,8 @@ class NotifyByEmailTest < ActiveSupport::TestCase
   setup do
     @push = pushes(:test_push)
     @user = users(:giuliana)
-    @push.notify_by_email_recipients = "one@example.com, two@example.com"
-    @push.notify_by_email_locale = "en"
+    @push.notify_emails_to = "one@example.com, two@example.com"
+    @push.notify_emails_to_locale = "en"
 
     # Create an audit log with user for proper testing
     @audit_log = AuditLog.build(
@@ -117,7 +117,7 @@ class NotifyByEmailTest < ActiveSupport::TestCase
 
   # Test set_recipients_count callback
   test "set_recipients_count sets count based on single recipient" do
-    @push.notify_by_email_recipients = "test@example.com"
+    @push.notify_emails_to = "test@example.com"
     @audit_log.save!
 
     assert_equal 1, @audit_log.notify_by_email.recipients_count

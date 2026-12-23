@@ -59,4 +59,13 @@ module SetPushAttributes
       push.retrieval_step = false
     end
   end
+
+  # Previously, notify_recipients wasn't used to determine if recipients should be notified by email.
+  # So, it should be set to true if notify_emails_to is present and notify_recipients is not present for backward compatibility.
+  #
+  def assign_notify_recipients(push, push_params)
+    if !push_params.key?(:notify_recipients) && push_params.key?(:notify_emails_to)
+      push.notify_recipients = true
+    end
+  end
 end

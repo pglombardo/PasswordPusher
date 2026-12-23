@@ -494,8 +494,7 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     body = JSON.parse(response.body)
-    assert_equal "are not available", body["notify_emails_to"][0]
-    assert_equal "is not available", body["notify_emails_to_locale"][0]
+    assert_equal "cannot be used when notify by email feature is not available", body["notify_recipients"][0]
   end
 
   def test_create_with_notify_by_email_params_fails_when_email_service_is_not_configured
@@ -514,8 +513,7 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     body = JSON.parse(response.body)
-    assert_equal "are not available", body["notify_emails_to"][0]
-    assert_equal "is not available", body["notify_emails_to_locale"][0]
+    assert_equal "cannot be used when notify by email feature is not available", body["notify_recipients"][0]
   end
 
   def test_create_with_notify_by_email_params_fails_when_user_is_not_signed_in
@@ -533,8 +531,8 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     body = JSON.parse(response.body)
-    assert_equal "are not allowed for unknown users", body["notify_emails_to"][0]
-    assert_equal "is not allowed for unknown users", body["notify_emails_to_locale"][0]
+    assert_equal "are not allowed for pushes created by anonymous users", body["notify_emails_to"][0]
+    assert_equal "is not allowed for pushes created by anonymous users", body["notify_emails_to_locale"][0]
   end
 
   def test_notify_emails_with_valid_params_returns_json_created
@@ -596,8 +594,7 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
 
     body = JSON.parse(response.body)
-    assert_equal "are not available", body["notify_emails_to"][0]
-    assert_equal "is not available", body["notify_emails_to_locale"][0]
+    assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to"][0]
   end
 
   def test_notify_emails_requires_authentication

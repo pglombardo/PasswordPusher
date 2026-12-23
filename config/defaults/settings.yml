@@ -1384,6 +1384,21 @@ notify_by_email:
   # Environment Variable Override: PWP__NOTIFY_BY_EMAIL__DAILY_LIMIT='100'
   daily_limit: 500
 
+### Authenticated recipients (email OTP)
+#
+# When enabled, a push can require a one-time email code before the secret
+# is shown. The creator checks "Verify before viewing" and supplies recipient
+# emails. Those addresses are the allowlist. JSON retrieval of an opted-in
+# push returns 403; the recipient verifies in the browser.
+#
+authenticated_recipients:
+  # Set to false to disable Authenticated recipients entirely (hides UI, blocks API).
+  #
+  # Default: true
+  #
+  # Environment Variable Override: PWP__AUTHENTICATED_RECIPIENTS__ENABLED='false'
+  enabled: true
+
 ### Purge After
 #
 # Set the time after which expired pushes, including metadata like

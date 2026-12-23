@@ -24,7 +24,7 @@ module LogEvents
   end
 
   def log_creation_email_send(push)
-    return unless push.notify_by_email_recipients.present?
+    return unless push.notify_emails_to.present?
 
     log_event(push, :creation_email_send)
   end

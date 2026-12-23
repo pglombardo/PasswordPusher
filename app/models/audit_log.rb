@@ -3,7 +3,11 @@
 class AuditLog < ApplicationRecord
   MAX_AUDIT_LOGS_PER_PUSH_OR_PULL = 2000
 
-  enum :kind, [:creation, :view, :failed_view, :expire, :failed_passphrase, :admin_view, :owner_view, :edit, :creation_email_send], validate: true
+  enum :kind, [
+    :creation, :view, :failed_view, :expire, :failed_passphrase,
+    :admin_view, :owner_view, :edit, :creation_email_send,
+    :email_challenge_requested, :email_challenge_verified, :email_challenge_failed
+  ], validate: true
 
   belongs_to :push
   belongs_to :user, optional: true
@@ -50,9 +54,11 @@ class AuditLog < ApplicationRecord
   end
 
   def build_associated_notify_by_email
-    build_notify_by_email(
-      recipients: push.notify_by_email_recipients,
-      locale: push.notify_by_email_locale
-    )
+    if push.notify_recipients?
+      build_notify_by_email(
+        recipients: push.notify_emails_to,
+        locale: push.notify_emails_to_locale
+      )
+    end
   end
 end

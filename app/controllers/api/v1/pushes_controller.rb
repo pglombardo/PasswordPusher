@@ -3,7 +3,6 @@
 class Api::V1::PushesController < Api::BaseController
   include SetPushAttributes
   include LogEvents
-  include Pwpush::AssignNotifiableByEmailFields
 
   before_action :set_push, only: %i[show preview audit destroy]
 
@@ -41,6 +40,14 @@ class Api::V1::PushesController < Api::BaseController
     # Expire pushes that are already past days/views so passphrase-protected
     # exhausted pushes still skip the passphrase gate (legacy behavior).
     @push.check_limits
+
+    if !@push.expired? && @push.authenticated_recipients_enabled?
+      render json: {
+        error: "email_verification_required",
+        message: _("This push requires email verification. Open the secret URL in a browser to complete verification.")
+      }, status: :forbidden
+      return
+    end
 
     # Passphrase gate before any payload access or view claim
     if @push.passphrase.present? && !@push.expired?
@@ -177,8 +184,6 @@ class Api::V1::PushesController < Api::BaseController
 
     assign_deletable_by_viewer(@push, permitted_params)
     assign_retrieval_step(@push, permitted_params)
-
-    assign_notify_by_email_fields(@push, required: false)
 
     if @push.save
       log_creation(@push)

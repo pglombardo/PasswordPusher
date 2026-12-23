@@ -1,0 +1,29 @@
+<% title(_('Verify Your Email')) %>
+
+<div class="container-fluid h-100">
+  <div class="row d-flex justify-content-center align-items-center h-100 min-vh-100">
+    <div class="col col-md-8 col-lg-6">
+      <h1 class="h4 text-center mb-2"><%= _('Email Verification Required') %></h1>
+      <p class="text-center text-muted mb-4"><%= _('Enter your email address to receive a one-time verification code.') %></p>
+      <div class="card">
+        <div class="card-body">
+          <%= form_with url: email_challenge_push_path(@push), method: :post, data: { turbo: false } do |f| %>
+            <%= f.label :email, _('Email Address'), class: "form-label" %>
+            <div class="input-group">
+              <%= f.email_field :email, {
+                class: "form-control",
+                autofocus: true,
+                autocomplete: "email",
+                required: true,
+                placeholder: _('Enter your email address'),
+                'aria-label': _('Enter your email address')
+              } %>
+              <button class="btn btn-primary" type="submit"><%= _('Send Code') %></button>
+            </div>
+            <p class="form-text mb-0"><%= _('Only authorized recipients can receive a verification code.') %></p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+<% title(_('Enter Verification Code')) %>
+
+<div class="container-fluid h-100">
+  <div class="row d-flex justify-content-center align-items-center h-100 min-vh-100">
+    <div class="col col-md-8 col-lg-6">
+      <h1 class="h4 text-center mb-2"><%= _('Enter Verification Code') %></h1>
+      <p class="text-center text-muted mb-4"><%= _('Check your email for a 6-digit code and enter it below.') %></p>
+      <div class="card">
+        <div class="card-body">
+          <%= form_with url: email_otp_push_path(@push), method: :post, data: { turbo: false } do |f| %>
+            <%= f.hidden_field :email, value: @email %>
+            <%= f.label :otp, _('Verification Code'), class: "form-label" %>
+            <div class="input-group">
+              <%= f.text_field :otp, {
+                class: "form-control text-center",
+                autofocus: true,
+                autocomplete: "one-time-code",
+                inputmode: "numeric",
+                pattern: "[0-9]{6}",
+                maxlength: 6,
+                required: true,
+                placeholder: "000000",
+                'aria-label': _('Enter the 6-digit verification code')
+              } %>
+              <button class="btn btn-primary" type="submit"><%= _('Verify') %></button>
+            </div>
+            <p class="form-text mb-0">
+              <%= link_to _('Request a new code'), email_challenge_push_path(@push) %>
+            </p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
