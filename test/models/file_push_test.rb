@@ -64,4 +64,23 @@ class FilePushTest < ActiveSupport::TestCase
     json = JSON.parse(file_push.to_json({}))
     assert_nil json["name"]
   end
+
+  test "cannot create a file push when logins are disabled" do
+    Settings.disable_logins = true
+
+    file_push = Push.new(kind: "file")
+    file_push.files.attach(fixture_file_upload("monkey.png", "image/jpeg"))
+
+    assert_not file_push.save
+    assert_includes file_push.errors[:kind], I18n._("File pushes are unavailable while logins are disabled.")
+  end
+
+  test "can still create a file push when logins are enabled" do
+    Settings.disable_logins = false
+
+    file_push = Push.new(kind: "file")
+    file_push.files.attach(fixture_file_upload("monkey.png", "image/jpeg"))
+
+    assert file_push.save
+  end
 end

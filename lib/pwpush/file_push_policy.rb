@@ -2,8 +2,9 @@
 
 module Pwpush
   # Shared rules for creating file-push uploads (direct uploads and S3 multipart).
-  # Matches PushesController#check_allowed for kind "file" and the multipart
-  # upload endpoints. Settings.allow_anonymous applies to text, URL, and QR
+  # +available?+ is creation/upload only — viewing existing file pushes is gated
+  # separately in PushesController#check_allowed (enable_file_pushes, not
+  # disable_logins). Settings.allow_anonymous applies to text, URL, and QR
   # pushes only — file-push creation always requires a signed-in user.
   module FilePushPolicy
     module_function

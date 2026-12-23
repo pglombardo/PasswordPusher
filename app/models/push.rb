@@ -337,8 +337,12 @@ class Push < ApplicationRecord
   end
 
   def check_enabled_push_kinds
-    if kind == "file" && !Settings.enable_file_pushes
-      errors.add(:kind, I18n._("File pushes are disabled."))
+    if kind == "file"
+      if !Settings.enable_file_pushes
+        errors.add(:kind, I18n._("File pushes are disabled."))
+      elsif Settings.disable_logins
+        errors.add(:kind, I18n._("File pushes are unavailable while logins are disabled."))
+      end
     end
 
     if kind == "url" && !Settings.enable_url_pushes

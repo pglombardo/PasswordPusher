@@ -546,12 +546,21 @@ class PushesController < BaseController
 
     case @push_kind
     when "file"
-      if Settings.disable_logins
+      # Recipients must be able to open existing file pushes when logins are
+      # disabled (public instance serving secret URLs). Creating and uploading
+      # file pushes still requires logins — anonymous uploads are the abuse concern.
+      recipient_actions = %w[preview print_preview preliminary passphrase access show expire]
+      if Settings.disable_logins && recipient_actions.exclude?(action_name)
         redirect_to new_push_path(tab: "text"), notice: I18n._("File pushes are unavailable while logins are disabled.")
         return
       end
       if Settings.enable_file_pushes
-        unless %w[preliminary passphrase access show expire].include?(action_name)
+        # Preview stays creator-only while logins are enabled (file creation
+        # always required a session). When logins are disabled, skip auth so
+        # the preview URL does not 404 on the missing sign-in page.
+        anonymous_ok = %w[preliminary passphrase access show expire]
+        anonymous_ok += %w[preview print_preview] if Settings.disable_logins
+        unless anonymous_ok.include?(action_name)
           authenticate_user!
         end
       else
