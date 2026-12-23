@@ -63,7 +63,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     push = new_push
 
     assert_not push.valid?
-    assert_includes push.errors[:base], "The maximum number of emails has been reached for today"
+    assert_includes push.errors[:notify_recipients], "cannot be used because the maximum number of emails has been reached for today"
   end
 
   test "recipient emails are rejected when notify by email is disabled" do
@@ -71,10 +71,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     push = new_push
 
     assert_not push.valid?
-    assert_includes push.errors[:notify_emails_to], "cannot be used when notify by email feature is not available"
-    assert_includes push.errors[:notify_emails_to_locale], "cannot be used when notify by email feature is not available"
     assert_includes push.errors[:notify_recipients], "cannot be used when notify by email feature is not available"
-    assert_includes push.errors[:base], "Notify by email feature is not available"
   end
 
   test "custom email validations run when the feature is available" do
@@ -82,7 +79,7 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     push.expired = true
 
     assert_not push.valid?
-    assert_includes push.errors[:notify_emails_to], "are not available for expired pushes"
+    assert_includes push.errors[:notify_recipients], "is not available for expired pushes"
   end
 
   test "update rejects a change to notify_emails_to" do
@@ -117,8 +114,8 @@ class Pwpush::NotifiableByEmailTest < ActiveSupport::TestCase
     @push.notify_emails_to_locale = "en"
 
     assert_not @push.valid_notify_by_email?
-    assert_includes @push.errors[:base],
-      "You can notify up to 5 email(s) and you have already sent emails to 1 recipients"
+    assert_includes @push.errors[:notify_emails_to],
+      "cannot be used because up to 5 email(s) can be sent and 1 email(s) already sent"
   end
 
   test "notify_by_email_skip_limit_validation skips the remaining-slots check" do

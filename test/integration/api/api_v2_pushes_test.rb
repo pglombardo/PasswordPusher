@@ -484,8 +484,6 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     body = JSON.parse(response.body)
-    assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to"][0]
-    assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to_locale"][0]
     assert_equal "cannot be used when notify by email feature is not available", body["notify_recipients"][0]
   end
 
@@ -505,8 +503,6 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     body = JSON.parse(response.body)
-    assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to"][0]
-    assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to_locale"][0]
     assert_equal "cannot be used when notify by email feature is not available", body["notify_recipients"][0]
   end
 
@@ -589,8 +585,6 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
 
     body = JSON.parse(response.body)
     assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to"][0]
-    assert_equal "cannot be used when notify by email feature is not available", body["notify_emails_to_locale"][0]
-    assert_equal "cannot be used when notify by email feature is not available", body["notify_recipients"][0]
   end
 
   def test_notify_emails_requires_authentication

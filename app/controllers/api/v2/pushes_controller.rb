@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Api::V2::PushesController < Api::V1::PushesController
-  include Pwpush::AssignNotifiableByEmailFields
-
   before_action :force_json_format
 
   before_action :set_push, only: %i[show preview audit destroy notify_emails]
@@ -85,7 +83,8 @@ class Api::V2::PushesController < Api::V1::PushesController
       return
     end
 
-    assign_notify_by_email_fields(@push, notify_emails_params)
+    @push.notify_emails_to = params[:notify_emails_to]
+    @push.notify_emails_to_locale = params[:notify_emails_to_locale]
 
     if @push.valid_notify_by_email?
       log_creation_email_send(@push)

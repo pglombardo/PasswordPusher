@@ -393,8 +393,6 @@ class Push < ApplicationRecord
   def notify_recipients_custom_validations
     if expired?
       errors.add(:notify_recipients, _("is not available for expired pushes"))
-      errors.add(:notify_emails_to, _("are not available for expired pushes")) if notify_emails_to.present?
-      errors.add(:notify_emails_to_locale, _("is not available for expired pushes")) if notify_emails_to_locale.present?
     end
   end
 end

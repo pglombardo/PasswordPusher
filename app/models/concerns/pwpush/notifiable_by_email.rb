@@ -27,7 +27,16 @@ module Pwpush
         validate_notify_emails_to_presence
         validate_notify_recipients
 
+        rearrange_notify_recipients_errors
+
         errors.empty?
+      end
+
+      def rearrange_notify_recipients_errors
+        errors[:notify_recipients].each do |message|
+          errors.add(:notify_emails_to, message)
+        end
+        errors.delete(:notify_recipients)
       end
 
       ## notify_emails_to_list
@@ -100,6 +109,22 @@ module Pwpush
       validate_user_presence_for_notify_emails_to_fields
     end
 
+    ## normalize_notify_emails_to
+    #
+    # Rewrites the notify_emails_to attribute so the persisted value is
+    # always a clean, comma-separated list. This guards against malformed
+    # input (e.g. trailing newlines pasted into the form) reaching SMTP.
+    #
+    # @return [nil]
+    def normalize_notify_emails_to
+      return nil if notify_emails_to.blank?
+
+      sanitized = self.class.sanitize_notify_emails(notify_emails_to).join(", ")
+      self.notify_emails_to = sanitized if sanitized != notify_emails_to
+
+      nil
+    end
+
     def validate_user_presence_for_notify_emails_to_fields
       unless user.present?
         errors.add(:notify_emails_to, _("are not allowed for pushes created by anonymous users")) if notify_emails_to.present?
@@ -115,11 +140,11 @@ module Pwpush
     end
 
     def validate_notify_recipients
+      validate_user_presence_for_notify_recipients
       validate_notify_by_email_availability
       validate_user_total_email_limit
       validate_notify_by_email_limit
       notify_recipients_custom_validations
-      validate_user_presence_for_notify_recipients
     end
 
     def validate_user_presence_for_notify_recipients
@@ -128,16 +153,15 @@ module Pwpush
       end
     end
 
-    def validate_user_total_email_limit
-      if user.present? && user.email_limit_reached? && !notify_by_email_skip_limit_validation
-        errors.add(:base, _("The maximum number of emails has been reached for today"))
+    def validate_notify_by_email_availability
+      unless notify_by_email_available?
+        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not available"))
       end
     end
 
-    def validate_notify_by_email_availability
-      unless notify_by_email_available?
-        errors.add(:base, _("Notify by email feature is not available"))
-        errors.add(:notify_recipients, _("cannot be used when notify by email feature is not available"))
+    def validate_user_total_email_limit
+      if !notify_by_email_skip_limit_validation && user.present? && user.email_limit_reached?
+        errors.add(:notify_recipients, _("cannot be used because the maximum number of emails has been reached for today"))
       end
     end
 
@@ -152,7 +176,7 @@ module Pwpush
       remaining = MAX_NOTIFY_BY_EMAILS - total_emails_count
 
       if new_count > remaining
-        errors.add(:base, _("You can notify up to %{count} email(s) and you have already sent emails to %{total_count} recipients") % {count: MAX_NOTIFY_BY_EMAILS, total_count: total_emails_count})
+        errors.add(:notify_recipients, _("cannot be used because up to %{count} email(s) can be sent and %{total_count} email(s) already sent") % {count: MAX_NOTIFY_BY_EMAILS, total_count: total_emails_count})
       end
     end
 
@@ -162,19 +186,8 @@ module Pwpush
       notify_by_emails.sum(&:recipients_count)
     end
 
-    ## normalize_notify_emails_to
-    #
-    # Rewrites the notify_emails_to attribute so the persisted value is
-    # always a clean, comma-separated list. This guards against malformed
-    # input (e.g. trailing newlines pasted into the form) reaching SMTP.
-    #
-    # @return [nil]
-    def normalize_notify_emails_to
-      return nil if notify_emails_to.blank?
-
-      sanitized = self.class.sanitize_notify_emails(notify_emails_to).join(", ")
-      self.notify_emails_to = sanitized if sanitized != notify_emails_to
-
+    # Override this method in the model to add custom validations
+    def notify_recipients_custom_validations
       nil
     end
 
@@ -205,11 +218,6 @@ module Pwpush
       if will_save_change_to_notify_recipients?
         errors.add(:notify_recipients, :cannot_be_updated)
       end
-    end
-
-    # Override this method in the model to add custom validations
-    def notify_recipients_custom_validations
-      nil
     end
   end
 end
