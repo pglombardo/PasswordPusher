@@ -26,6 +26,7 @@ class Pwpush::FilePushPolicyTest < ActiveSupport::TestCase
     Settings.enable_file_pushes = true
     Settings.disable_logins = true
 
+    # Creation/upload only — viewing existing file pushes is allowed separately.
     assert_not Pwpush::FilePushPolicy.available?
   end
 
