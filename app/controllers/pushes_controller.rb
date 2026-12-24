@@ -513,10 +513,6 @@ class PushesController < BaseController
     params.permit(:id, :locale, :message, :show_expiration, :show_id)
   end
 
-  def notify_emails_params
-    params.require(:push).permit(:notify_emails_to, :notify_emails_to_locale)
-  end
-
   def set_kind_by_tab
     # Track which tab to show
     if params.key?("tab")

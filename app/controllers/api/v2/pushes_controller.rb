@@ -127,8 +127,4 @@ class Api::V2::PushesController < Api::V1::PushesController
     Rails.logger.error("Error in push_params: #{e.message}")
     raise e
   end
-
-  def notify_emails_params
-    params.permit(:notify_emails_to, :notify_emails_to_locale)
-  end
 end

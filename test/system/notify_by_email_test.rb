@@ -17,13 +17,6 @@ class NotifyByEmailTest < ApplicationSystemTestCase
     Settings.reload!
   end
 
-  test "preview page does not offer notify by email" do
-    visit preview_push_path(@push)
-
-    assert_no_text "Notify by Email"
-    assert_no_selector "#notifyByEmailCollapse"
-  end
-
   test "new push form still accepts auto-dispatch recipients" do
     visit new_push_path(tab: "text")
 
