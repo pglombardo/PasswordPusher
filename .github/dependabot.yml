@@ -43,3 +43,9 @@ updates:
     commit-message:
       prefix: ":arrow_up:"
     open-pull-requests-limit: 20
+    # Sass 2 removed global red()/green()/blue(); Bootstrap 5.3 still calls them.
+    # A package.json range does not stop Dependabot majors (increase strategy
+    # rewrites the constraint), so ignore semver-major until Bootstrap 6.
+    ignore:
+      - dependency-name: "sass"
+        update-types: ["version-update:semver-major"]
