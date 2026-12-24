@@ -54,6 +54,10 @@ class PushesHelperTest < ActionView::TestCase
     assert_match(/MiB/, result, "Should be MiB when exactly at boundary")
   end
 
+  test "filesize formats pebibytes with the PiB unit" do
+    assert_equal "1.0 PiB", filesize(1024**5)
+  end
+
   test "filesize handles very large sizes" do
     # Test that it doesn't crash on very large numbers
     large_size = 1024**6 # PiB
