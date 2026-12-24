@@ -71,6 +71,17 @@ class Pwpush::FileLimitsTest < ActiveSupport::TestCase
     assert_equal "10:00", Pwpush::FileLimits.blob_url_expires_in_clock
   end
 
+  test "non-positive or non-numeric duration quantities fall back to defaults" do
+    Settings.files.blob_urls_expire_in = "0 minutes"
+    assert_equal 5.minutes, Pwpush::FileLimits.blob_url_expires_in
+
+    Settings.files.blob_urls_expire_in = "-5 minutes"
+    assert_equal 5.minutes, Pwpush::FileLimits.blob_url_expires_in
+
+    Settings.files.blob_urls_expire_in = "five minutes"
+    assert_equal 5.minutes, Pwpush::FileLimits.blob_url_expires_in
+  end
+
   test "byte_size_for resolves uploaded files, blobs, and signed blob ids" do
     upload = Rack::Test::UploadedFile.new(file_fixture("test-file.txt"), "text/plain")
     assert_equal upload.size, Pwpush::FileLimits.byte_size_for(upload)

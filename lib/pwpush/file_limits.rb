@@ -123,7 +123,7 @@ module Pwpush
       return str.to_i.seconds if str.match?(/\A\d+\z/) && str.to_i.positive?
 
       quantity, unit = str.split(" ", 2)
-      return if quantity.blank? || unit.blank?
+      return unless quantity.to_s.match?(/\A\d+\z/) && quantity.to_i.positive? && unit.present?
 
       quantity.to_i.public_send(unit.downcase.to_sym)
     rescue ArgumentError, NoMethodError
