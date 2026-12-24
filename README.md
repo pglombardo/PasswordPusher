@@ -165,6 +165,11 @@ Deploy your own instance without setting up a server. You pay the provider direc
   </tr>
   <tr>
     <td align="center" valign="top" width="33%">
+      <a href="https://nocthost.com/apps/password-pusher"><img alt="Deploy on NoctHost" width="250" height="48" src="https://img.shields.io/badge/Deploy_on-NoctHost-27272a?style=for-the-badge"></a><br>
+      <a href="https://nocthost.com/apps/password-pusher"><strong>NoctHost</strong></a><br>
+      Deploys Password Pusher OSS with Docker Compose and persistent SQLite storage on your own Ubuntu VPS.
+    </td>
+    <td align="center" valign="top" width="33%">
       <a href="https://noderings.com/deploy/password-pusher"><img alt="Deploy on NodeRings" height="48" src="https://noderings.com/badges/deploy-on-noderings.svg"></a><br>
       <a href="https://noderings.com/deploy/password-pusher"><strong>NodeRings</strong></a><br>
       NodeRings is a VPS marketplace with independent providers. Pick a region and a provider, and Password Pusher is installed on first boot.
@@ -174,13 +179,13 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://pethost.dev/templates/password-pusher/"><strong>Pethost</strong></a><br>
       A one-click template on a server of your own plan, with SQLite in a volume and nightly backups.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://www.pikapods.com/pods?run=pwpush"><img alt="Run on PikaPods" width="221" height="48" src="https://www.pikapods.com/static/run-button.svg"></a><br>
       <a href="https://www.pikapods.com/pods?run=pwpush"><strong>PikaPods</strong></a><br>
       Managed pod from their app catalog.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://podway.io/start?app=password-pusher&amp;ref=docs-pwpush"><img alt="Deploy on Podway" width="226" height="48" src="https://podway.io/img/deploy-on-podway.svg"></a><br>
       <a href="https://podway.io/start?app=password-pusher&amp;ref=docs-pwpush"><strong>Podway</strong></a><br>
@@ -191,13 +196,13 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://app.railyard.run/deploy?repo=https://github.com/pglombardo/PasswordPusher"><strong>Railyard</strong></a><br>
       Free, BYO-server PaaS. Deploys to a server in your own DigitalOcean, Hetzner, Vultr or AWS account, reading the Dockerfile here directly.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://render.com/deploy?repo=https://github.com/pglombardo/PasswordPusher"><img alt="Deploy to Render" width="184" height="48" src="https://render.com/images/deploy-to-render-button.svg"></a><br>
       <a href="https://render.com/deploy?repo=https://github.com/pglombardo/PasswordPusher"><strong>Render</strong></a><br>
       <a href="render.yaml"><code>render.yaml</code></a> builds the production Docker image with Postgres and a disk for uploads.
     </td>
-  </tr>
-  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://www.simafri.com/en/guides/self-host-password-pusher/"><img alt="Self-host on Simafri" width="216" height="48" src="https://www.simafri.com/assets/img/self-host-on-simafri.svg"></a><br>
       <a href="https://www.simafri.com/en/guides/self-host-password-pusher/"><strong>Simafri</strong></a><br>
@@ -208,11 +213,15 @@ Deploy your own instance without setting up a server. You pay the provider direc
       <a href="https://weeny.cloud/recipes/password-pusher"><strong>Weeny Cloud</strong></a><br>
       Deploy with SQLite and persistent file storage on your own VM.
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://zop.dev/zopday/app/deploy?image=pglombardo/pwpush:latest&amp;port=5100&amp;name=pwpush&amp;utm_source=github&amp;utm_medium=one_click&amp;utm_content=passwordpusher"><img alt="Deploy to ZopDay" width="225" height="48" src="https://zop.dev/deploytozopday-inkhard.svg"></a><br>
       <a href="https://zop.dev/zopday/oss?utm_source=github&amp;utm_medium=one_click&amp;utm_content=passwordpusher"><strong>ZopDay</strong></a><br>
       Run it on managed ZopCloud or in an AWS or GCP account you already own.
     </td>
+    <td align="center" valign="top" width="33%"></td>
+    <td align="center" valign="top" width="33%"></td>
   </tr>
 </table>
 
