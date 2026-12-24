@@ -49,4 +49,25 @@ class UserTotpAuthenticationTest < ActiveSupport::TestCase
 
     assert_not @user.verify_and_consume_otp!(plaintext)
   end
+
+  test "verify_and_consume_otp! consumes backup codes inside with_lock" do
+    plaintext = "feedface01"
+    digest = User.digest_otp_backup_code(@user.id, plaintext)
+    @user.update!(otp_backup_code_digests: [digest])
+
+    with_lock = @user.method(:with_lock)
+    digests_before_unlock = nil
+    @user.define_singleton_method(:with_lock) do |&verify|
+      with_lock.call do
+        result = verify.call
+        digests_before_unlock = otp_backup_code_digests.dup
+        result
+      end
+    end
+
+    assert @user.verify_and_consume_otp!(plaintext)
+    assert_equal [], digests_before_unlock, "expected the backup code to be consumed within with_lock"
+    @user.reload
+    assert_equal [], @user.otp_backup_code_digests
+  end
 end
