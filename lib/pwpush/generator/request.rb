@@ -97,7 +97,7 @@ module Pwpush
       end
 
       def integer(value, name)
-        Integer(value)
+        value.is_a?(String) ? Integer(value, 10) : Integer(value)
       rescue ArgumentError, TypeError
         raise InvalidParameter, I18n._("%{name} must be an integer.") % {name: name}
       end

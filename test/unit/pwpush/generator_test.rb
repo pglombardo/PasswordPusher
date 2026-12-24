@@ -118,6 +118,13 @@ class PwpushGeneratorTest < ActiveSupport::TestCase
     assert_match(/\A\d{6}\z/, pin)
   end
 
+  test "string integer parameters are parsed as decimal" do
+    assert_equal 10, Pwpush::Generator.generate(type: "pin", length: "010")[:results].first.length
+    assert_equal 9, Pwpush::Generator.generate(type: "pin", length: "09")[:results].first.length
+    assert_equal 8, Pwpush::Generator.generate(type: "password", length: "008")[:results].first.length
+    assert_raises(Pwpush::Generator::InvalidParameter) { Pwpush::Generator.generate(type: "pin", length: "0x8") }
+  end
+
   test "batch generation returns the requested count" do
     result = Pwpush::Generator.generate(type: "pin", length: 4, count: 5)
     assert_equal 5, result[:results].size
