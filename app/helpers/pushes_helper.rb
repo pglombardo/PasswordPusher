@@ -66,7 +66,7 @@ module PushesHelper
   end
 
   def filesize(size)
-    units = %w[B KiB MiB GiB TiB Pib EiB ZiB]
+    units = %w[B KiB MiB GiB TiB PiB EiB ZiB]
 
     return "0.0 B" if size.zero?
 
