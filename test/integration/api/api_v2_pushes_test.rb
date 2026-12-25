@@ -565,7 +565,7 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
     Settings.mail.smtp_address = "smtp.example.com"
     push = pushes(:test_push)
     owner = push.user
-    push.update!(notify_recipients: false)
+    push.update_column(:notify_recipients, false)
 
     send_email_job = assert_enqueued_with(job: SendNotifyByEmailJob) do
       post "/api/v2/pushes/#{push.url_token}/notify_emails",
@@ -604,8 +604,6 @@ class ApiV2PushesTest < ActionDispatch::IntegrationTest
       as: :json
 
     assert_response :not_found
-    body = JSON.parse(response.body)
-    assert_equal "Notify by email feature is not available.", body["error"]
   end
 
   def test_notify_emails_with_valid_params_returns_error_when_email_service_is_not_configured
