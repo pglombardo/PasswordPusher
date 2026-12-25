@@ -95,7 +95,10 @@ ARG BUNDLE_DEPLOYMENT
 
 LABEL maintainer='pglombardo@hey.com'
 
-# Install runtime packages in single layer for better caching
+# Security: CVE-2026-143945 is fixed in Node.js >= 26.15.1. The nodejs package
+# comes from the Alpine repos of the ruby base image, so this assertion makes a
+# rebuild fail rather than silently shipping a vulnerable Node (e.g. from a
+# cached/stale Alpine mirror state). Bump as Alpine publishes newer versions.
 RUN apk update && apk add --no-cache \
     bash \
     curl \
@@ -105,7 +108,8 @@ RUN apk update && apk add --no-cache \
     nodejs \
     tzdata \
     yarn \
-    jemalloc
+    jemalloc \
+ && node -e 'const [maj,min,pat]=process.versions.node.split(".").map(Number); if(maj!==26||min>15||(min===15&&pat>=1))process.exit(0); console.error("Node " + process.versions.node + " is affected by CVE-2026-143945; need >= 26.15.1"); process.exit(1)'
 
 # Create a user and group to run the application
 ARG UID=1000
