@@ -12,6 +12,11 @@ on:
         required: true
         type: boolean
         default: false
+      noCache:
+        description: 'Bypass Docker layer cache to refresh apk packages?'
+        required: false
+        type: boolean
+        default: false
   schedule:
     # * is a special character in YAML so you have to quote this string
     # Run every day at 17:24 UTC - build 'nightly' docker containers
@@ -66,6 +71,10 @@ jobs:
       # Shared Docker Hub buildcache-* (and GHA cache writes) only on trusted non-PR pushes.
       # Labeled PRs, including same-repo, may cache-from but never cache-to.
       CACHE_TO: ${{ github.event_name != 'pull_request' && ((github.event_name == 'workflow_dispatch' && inputs.dockerPush) || github.event_name != 'workflow_dispatch') }}
+      # Rebuild apk layers on tag releases, nightly, and dispatch when noCache
+      # is true. PRs and default dispatch keep cache. cache-to still runs when
+      # CACHE_TO is true so the refreshed layers replace buildcache-<arch>.
+      NO_CACHE: ${{ github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.noCache) }}
     steps:
       - id: campfire-configured
         env:
@@ -147,6 +156,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: false
           outputs: type=image,name=${{ secrets.DOCKER_USERNAME }}/pwpush,push-by-digest=true,name-canonical=true,push=${{ env.PUSH }}
+          no-cache: ${{ env.NO_CACHE == 'true' }}
+          pull: ${{ env.NO_CACHE == 'true' }}
           cache-from: |
             type=registry,ref=${{ secrets.DOCKER_USERNAME }}/pwpush:buildcache-${{ matrix.arch }}
             type=gha,scope=pwpush-${{ matrix.arch }}
@@ -165,6 +176,10 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: false
           outputs: type=image,name=${{ secrets.DOCKER_USERNAME }}/pwpush-worker,push-by-digest=true,name-canonical=true,push=${{ env.PUSH }}
+          # Inherit freshly built pwpush layers via cache-from. no-cache only when
+          # that cache was not exported (workflow_dispatch dockerPush=false).
+          no-cache: ${{ env.NO_CACHE == 'true' && env.CACHE_TO != 'true' }}
+          pull: ${{ env.NO_CACHE == 'true' && env.CACHE_TO != 'true' }}
           cache-from: |
             type=registry,ref=${{ secrets.DOCKER_USERNAME }}/pwpush:buildcache-${{ matrix.arch }}
             type=gha,scope=pwpush-${{ matrix.arch }}
@@ -180,6 +195,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: false
           outputs: type=image,name=${{ secrets.DOCKER_USERNAME }}/pwpush-public-gateway,push-by-digest=true,name-canonical=true,push=${{ env.PUSH }}
+          no-cache: ${{ env.NO_CACHE == 'true' && env.CACHE_TO != 'true' }}
+          pull: ${{ env.NO_CACHE == 'true' && env.CACHE_TO != 'true' }}
           cache-from: |
             type=registry,ref=${{ secrets.DOCKER_USERNAME }}/pwpush:buildcache-${{ matrix.arch }}
             type=gha,scope=pwpush-${{ matrix.arch }}
