@@ -1,14 +1,14 @@
-# Latvian translations for pwpush-oss package.
-# Copyright (C) 2026 pwpush-oss
-# This file is distributed under the same license as the pwpush-oss package.
+# Latvian translations for pwpush package.
+# Copyright (C) 2026 pwpush
+# This file is distributed under the same license as the pwpush package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush-oss 1.0\n"
+"Project-Id-Version: pwpush 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-12-05 16:29+0100\n"
-"PO-Revision-Date: 2026-12-05 15:29+0000\n"
+"POT-Creation-Date: 2026-12-27 13:12-0500\n"
+"PO-Revision-Date: 2026-12-27 18:12+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Latvian\n"
 "Language: lv\n"
@@ -71,9 +71,15 @@ msgstr ""
 
 #: ../../../app/controllers/api/v2/pushes_controller.rb:93
 #: ../../../app/controllers/pushes_controller.rb:293
-#: ../../../app/views/pages/api.html.erb:313
+#: ../../../app/views/pages/api.html.erb:315
 msgid "Recipient(s) are added to the queue to be sent."
 msgstr "Saņēmēji ir pievienoti nosūtīšanas rindai."
+
+#: ../../../app/controllers/application_controller.rb:21
+#: ../../../app/controllers/application_controller.rb:23
+#: ../../../test/integration/forgery_protection_test.rb:387
+msgid "Your session expired. Please try again."
+msgstr "Jūsu sesija ir beigusies. Lūdzu, mēģiniet vēlreiz."
 
 #: ../../../app/controllers/concerns/enforce_required_mfa.rb:19
 #: ../../../test/controllers/api/base_controller_test.rb:50
@@ -83,21 +89,23 @@ msgstr "Saņēmēji ir pievienoti nosūtīšanas rindai."
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "Nepieciešama divfaktoru autentifikācija. Lūdzu, iestatiet to, lai turpinātu."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:13
-#: ../../../app/controllers/multipart_uploads_controller.rb:18
-msgid "Too many requests. Please try again in a minute."
-msgstr "Pārāk daudz pieprasījumu. Lūdzu, mēģiniet vēlreiz pēc brīža."
-
-#: ../../../app/controllers/multipart_uploads_controller.rb:59
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:341
+#: ../../../app/controllers/concerns/pwpush/file_push_authorization.rb:12
+#: ../../../app/controllers/pushes_controller.rb:567
+#: ../../../app/models/push.rb:342
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:219
 msgid "File pushes are disabled."
 msgstr "Failu nosūtījumi ir atspējoti."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../app/controllers/multipart_uploads_controller.rb:15
+#: ../../../app/controllers/multipart_uploads_controller.rb:20
+#: ../../../lib/pwpush/direct_uploads_protection.rb:29
+msgid "Too many requests. Please try again in a minute."
+msgstr "Pārāk daudz pieprasījumu. Lūdzu, mēģiniet vēlreiz pēc minūtes."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:62
 #: ../../../lib/pwpush/multipart/session.rb:85
 msgid "Multipart uploads are not available."
-msgstr "Vairāku daļu augšupielāde nav pieejama."
+msgstr "Augšupielāde pa daļām nav pieejama."
 
 #: ../../../app/controllers/pushes_controller.rb:109
 msgid ""
@@ -174,20 +182,26 @@ msgstr "Fails nav atrasts."
 msgid "The push dashboard is not available while logins are disabled."
 msgstr "Nosūtījumu infopanelis nav pieejams, kamēr pieteikšanās ir atspējota."
 
-#: ../../../app/controllers/pushes_controller.rb:550
+#: ../../../app/controllers/pushes_controller.rb:554
+#: ../../../app/models/push.rb:344
 #: ../../../test/integration/disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:155
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:179
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:230
+#: ../../../test/models/file_push_test.rb:75
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "Failu nosūtījumi nav pieejami, kamēr pieteikšanās ir atspējota."
 
-#: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:345
+#: ../../../app/controllers/pushes_controller.rb:572
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "URL nosūtījumi ir atspējoti."
 
-#: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:349
+#: ../../../app/controllers/pushes_controller.rb:584
+#: ../../../app/models/push.rb:353
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -205,11 +219,11 @@ msgstr ""
 "Sāknēšanas kods nav norādīts vai ir nederīgs. Lūdzu, meklējiet sāknēšanas kodu"
 " lietojumprogrammas žurnālos."
 
-#: ../../../app/controllers/users/sessions_controller.rb:62
+#: ../../../app/controllers/users/sessions_controller.rb:63
 msgid "Session expired. Please sign in again."
 msgstr "Sesija ir beigusies. Lūdzu, piesakieties vēlreiz."
 
-#: ../../../app/controllers/users/sessions_controller.rb:90
+#: ../../../app/controllers/users/sessions_controller.rb:91
 #: ../../../app/controllers/users/two_factor_controller.rb:25
 msgid "Incorrect verification code."
 msgstr "Nepareizs verifikācijas kods."
@@ -310,6 +324,14 @@ msgstr ""
 "Papildu drošībai, lai piekļūtu saturam, var būt jāievada paroles vārdkopa (to "
 "paziņo atsevišķi)."
 
+#: ../../../app/helpers/social_meta_helper.rb:33
+msgid ""
+"Share passwords and other sensitive information with a link that expires after"
+" a set number of views or days."
+msgstr ""
+"Kopīgojiet paroles un citu sensitīvu informāciju, izmantojot saiti, kuras derī"
+"guma termiņš beidzas pēc noteikta skatījumu skaita vai dienām."
+
 #: ../../../app/jobs/send_notify_by_email_job.rb:47
 msgid "No emails were sent successfully."
 msgstr "Neizdevās nosūtīt nevienu e-pasta ziņojumu."
@@ -407,11 +429,11 @@ msgstr "jābūt derīgam HTTP vai HTTPS URL."
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr "QR koda saturs ir pārāk liels. Var nosūtīt ne vairāk kā %{count} baitu."
 
-#: ../../../app/models/push.rb:392
+#: ../../../app/models/push.rb:396
 msgid "are not available for expired pushes"
 msgstr "nav pieejamas nosūtījumiem, kuru derīguma termiņš ir beidzies"
 
-#: ../../../app/models/push.rb:393
+#: ../../../app/models/push.rb:397
 msgid "is not available for expired pushes"
 msgstr "nav pieejama nosūtījumiem, kuru derīguma termiņš ir beidzies"
 
@@ -1298,16 +1320,16 @@ msgid ""
 "Your existing API token still works, but it cannot be displayed. Generate a ne"
 "w token if you need to copy it."
 msgstr ""
-"Jūsu esošais API žetons joprojām darbojas, bet to nevar parādīt. Ģenerējiet ja"
-"unu žetonu, ja tas ir jākopē."
+"Esošais API marķieris joprojām darbojas, taču to nevar parādīt. Ja tas jānokop"
+"ē, ģenerējiet jaunu marķieri."
 
 #: ../../../app/views/devise/registrations/token.html.erb:56
 msgid ""
 "Only a hint of this token is stored. Generate a new token if you need to copy "
 "the full value."
 msgstr ""
-"Tiek saglabāta tikai šī marķiera norāde. Ģenerējiet jaunu marķieri, ja nepieci"
-"ešams kopēt pilnu vērtību."
+"Tiek glabāts tikai šī marķiera fragments. Ja jānokopē pilnā vērtība, ģenerējie"
+"t jaunu marķieri."
 
 #: ../../../app/views/devise/registrations/token.html.erb:69
 #: ../../../app/views/devise/registrations/token.html.erb:75
@@ -2290,13 +2312,13 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:43
 #: ../../../app/views/pages/api.html.erb:124
-#: ../../../app/views/pages/api.html.erb:220
-#: ../../../app/views/pages/api.html.erb:229
-#: ../../../app/views/pages/api.html.erb:240
-#: ../../../app/views/pages/api.html.erb:250
-#: ../../../app/views/pages/api.html.erb:262
-#: ../../../app/views/pages/api.html.erb:274
-#: ../../../app/views/pages/api.html.erb:303
+#: ../../../app/views/pages/api.html.erb:222
+#: ../../../app/views/pages/api.html.erb:231
+#: ../../../app/views/pages/api.html.erb:242
+#: ../../../app/views/pages/api.html.erb:252
+#: ../../../app/views/pages/api.html.erb:264
+#: ../../../app/views/pages/api.html.erb:276
+#: ../../../app/views/pages/api.html.erb:305
 msgid "cURL example:"
 msgstr "cURL piemērs:"
 
@@ -2368,20 +2390,20 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:102
 #: ../../../app/views/pages/api.html.erb:161
-#: ../../../app/views/pages/api.html.erb:291
+#: ../../../app/views/pages/api.html.erb:293
 msgid "Parameter"
 msgstr "Parametrs"
 
 #: ../../../app/views/pages/api.html.erb:103
 #: ../../../app/views/pages/api.html.erb:162
-#: ../../../app/views/pages/api.html.erb:292
+#: ../../../app/views/pages/api.html.erb:294
 #: ../../../app/views/pushes/index.html.erb:33
 msgid "Type"
 msgstr "Tips"
 
 #: ../../../app/views/pages/api.html.erb:104
 #: ../../../app/views/pages/api.html.erb:164
-#: ../../../app/views/pages/api.html.erb:294
+#: ../../../app/views/pages/api.html.erb:296
 msgid "Description"
 msgstr "Apraksts"
 
@@ -2458,17 +2480,17 @@ msgid "Create a new push."
 msgstr "Izveidot jaunu nosūtījumu."
 
 #: ../../../app/views/pages/api.html.erb:156
-#: ../../../app/views/pages/api.html.erb:286
+#: ../../../app/views/pages/api.html.erb:288
 msgid "Body format:"
 msgstr "Pamatteksta formāts:"
 
 #: ../../../app/views/pages/api.html.erb:163
-#: ../../../app/views/pages/api.html.erb:293
+#: ../../../app/views/pages/api.html.erb:295
 msgid "Required"
 msgstr "Obligāti"
 
 #: ../../../app/views/pages/api.html.erb:168
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 #: ../../../app/views/pushes/audit.html.erb:53
 #: ../../../app/views/pushes/audit.html.erb:66
 #: ../../../app/views/pushes/audit.html.erb:80
@@ -2491,7 +2513,7 @@ msgstr "Slepenais saturs teksta, URL vai QR koda nosūtījumiem."
 #: ../../../app/views/pages/api.html.erb:177
 #: ../../../app/views/pages/api.html.erb:178
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 #: ../../../app/views/pushes/audit.html.erb:55
 #: ../../../app/views/pushes/audit.html.erb:68
 #: ../../../app/views/pushes/audit.html.erb:78
@@ -2563,8 +2585,8 @@ msgstr ""
 "kalizāciju sarakstu skatiet sadaļā"
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
+#: ../../../app/views/pages/api.html.erb:301
+#: ../../../app/views/pages/api.html.erb:328
 msgid "Supported Locales"
 msgstr "Atbalstītās lokalizācijas"
 
@@ -2598,23 +2620,41 @@ msgstr ""
 "žojumi sasniegti, nosūtījums var kļūt nederīgs."
 
 #: ../../../app/views/pages/api.html.erb:219
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+msgid ""
+"Views made with the push creator's own token (owner_view) or an admin's token "
+"(admin_view) are recorded in the audit log, do not decrement views_remaining, "
+"and do not expire the push."
+msgstr ""
+"Skati, kas izveidoti ar push ziņojuma veidotāja paša pilnvaru (owner_view) vai"
+" administratora pilnvaru (admin_view), tiek reģistrēti audita žurnālā, nesamaz"
+"ina views_remaining vērtību un nebeidz push ziņojuma derīgumu."
+
+#: ../../../app/views/pages/api.html.erb:220
+msgid ""
+"When testing view counting or expiration, omit authentication headers, or use "
+"a different user's token."
+msgstr ""
+"Testējot skatījumu skaitīšanu vai derīguma termiņu, izlaidiet autentifikācijas"
+" galvenes vai izmantojiet cita lietotāja pilnvaru."
+
+#: ../../../app/views/pages/api.html.erb:221
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Query parameters:"
 msgstr "Vaicājuma parametri:"
 
-#: ../../../app/views/pages/api.html.erb:219
+#: ../../../app/views/pages/api.html.erb:221
 msgid "optional, required when the push is passphrase-protected"
 msgstr "neobligāts, obligāts, ja nosūtījums ir aizsargāts ar paroles vārdkopu"
 
-#: ../../../app/views/pages/api.html.erb:228
+#: ../../../app/views/pages/api.html.erb:230
 msgid ""
 "Returns the fully-qualified secret URL for a push without retrieving its paylo"
 "ad."
 msgstr "Atgriež nosūtījuma pilno slepeno URL, neizgūstot tā saturu."
 
-#: ../../../app/views/pages/api.html.erb:237
+#: ../../../app/views/pages/api.html.erb:239
 msgid ""
 "Return audit log entries for a push. Authentication and ownership are required"
 "."
@@ -2622,25 +2662,25 @@ msgstr ""
 "Atgriezt nosūtījuma audita žurnāla ierakstus. Pieejams tikai autentificētam no"
 "sūtījuma īpašniekam."
 
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr ""
 "neobligāts, vesels skaitlis, noklusējuma vērtība 1, derīgs diapazons no 1 līdz"
 " 200"
 
-#: ../../../app/views/pages/api.html.erb:238
+#: ../../../app/views/pages/api.html.erb:240
 msgid "Returns up to 50 entries per page."
 msgstr "Atgriež līdz 50 ierakstiem katrā lapā."
 
-#: ../../../app/views/pages/api.html.erb:239
-#: ../../../app/views/pages/api.html.erb:261
-#: ../../../app/views/pages/api.html.erb:273
+#: ../../../app/views/pages/api.html.erb:241
+#: ../../../app/views/pages/api.html.erb:263
+#: ../../../app/views/pages/api.html.erb:275
 msgid "Pagination response headers:"
 msgstr "Lappušu numerācijas atbildes galvenes:"
 
-#: ../../../app/views/pages/api.html.erb:249
+#: ../../../app/views/pages/api.html.erb:251
 msgid ""
 "Expire a push immediately. Allowed for owners (when authenticated) or for reci"
 "pients when the push was created with deletable_by_viewer enabled."
@@ -2649,24 +2689,24 @@ msgstr ""
 "cijas) vai saņēmējiem, ja nosūtījums tika izveidots ar iespējotu deletable_by_"
 "viewer."
 
-#: ../../../app/views/pages/api.html.erb:259
+#: ../../../app/views/pages/api.html.erb:261
 msgid "List active pushes for the authenticated user."
 msgstr "Uzskaitīt autentificētā lietotāja aktīvos nosūtījumus."
 
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Returns up to 50 pushes per page."
 msgstr "Atgriež līdz 50 nosūtījumiem katrā lapā."
 
-#: ../../../app/views/pages/api.html.erb:271
+#: ../../../app/views/pages/api.html.erb:273
 msgid "List expired pushes for the authenticated user."
 msgstr "Uzskaitīt autentificētā lietotāja nosūtījumus, kuru derīgums beidzies."
 
-#: ../../../app/views/pages/api.html.erb:283
+#: ../../../app/views/pages/api.html.erb:285
 msgid "Send an email to notify the push creation to the specified recipients."
 msgstr "Nosūtīt norādītajiem saņēmējiem e-pasta paziņojumu par nosūtījuma izveidi."
 
-#: ../../../app/views/pages/api.html.erb:284
+#: ../../../app/views/pages/api.html.erb:286
 msgid ""
 "Authentication and ownership are required. Only the push owner may send email "
 "notifications."
@@ -2674,7 +2714,7 @@ msgstr ""
 "Pieejams tikai autentificētam nosūtījuma īpašniekam. E-pasta paziņojumus var s"
 "ūtīt tikai nosūtījuma īpašnieks."
 
-#: ../../../app/views/pages/api.html.erb:285
+#: ../../../app/views/pages/api.html.erb:287
 msgid ""
 "This endpoint is only available when email auto-dispatch is enabled and SMTP i"
 "s configured. When disabled, the route is not registered and requests return 4"
@@ -2684,29 +2724,29 @@ msgstr ""
 "na un konfigurēts SMTP. Ja tā ir atspējota, maršruts netiek reģistrēts, un pie"
 "prasījumi atgriež kļūdu 404 Nav atrasts."
 
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 msgid "Comma-separated list of email addresses. Maximum 5 emails."
 msgstr "E-pasta adrešu saraksts, atdalīts ar komatiem. Maksimāli 5 e-pasta adreses."
 
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 msgid "Locale for the email notification. See the list of available locales in the"
 msgstr "E-pasta paziņojuma lokalizācija. Skatiet pieejamo lokalizāciju sarakstu sadaļā"
 
-#: ../../../app/views/pages/api.html.erb:311
+#: ../../../app/views/pages/api.html.erb:313
 msgid "Success response (201):"
 msgstr "Veiksmīga atbilde (201):"
 
-#: ../../../app/views/pages/api.html.erb:315
+#: ../../../app/views/pages/api.html.erb:317
 msgid "Validation error response (422):"
 msgstr "Validācijas kļūdas atbilde (422):"
 
-#: ../../../app/views/pages/api.html.erb:316
+#: ../../../app/views/pages/api.html.erb:318
 msgid "Field-level errors are returned as a JSON object keyed by parameter name:"
 msgstr ""
 "Lauka līmeņa kļūdas tiek atgrieztas kā JSON objekts, kura atslēgas ir parametr"
 "u nosaukumi:"
 
-#: ../../../app/views/pages/api.html.erb:327
+#: ../../../app/views/pages/api.html.erb:329
 msgid ""
 "The following locales are supported for API requests that accept a locale para"
 "meter:"
@@ -2714,40 +2754,40 @@ msgstr ""
 "API pieprasījumiem, kas pieņem lokalizācijas parametru, tiek atbalstītas šādas"
 " lokalizācijas:"
 
-#: ../../../app/views/pages/api.html.erb:332
+#: ../../../app/views/pages/api.html.erb:334
 msgid "Locale Code"
 msgstr "Lokalizācijas kods"
 
-#: ../../../app/views/pages/api.html.erb:333
+#: ../../../app/views/pages/api.html.erb:335
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:38
 msgid "Language"
 msgstr "Valoda"
 
-#: ../../../app/views/pages/api.html.erb:351
+#: ../../../app/views/pages/api.html.erb:353
 msgid "HTTP Status Codes"
 msgstr "HTTP statusa kodi"
 
-#: ../../../app/views/pages/api.html.erb:353
+#: ../../../app/views/pages/api.html.erb:355
 msgid "Successful request"
 msgstr "Veiksmīgs pieprasījums"
 
-#: ../../../app/views/pages/api.html.erb:354
+#: ../../../app/views/pages/api.html.erb:356
 msgid "Push created or email notification queued"
 msgstr "Nosūtījums izveidots vai e-pasta paziņojums ievietots rindā"
 
-#: ../../../app/views/pages/api.html.erb:355
+#: ../../../app/views/pages/api.html.erb:357
 msgid "Invalid request parameters"
 msgstr "Nederīgi pieprasījuma parametri"
 
-#: ../../../app/views/pages/api.html.erb:356
+#: ../../../app/views/pages/api.html.erb:358
 msgid "Authentication required or invalid token"
 msgstr "Nepieciešama autentifikācija vai nederīgs marķieris"
 
-#: ../../../app/views/pages/api.html.erb:357
+#: ../../../app/views/pages/api.html.erb:359
 msgid "Forbidden for current user"
 msgstr "Pašreizējam lietotājam aizliegts"
 
-#: ../../../app/views/pages/api.html.erb:358
+#: ../../../app/views/pages/api.html.erb:360
 msgid ""
 "Resource not found (includes unavailable notify_emails route when email auto-d"
 "ispatch is disabled)"
@@ -2755,15 +2795,15 @@ msgstr ""
 "Resurss nav atrasts (arī notify_emails maršruts, kas nav pieejams, ja e-pasta "
 "automātiskā nosūtīšana ir atspējota)"
 
-#: ../../../app/views/pages/api.html.erb:359
+#: ../../../app/views/pages/api.html.erb:361
 msgid "Validation error"
 msgstr "Validācijas kļūda"
 
-#: ../../../app/views/pages/api.html.erb:360
+#: ../../../app/views/pages/api.html.erb:362
 msgid "Too many requests (notify_emails or generate)"
 msgstr "Pārāk daudz pieprasījumu (notify_emails vai generate)"
 
-#: ../../../app/views/pages/api.html.erb:366
+#: ../../../app/views/pages/api.html.erb:368
 msgid "For legacy API v1 documentation, see"
 msgstr "Vecās API v1 dokumentāciju skatiet"
 
@@ -2972,7 +3012,7 @@ msgstr "Atcelt augšupielādi"
 
 #: ../../../app/views/pushes/_files_form.html.erb:71
 msgid "Uploading..."
-msgstr "Augšupielādē..."
+msgstr "Notiek augšupielāde..."
 
 #: ../../../app/views/pushes/_files_form.html.erb:85
 msgid "You can upload up to %{count} files per push."
@@ -2980,7 +3020,7 @@ msgstr "Vienam nosūtījumam var augšupielādēt līdz %{count} failiem."
 
 #: ../../../app/views/pushes/_files_form.html.erb:87
 msgid "Maximum size per file is %{size}."
-msgstr "Maksimālais faila lielums ir %{size}."
+msgstr "Maksimālais viena faila lielums ir %{size}."
 
 #: ../../../app/views/pushes/_files_form.html.erb:93
 #: ../../../app/views/pushes/_form.html.erb:118
@@ -3001,7 +3041,7 @@ msgstr "Derīguma termiņš dienās"
 #: ../../../app/views/pushes/_qr_form.html.erb:118
 #: ../../../app/views/pushes/_url_form.html.erb:63
 msgid "Expiration in views"
-msgstr "Skatījumu derīguma termiņš"
+msgstr "Skatījumu skaits līdz derīguma beigām"
 
 #: ../../../app/views/pushes/_files_form.html.erb:129
 #: ../../../app/views/pushes/_form.html.erb:153
@@ -3319,13 +3359,13 @@ msgid "The push expires after this number of views."
 msgstr "Nosūtījuma derīgums beidzas pēc šāda skatījumu skaita."
 
 #: ../../../app/views/pushes/audit.html.erb:43
-#: ../../../test/helpers/pushes_helper_test.rb:222
-#: ../../../test/helpers/pushes_helper_test.rb:223
-#: ../../../test/helpers/pushes_helper_test.rb:224
 #: ../../../test/helpers/pushes_helper_test.rb:226
 #: ../../../test/helpers/pushes_helper_test.rb:227
 #: ../../../test/helpers/pushes_helper_test.rb:228
-#: ../../../test/helpers/pushes_helper_test.rb:229
+#: ../../../test/helpers/pushes_helper_test.rb:230
+#: ../../../test/helpers/pushes_helper_test.rb:231
+#: ../../../test/helpers/pushes_helper_test.rb:232
+#: ../../../test/helpers/pushes_helper_test.rb:233
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "dienām"
@@ -4272,11 +4312,11 @@ msgstr "Iespējot divfaktoru autentifikāciju"
 
 #: ../../../lib/pwpush/file_limits.rb:58 ../../../lib/pwpush/file_limits.rb:65
 msgid "%{filename} is too large. Maximum size per file is %{size}."
-msgstr "%{filename} ir pārāk liels. Maksimālais faila lielums ir %{size}."
+msgstr "Fails %{filename} ir pārāk liels. Maksimālais viena faila lielums ir %{size}."
 
 #: ../../../lib/pwpush/file_limits.rb:60
 msgid "This file is too large. Maximum size per file is %{size}."
-msgstr "Šis fails ir pārāk liels. Maksimālais faila lielums ir %{size}."
+msgstr "Šis fails ir pārāk liels. Maksimālais viena faila lielums ir %{size}."
 
 #: ../../../lib/pwpush/generator/charsets.rb:27
 msgid "Character set is empty."
@@ -4349,15 +4389,15 @@ msgstr "Šis augšupielādētais fails jau ir pievienots."
 
 #: ../../../lib/pwpush/multipart/session.rb:146
 msgid "No parts were requested."
-msgstr "Nekādas detaļas netika pieprasītas."
+msgstr "Netika pieprasīta neviena daļa."
 
 #: ../../../lib/pwpush/multipart/session.rb:147
 msgid "Too many parts requested at once."
-msgstr "Pārāk daudz pieprasītu daļu vienlaikus."
+msgstr "Vienlaikus pieprasīts pārāk daudz daļu."
 
 #: ../../../lib/pwpush/multipart/session.rb:167
 msgid "Part numbers are invalid."
-msgstr "Detaļu numuri nav derīgi."
+msgstr "Daļu numuri nav derīgi."
 
 #: ../../../lib/pwpush/multipart/session.rb:190
 msgid "Could not complete the upload. Please try again."
@@ -4365,7 +4405,7 @@ msgstr "Nevarēja pabeigt augšupielādi. Lūdzu, mēģiniet vēlreiz."
 
 #: ../../../lib/pwpush/multipart/session.rb:205
 msgid "Part number is out of range."
-msgstr "Detaļas numurs ir ārpus diapazona."
+msgstr "Daļas numurs ir ārpus pieļaujamā diapazona."
 
 #: ../../../lib/pwpush/multipart/session.rb:218
 msgid "Uploaded parts are invalid."
@@ -4373,7 +4413,7 @@ msgstr "Augšupielādētās daļas nav derīgas."
 
 #: ../../../lib/pwpush/multipart/session.rb:227
 msgid "The uploaded file does not match the expected size."
-msgstr "Augšupielādētais fails neatbilst paredzētajam izmēram."
+msgstr "Augšupielādētais fails neatbilst paredzētajam lielumam."
 
 #: ../../../lib/pwpush/multipart/session.rb:266
 #: ../../../lib/pwpush/multipart/session.rb:269

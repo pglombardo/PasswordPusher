@@ -1,14 +1,14 @@
-# Korean translations for pwpush-oss package.
-# Copyright (C) 2026 pwpush-oss
-# This file is distributed under the same license as the pwpush-oss package.
+# Korean translations for pwpush package.
+# Copyright (C) 2026 pwpush
+# This file is distributed under the same license as the pwpush package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush-oss 1.0\n"
+"Project-Id-Version: pwpush 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-12-05 16:29+0100\n"
-"PO-Revision-Date: 2026-12-05 15:29+0000\n"
+"POT-Creation-Date: 2026-12-27 13:12-0500\n"
+"PO-Revision-Date: 2026-12-27 18:12+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Korean\n"
 "Language: ko\n"
@@ -66,9 +66,15 @@ msgstr "이메일 알림 요청이 너무 많습니다. 잠시 후 다시 시도
 
 #: ../../../app/controllers/api/v2/pushes_controller.rb:93
 #: ../../../app/controllers/pushes_controller.rb:293
-#: ../../../app/views/pages/api.html.erb:313
+#: ../../../app/views/pages/api.html.erb:315
 msgid "Recipient(s) are added to the queue to be sent."
 msgstr "수신자가 전송 대기열에 추가되었습니다."
+
+#: ../../../app/controllers/application_controller.rb:21
+#: ../../../app/controllers/application_controller.rb:23
+#: ../../../test/integration/forgery_protection_test.rb:387
+msgid "Your session expired. Please try again."
+msgstr "세션이 만료되었습니다. 다시 시도해 주세요."
 
 #: ../../../app/controllers/concerns/enforce_required_mfa.rb:19
 #: ../../../test/controllers/api/base_controller_test.rb:50
@@ -78,18 +84,20 @@ msgstr "수신자가 전송 대기열에 추가되었습니다."
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "이중 인증이 필요합니다. 계속하려면 이중 인증을 설정하십시오."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:13
-#: ../../../app/controllers/multipart_uploads_controller.rb:18
-msgid "Too many requests. Please try again in a minute."
-msgstr "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
-
-#: ../../../app/controllers/multipart_uploads_controller.rb:59
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:341
+#: ../../../app/controllers/concerns/pwpush/file_push_authorization.rb:12
+#: ../../../app/controllers/pushes_controller.rb:567
+#: ../../../app/models/push.rb:342
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:219
 msgid "File pushes are disabled."
 msgstr "파일 푸시가 비활성화되었습니다."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../app/controllers/multipart_uploads_controller.rb:15
+#: ../../../app/controllers/multipart_uploads_controller.rb:20
+#: ../../../lib/pwpush/direct_uploads_protection.rb:29
+msgid "Too many requests. Please try again in a minute."
+msgstr "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:62
 #: ../../../lib/pwpush/multipart/session.rb:85
 msgid "Multipart uploads are not available."
 msgstr "멀티파트 업로드는 지원되지 않습니다."
@@ -167,20 +175,26 @@ msgstr "파일을 찾을 수 없습니다."
 msgid "The push dashboard is not available while logins are disabled."
 msgstr "로그인이 비활성화된 동안에는 푸시 대시보드를 사용할 수 없습니다."
 
-#: ../../../app/controllers/pushes_controller.rb:550
+#: ../../../app/controllers/pushes_controller.rb:554
+#: ../../../app/models/push.rb:344
 #: ../../../test/integration/disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:155
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:179
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:230
+#: ../../../test/models/file_push_test.rb:75
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "로그인이 비활성화된 동안에는 파일 푸시 기능을 사용할 수 없습니다."
 
-#: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:345
+#: ../../../app/controllers/pushes_controller.rb:572
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "URL 푸시가 비활성화되었습니다."
 
-#: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:349
+#: ../../../app/controllers/pushes_controller.rb:584
+#: ../../../app/models/push.rb:353
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -196,11 +210,11 @@ msgid ""
 "ode."
 msgstr "부트 코드가 잘못되었거나 누락되었습니다. 부트 코드는 애플리케이션 로그에서 확인하십시오."
 
-#: ../../../app/controllers/users/sessions_controller.rb:62
+#: ../../../app/controllers/users/sessions_controller.rb:63
 msgid "Session expired. Please sign in again."
 msgstr "세션이 만료되었습니다. 다시 로그인해 주세요."
 
-#: ../../../app/controllers/users/sessions_controller.rb:90
+#: ../../../app/controllers/users/sessions_controller.rb:91
 #: ../../../app/controllers/users/two_factor_controller.rb:25
 msgid "Incorrect verification code."
 msgstr "인증 코드가 잘못되었습니다."
@@ -292,6 +306,12 @@ msgid ""
 "For added security, you may be prompted to enter a passphrase (provided separa"
 "tely) to access the content."
 msgstr "추가 보안을 위해 콘텐츠에 접근하기 위해 비밀번호(별도로 제공됨)를 입력하라는 메시지가 표시될 수 있습니다."
+
+#: ../../../app/helpers/social_meta_helper.rb:33
+msgid ""
+"Share passwords and other sensitive information with a link that expires after"
+" a set number of views or days."
+msgstr "일정 횟수 또는 일수가 지나면 만료되는 링크를 통해 비밀번호 및 기타 민감한 정보를 공유하세요."
 
 #: ../../../app/jobs/send_notify_by_email_job.rb:47
 msgid "No emails were sent successfully."
@@ -388,11 +408,11 @@ msgstr "유효한 HTTP 또는 HTTPS URL이어야 합니다."
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr "QR 코드 페이로드가 너무 큽니다. 최대 %{count}바이트까지만 푸시할 수 있습니다."
 
-#: ../../../app/models/push.rb:392
+#: ../../../app/models/push.rb:396
 msgid "are not available for expired pushes"
 msgstr "만료된 푸시 알림은 사용할 수 없습니다."
 
-#: ../../../app/models/push.rb:393
+#: ../../../app/models/push.rb:397
 msgid "is not available for expired pushes"
 msgstr "만료된 푸시 알림에는 사용할 수 없습니다."
 
@@ -2163,13 +2183,13 @@ msgstr "이 인스턴스에서 활성화된 기능을 설명하는 API 버전, �
 
 #: ../../../app/views/pages/api.html.erb:43
 #: ../../../app/views/pages/api.html.erb:124
-#: ../../../app/views/pages/api.html.erb:220
-#: ../../../app/views/pages/api.html.erb:229
-#: ../../../app/views/pages/api.html.erb:240
-#: ../../../app/views/pages/api.html.erb:250
-#: ../../../app/views/pages/api.html.erb:262
-#: ../../../app/views/pages/api.html.erb:274
-#: ../../../app/views/pages/api.html.erb:303
+#: ../../../app/views/pages/api.html.erb:222
+#: ../../../app/views/pages/api.html.erb:231
+#: ../../../app/views/pages/api.html.erb:242
+#: ../../../app/views/pages/api.html.erb:252
+#: ../../../app/views/pages/api.html.erb:264
+#: ../../../app/views/pages/api.html.erb:276
+#: ../../../app/views/pages/api.html.erb:305
 msgid "cURL example:"
 msgstr "cURL 예시:"
 
@@ -2235,20 +2255,20 @@ msgstr "익명 접속은 푸시 알림 생성과 동일한 규칙을 따릅니�
 
 #: ../../../app/views/pages/api.html.erb:102
 #: ../../../app/views/pages/api.html.erb:161
-#: ../../../app/views/pages/api.html.erb:291
+#: ../../../app/views/pages/api.html.erb:293
 msgid "Parameter"
 msgstr "매개변수"
 
 #: ../../../app/views/pages/api.html.erb:103
 #: ../../../app/views/pages/api.html.erb:162
-#: ../../../app/views/pages/api.html.erb:292
+#: ../../../app/views/pages/api.html.erb:294
 #: ../../../app/views/pushes/index.html.erb:33
 msgid "Type"
 msgstr "유형"
 
 #: ../../../app/views/pages/api.html.erb:104
 #: ../../../app/views/pages/api.html.erb:164
-#: ../../../app/views/pages/api.html.erb:294
+#: ../../../app/views/pages/api.html.erb:296
 msgid "Description"
 msgstr "설명"
 
@@ -2322,17 +2342,17 @@ msgid "Create a new push."
 msgstr "새로운 푸시를 생성하세요."
 
 #: ../../../app/views/pages/api.html.erb:156
-#: ../../../app/views/pages/api.html.erb:286
+#: ../../../app/views/pages/api.html.erb:288
 msgid "Body format:"
 msgstr "본문 형식:"
 
 #: ../../../app/views/pages/api.html.erb:163
-#: ../../../app/views/pages/api.html.erb:293
+#: ../../../app/views/pages/api.html.erb:295
 msgid "Required"
 msgstr "필수의"
 
 #: ../../../app/views/pages/api.html.erb:168
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 #: ../../../app/views/pushes/audit.html.erb:53
 #: ../../../app/views/pushes/audit.html.erb:66
 #: ../../../app/views/pushes/audit.html.erb:80
@@ -2355,7 +2375,7 @@ msgstr "텍스트, URL 또는 QR 코드 푸시 알림에 사용되는 비밀 텍
 #: ../../../app/views/pages/api.html.erb:177
 #: ../../../app/views/pages/api.html.erb:178
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 #: ../../../app/views/pushes/audit.html.erb:55
 #: ../../../app/views/pushes/audit.html.erb:68
 #: ../../../app/views/pushes/audit.html.erb:78
@@ -2414,8 +2434,8 @@ msgid ""
 msgstr "푸시 알림 생성 이메일에 사용할 선택적 언어입니다. 사용 가능한 언어 목록은 다음을 참조하세요."
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
+#: ../../../app/views/pages/api.html.erb:301
+#: ../../../app/views/pages/api.html.erb:328
 msgid "Supported Locales"
 msgstr "지원되는 로케일"
 
@@ -2445,45 +2465,60 @@ msgid ""
 msgstr "토큰을 사용하여 푸시 알림 페이로드를 가져옵니다. 이는 조회수로 계산되며, 조회수 제한에 도달하면 푸시 알림이 만료될 수 있습니다."
 
 #: ../../../app/views/pages/api.html.erb:219
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+msgid ""
+"Views made with the push creator's own token (owner_view) or an admin's token "
+"(admin_view) are recorded in the audit log, do not decrement views_remaining, "
+"and do not expire the push."
+msgstr ""
+"푸시 생성자의 토큰(owner_view) 또는 관리자 토큰(admin_view)으로 생성된 조회는 감사 로그에 기록되며, views_rema"
+"ining 값을 감소시키지 않고 푸시를 만료시키지 않습니다."
+
+#: ../../../app/views/pages/api.html.erb:220
+msgid ""
+"When testing view counting or expiration, omit authentication headers, or use "
+"a different user's token."
+msgstr "조회수 계산 또는 만료 기능을 테스트할 때는 인증 헤더를 생략하거나 다른 사용자의 토큰을 사용하십시오."
+
+#: ../../../app/views/pages/api.html.erb:221
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Query parameters:"
 msgstr "쿼리 매개변수:"
 
-#: ../../../app/views/pages/api.html.erb:219
+#: ../../../app/views/pages/api.html.erb:221
 msgid "optional, required when the push is passphrase-protected"
 msgstr "선택 사항이며, 푸시 알림이 암호로 보호된 경우에는 필수입니다."
 
-#: ../../../app/views/pages/api.html.erb:228
+#: ../../../app/views/pages/api.html.erb:230
 msgid ""
 "Returns the fully-qualified secret URL for a push without retrieving its paylo"
 "ad."
 msgstr "푸시 알림의 페이로드를 가져오지 않고 푸시 알림의 전체 비밀 URL을 반환합니다."
 
-#: ../../../app/views/pages/api.html.erb:237
+#: ../../../app/views/pages/api.html.erb:239
 msgid ""
 "Return audit log entries for a push. Authentication and ownership are required"
 "."
 msgstr "푸시 알림에 대한 감사 로그 항목을 반환합니다. 인증 및 소유권 확인이 필요합니다."
 
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "선택 사항, 정수, 기본값 1, 유효 범위 1~200"
 
-#: ../../../app/views/pages/api.html.erb:238
+#: ../../../app/views/pages/api.html.erb:240
 msgid "Returns up to 50 entries per page."
 msgstr "페이지당 최대 50개의 항목을 반환합니다."
 
-#: ../../../app/views/pages/api.html.erb:239
-#: ../../../app/views/pages/api.html.erb:261
-#: ../../../app/views/pages/api.html.erb:273
+#: ../../../app/views/pages/api.html.erb:241
+#: ../../../app/views/pages/api.html.erb:263
+#: ../../../app/views/pages/api.html.erb:275
 msgid "Pagination response headers:"
 msgstr "페이지네이션 응답 헤더:"
 
-#: ../../../app/views/pages/api.html.erb:249
+#: ../../../app/views/pages/api.html.erb:251
 msgid ""
 "Expire a push immediately. Allowed for owners (when authenticated) or for reci"
 "pients when the push was created with deletable_by_viewer enabled."
@@ -2491,30 +2526,30 @@ msgstr ""
 "푸시 알림을 즉시 만료시킵니다. 소유자(인증된 경우) 또는 deletable_by_viewer 옵션이 활성화된 푸시 알림 생성 시 수신자에게"
 " 허용됩니다."
 
-#: ../../../app/views/pages/api.html.erb:259
+#: ../../../app/views/pages/api.html.erb:261
 msgid "List active pushes for the authenticated user."
 msgstr "인증된 사용자에 대한 활성 푸시 알림 목록을 표시합니다."
 
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Returns up to 50 pushes per page."
 msgstr "페이지당 최대 50번의 푸시를 반환합니다."
 
-#: ../../../app/views/pages/api.html.erb:271
+#: ../../../app/views/pages/api.html.erb:273
 msgid "List expired pushes for the authenticated user."
 msgstr "인증된 사용자에 대해 만료된 푸시 알림 목록을 표시합니다."
 
-#: ../../../app/views/pages/api.html.erb:283
+#: ../../../app/views/pages/api.html.erb:285
 msgid "Send an email to notify the push creation to the specified recipients."
 msgstr "푸시 알림 생성 사실을 지정된 수신자에게 이메일로 알립니다."
 
-#: ../../../app/views/pages/api.html.erb:284
+#: ../../../app/views/pages/api.html.erb:286
 msgid ""
 "Authentication and ownership are required. Only the push owner may send email "
 "notifications."
 msgstr "인증 및 소유권이 필요합니다. 푸시 알림 소유자만 이메일 알림을 보낼 수 있습니다."
 
-#: ../../../app/views/pages/api.html.erb:285
+#: ../../../app/views/pages/api.html.erb:287
 msgid ""
 "This endpoint is only available when email auto-dispatch is enabled and SMTP i"
 "s configured. When disabled, the route is not registered and requests return 4"
@@ -2523,80 +2558,80 @@ msgstr ""
 "이 엔드포인트는 이메일 자동 발송이 활성화되고 SMTP가 구성된 경우에만 사용할 수 있습니다. 비활성화된 경우 해당 경로는 등록되지 않으며 "
 "요청 시 404 Not Found 오류가 반환됩니다."
 
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 msgid "Comma-separated list of email addresses. Maximum 5 emails."
 msgstr "쉼표로 구분된 이메일 주소 목록입니다. 최대 5개까지 입력 가능합니다."
 
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 msgid "Locale for the email notification. See the list of available locales in the"
 msgstr "이메일 알림에 사용할 지역 설정입니다. 사용 가능한 지역 설정 목록은 다음을 참조하세요."
 
-#: ../../../app/views/pages/api.html.erb:311
+#: ../../../app/views/pages/api.html.erb:313
 msgid "Success response (201):"
 msgstr "성공 응답(201):"
 
-#: ../../../app/views/pages/api.html.erb:315
+#: ../../../app/views/pages/api.html.erb:317
 msgid "Validation error response (422):"
 msgstr "유효성 검사 오류 응답(422):"
 
-#: ../../../app/views/pages/api.html.erb:316
+#: ../../../app/views/pages/api.html.erb:318
 msgid "Field-level errors are returned as a JSON object keyed by parameter name:"
 msgstr "필드 수준 오류는 매개변수 이름을 키로 하는 JSON 객체로 반환됩니다."
 
-#: ../../../app/views/pages/api.html.erb:327
+#: ../../../app/views/pages/api.html.erb:329
 msgid ""
 "The following locales are supported for API requests that accept a locale para"
 "meter:"
 msgstr "다음 로케일은 로케일 매개변수를 허용하는 API 요청에서 지원됩니다."
 
-#: ../../../app/views/pages/api.html.erb:332
+#: ../../../app/views/pages/api.html.erb:334
 msgid "Locale Code"
 msgstr "로케일 코드"
 
-#: ../../../app/views/pages/api.html.erb:333
+#: ../../../app/views/pages/api.html.erb:335
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:38
 msgid "Language"
 msgstr "언어"
 
-#: ../../../app/views/pages/api.html.erb:351
+#: ../../../app/views/pages/api.html.erb:353
 msgid "HTTP Status Codes"
 msgstr "HTTP 상태 코드"
 
-#: ../../../app/views/pages/api.html.erb:353
+#: ../../../app/views/pages/api.html.erb:355
 msgid "Successful request"
 msgstr "요청 성공"
 
-#: ../../../app/views/pages/api.html.erb:354
+#: ../../../app/views/pages/api.html.erb:356
 msgid "Push created or email notification queued"
 msgstr "푸시 알림이 생성되었거나 이메일 알림이 대기 중입니다."
 
-#: ../../../app/views/pages/api.html.erb:355
+#: ../../../app/views/pages/api.html.erb:357
 msgid "Invalid request parameters"
 msgstr "잘못된 요청 매개변수"
 
-#: ../../../app/views/pages/api.html.erb:356
+#: ../../../app/views/pages/api.html.erb:358
 msgid "Authentication required or invalid token"
 msgstr "인증이 필요하거나 토큰이 유효하지 않습니다."
 
-#: ../../../app/views/pages/api.html.erb:357
+#: ../../../app/views/pages/api.html.erb:359
 msgid "Forbidden for current user"
 msgstr "현재 사용자는 접근이 금지되어 있습니다."
 
-#: ../../../app/views/pages/api.html.erb:358
+#: ../../../app/views/pages/api.html.erb:360
 msgid ""
 "Resource not found (includes unavailable notify_emails route when email auto-d"
 "ispatch is disabled)"
 msgstr "리소스를 찾을 수 없습니다(이메일 자동 발송이 비활성화된 경우 notify_emails 경로를 사용할 수 없음 포함)."
 
-#: ../../../app/views/pages/api.html.erb:359
+#: ../../../app/views/pages/api.html.erb:361
 msgid "Validation error"
 msgstr "검증 오류"
 
-#: ../../../app/views/pages/api.html.erb:360
+#: ../../../app/views/pages/api.html.erb:362
 msgid "Too many requests (notify_emails or generate)"
 msgstr "너무 많은 요청(notify_emails 또는 generate)이 발생했습니다."
 
-#: ../../../app/views/pages/api.html.erb:366
+#: ../../../app/views/pages/api.html.erb:368
 msgid "For legacy API v1 documentation, see"
 msgstr "기존 API v1 문서에 대해서는 다음을 참조하세요."
 
@@ -3121,13 +3156,13 @@ msgid "The push expires after this number of views."
 msgstr "이 조회수가 지나면 푸시가 만료됩니다."
 
 #: ../../../app/views/pushes/audit.html.erb:43
-#: ../../../test/helpers/pushes_helper_test.rb:222
-#: ../../../test/helpers/pushes_helper_test.rb:223
-#: ../../../test/helpers/pushes_helper_test.rb:224
 #: ../../../test/helpers/pushes_helper_test.rb:226
 #: ../../../test/helpers/pushes_helper_test.rb:227
 #: ../../../test/helpers/pushes_helper_test.rb:228
-#: ../../../test/helpers/pushes_helper_test.rb:229
+#: ../../../test/helpers/pushes_helper_test.rb:230
+#: ../../../test/helpers/pushes_helper_test.rb:231
+#: ../../../test/helpers/pushes_helper_test.rb:232
+#: ../../../test/helpers/pushes_helper_test.rb:233
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "날"

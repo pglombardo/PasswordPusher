@@ -1,14 +1,14 @@
-# Welsh translations for pwpush-oss package.
-# Copyright (C) 2026 pwpush-oss
-# This file is distributed under the same license as the pwpush-oss package.
+# Welsh translations for pwpush package.
+# Copyright (C) 2026 pwpush
+# This file is distributed under the same license as the pwpush package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush-oss 1.0\n"
+"Project-Id-Version: pwpush 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-12-05 16:29+0100\n"
-"PO-Revision-Date: 2026-12-05 15:29+0000\n"
+"POT-Creation-Date: 2026-12-27 13:12-0500\n"
+"PO-Revision-Date: 2026-12-27 18:12+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Welsh\n"
 "Language: cy\n"
@@ -69,9 +69,15 @@ msgstr ""
 
 #: ../../../app/controllers/api/v2/pushes_controller.rb:93
 #: ../../../app/controllers/pushes_controller.rb:293
-#: ../../../app/views/pages/api.html.erb:313
+#: ../../../app/views/pages/api.html.erb:315
 msgid "Recipient(s) are added to the queue to be sent."
 msgstr "Ychwanegir y derbynnydd(wyr) at y ciw i'w hanfon."
+
+#: ../../../app/controllers/application_controller.rb:21
+#: ../../../app/controllers/application_controller.rb:23
+#: ../../../test/integration/forgery_protection_test.rb:387
+msgid "Your session expired. Please try again."
+msgstr "Mae eich sesiwn wedi dod i ben. Rhowch gynnig arall arni."
 
 #: ../../../app/controllers/concerns/enforce_required_mfa.rb:19
 #: ../../../test/controllers/api/base_controller_test.rb:50
@@ -81,18 +87,20 @@ msgstr "Ychwanegir y derbynnydd(wyr) at y ciw i'w hanfon."
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "Mae angen dilysu dau ffactor. Gosodwch ef i barhau."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:13
-#: ../../../app/controllers/multipart_uploads_controller.rb:18
-msgid "Too many requests. Please try again in a minute."
-msgstr "Gormod o geisiadau. Rhowch gynnig arall arni ymhen munud."
-
-#: ../../../app/controllers/multipart_uploads_controller.rb:59
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:341
+#: ../../../app/controllers/concerns/pwpush/file_push_authorization.rb:12
+#: ../../../app/controllers/pushes_controller.rb:567
+#: ../../../app/models/push.rb:342
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:219
 msgid "File pushes are disabled."
 msgstr "Mae gwthio ffeiliau wedi'u hanalluogi."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../app/controllers/multipart_uploads_controller.rb:15
+#: ../../../app/controllers/multipart_uploads_controller.rb:20
+#: ../../../lib/pwpush/direct_uploads_protection.rb:29
+msgid "Too many requests. Please try again in a minute."
+msgstr "Gormod o geisiadau. Rhowch gynnig arall arni ymhen munud."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:62
 #: ../../../lib/pwpush/multipart/session.rb:85
 msgid "Multipart uploads are not available."
 msgstr "Nid yw uwchlwythiadau aml-ran ar gael."
@@ -172,20 +180,26 @@ msgstr "Ni chanfuwyd y ffeil."
 msgid "The push dashboard is not available while logins are disabled."
 msgstr "Nid yw'r dangosfwrdd gwthio ar gael tra bod mewngofnodi wedi'i analluogi."
 
-#: ../../../app/controllers/pushes_controller.rb:550
+#: ../../../app/controllers/pushes_controller.rb:554
+#: ../../../app/models/push.rb:344
 #: ../../../test/integration/disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:155
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:179
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:230
+#: ../../../test/models/file_push_test.rb:75
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "Nid yw gwthio ffeiliau ar gael tra bod mewngofnodi wedi'u hanalluogi."
 
-#: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:345
+#: ../../../app/controllers/pushes_controller.rb:572
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "Mae gwthio URL wedi'u hanalluogi."
 
-#: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:349
+#: ../../../app/controllers/pushes_controller.rb:584
+#: ../../../app/models/push.rb:353
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -201,11 +215,11 @@ msgid ""
 "ode."
 msgstr "Cod cychwyn annilys neu ar goll. Gwiriwch logiau'r rhaglen am y cod cychwyn."
 
-#: ../../../app/controllers/users/sessions_controller.rb:62
+#: ../../../app/controllers/users/sessions_controller.rb:63
 msgid "Session expired. Please sign in again."
 msgstr "Mae'r sesiwn wedi dod i ben. Mewngofnodwch eto."
 
-#: ../../../app/controllers/users/sessions_controller.rb:90
+#: ../../../app/controllers/users/sessions_controller.rb:91
 #: ../../../app/controllers/users/two_factor_controller.rb:25
 msgid "Incorrect verification code."
 msgstr "Cod dilysu anghywir."
@@ -314,6 +328,14 @@ msgstr ""
 "Er mwyn diogelwch ychwanegol, efallai y gofynnir i chi nodi cyfrinair (a ddarp"
 "erir ar wahân) i gael mynediad at y cynnwys."
 
+#: ../../../app/helpers/social_meta_helper.rb:33
+msgid ""
+"Share passwords and other sensitive information with a link that expires after"
+" a set number of views or days."
+msgstr ""
+"Rhannwch gyfrineiriau a gwybodaeth sensitif arall gyda dolen sy'n dod i ben ar"
+" ôl nifer penodol o ymweliadau neu ddyddiau."
+
 #: ../../../app/jobs/send_notify_by_email_job.rb:47
 msgid "No emails were sent successfully."
 msgstr "Ni anfonwyd unrhyw e-byst yn llwyddiannus."
@@ -413,11 +435,11 @@ msgstr ""
 "Mae llwyth y cod QR yn rhy fawr. Dim ond hyd at %{count} beit y gallwch ei wth"
 "io."
 
-#: ../../../app/models/push.rb:392
+#: ../../../app/models/push.rb:396
 msgid "are not available for expired pushes"
 msgstr "ddim ar gael ar gyfer gwthiadau sydd wedi dod i ben"
 
-#: ../../../app/models/push.rb:393
+#: ../../../app/models/push.rb:397
 msgid "is not available for expired pushes"
 msgstr "nid yw ar gael ar gyfer gwthiadau sydd wedi dod i ben"
 
@@ -2290,13 +2312,13 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:43
 #: ../../../app/views/pages/api.html.erb:124
-#: ../../../app/views/pages/api.html.erb:220
-#: ../../../app/views/pages/api.html.erb:229
-#: ../../../app/views/pages/api.html.erb:240
-#: ../../../app/views/pages/api.html.erb:250
-#: ../../../app/views/pages/api.html.erb:262
-#: ../../../app/views/pages/api.html.erb:274
-#: ../../../app/views/pages/api.html.erb:303
+#: ../../../app/views/pages/api.html.erb:222
+#: ../../../app/views/pages/api.html.erb:231
+#: ../../../app/views/pages/api.html.erb:242
+#: ../../../app/views/pages/api.html.erb:252
+#: ../../../app/views/pages/api.html.erb:264
+#: ../../../app/views/pages/api.html.erb:276
+#: ../../../app/views/pages/api.html.erb:305
 msgid "cURL example:"
 msgstr "enghraifft cURL:"
 
@@ -2368,20 +2390,20 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:102
 #: ../../../app/views/pages/api.html.erb:161
-#: ../../../app/views/pages/api.html.erb:291
+#: ../../../app/views/pages/api.html.erb:293
 msgid "Parameter"
 msgstr "Paramedr"
 
 #: ../../../app/views/pages/api.html.erb:103
 #: ../../../app/views/pages/api.html.erb:162
-#: ../../../app/views/pages/api.html.erb:292
+#: ../../../app/views/pages/api.html.erb:294
 #: ../../../app/views/pushes/index.html.erb:33
 msgid "Type"
 msgstr "Math"
 
 #: ../../../app/views/pages/api.html.erb:104
 #: ../../../app/views/pages/api.html.erb:164
-#: ../../../app/views/pages/api.html.erb:294
+#: ../../../app/views/pages/api.html.erb:296
 msgid "Description"
 msgstr "Disgrifiad"
 
@@ -2456,17 +2478,17 @@ msgid "Create a new push."
 msgstr "Creu gwthiad newydd."
 
 #: ../../../app/views/pages/api.html.erb:156
-#: ../../../app/views/pages/api.html.erb:286
+#: ../../../app/views/pages/api.html.erb:288
 msgid "Body format:"
 msgstr "Fformat y corff:"
 
 #: ../../../app/views/pages/api.html.erb:163
-#: ../../../app/views/pages/api.html.erb:293
+#: ../../../app/views/pages/api.html.erb:295
 msgid "Required"
 msgstr "Angenrheidiol"
 
 #: ../../../app/views/pages/api.html.erb:168
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 #: ../../../app/views/pushes/audit.html.erb:53
 #: ../../../app/views/pushes/audit.html.erb:66
 #: ../../../app/views/pushes/audit.html.erb:80
@@ -2489,7 +2511,7 @@ msgstr "Llwyth testun cyfrinachol ar gyfer gwthio testun, URL neu QR."
 #: ../../../app/views/pages/api.html.erb:177
 #: ../../../app/views/pages/api.html.erb:178
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 #: ../../../app/views/pushes/audit.html.erb:55
 #: ../../../app/views/pushes/audit.html.erb:68
 #: ../../../app/views/pushes/audit.html.erb:78
@@ -2559,8 +2581,8 @@ msgstr ""
 "ydd ar gael yn y"
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
+#: ../../../app/views/pages/api.html.erb:301
+#: ../../../app/views/pages/api.html.erb:328
 msgid "Supported Locales"
 msgstr "Lleoliadau â Chymorth"
 
@@ -2594,17 +2616,35 @@ msgstr ""
 " â'r gwthio i ben pan gyrhaeddir y terfynau."
 
 #: ../../../app/views/pages/api.html.erb:219
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+msgid ""
+"Views made with the push creator's own token (owner_view) or an admin's token "
+"(admin_view) are recorded in the audit log, do not decrement views_remaining, "
+"and do not expire the push."
+msgstr ""
+"Mae golygfeydd a wneir gyda thocyn crëwr y gwthiad ei hun (owner_view) neu doc"
+"yn gweinyddwr (admin_view) yn cael eu cofnodi yn y log archwilio, nid ydynt yn"
+" lleihau views_remaining, ac nid ydynt yn dod â'r gwthiad i ben."
+
+#: ../../../app/views/pages/api.html.erb:220
+msgid ""
+"When testing view counting or expiration, omit authentication headers, or use "
+"a different user's token."
+msgstr ""
+"Wrth brofi cyfrif gwyliadau neu ddod i ben, hepgorwch benawdau dilysu, neu def"
+"nyddiwch docyn defnyddiwr gwahanol."
+
+#: ../../../app/views/pages/api.html.erb:221
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Query parameters:"
 msgstr "Paramedrau ymholiad:"
 
-#: ../../../app/views/pages/api.html.erb:219
+#: ../../../app/views/pages/api.html.erb:221
 msgid "optional, required when the push is passphrase-protected"
 msgstr "dewisol, yn ofynnol pan fydd y gwthiad wedi'i ddiogelu gan gyfrinair"
 
-#: ../../../app/views/pages/api.html.erb:228
+#: ../../../app/views/pages/api.html.erb:230
 msgid ""
 "Returns the fully-qualified secret URL for a push without retrieving its paylo"
 "ad."
@@ -2612,7 +2652,7 @@ msgstr ""
 "Yn dychwelyd yr URL cyfrinachol cwbl gymwys ar gyfer gwthiad heb adfer ei lwyt"
 "h tâl."
 
-#: ../../../app/views/pages/api.html.erb:237
+#: ../../../app/views/pages/api.html.erb:239
 msgid ""
 "Return audit log entries for a push. Authentication and ownership are required"
 "."
@@ -2620,23 +2660,23 @@ msgstr ""
 "Dychwelwch gofnodion log archwilio ar gyfer gwthio. Mae angen dilysu a pherchn"
 "ogaeth."
 
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "dewisol, cyfanrif, diofyn 1, ystod ddilys 1 i 200"
 
-#: ../../../app/views/pages/api.html.erb:238
+#: ../../../app/views/pages/api.html.erb:240
 msgid "Returns up to 50 entries per page."
 msgstr "Yn dychwelyd hyd at 50 cofnod fesul tudalen."
 
-#: ../../../app/views/pages/api.html.erb:239
-#: ../../../app/views/pages/api.html.erb:261
-#: ../../../app/views/pages/api.html.erb:273
+#: ../../../app/views/pages/api.html.erb:241
+#: ../../../app/views/pages/api.html.erb:263
+#: ../../../app/views/pages/api.html.erb:275
 msgid "Pagination response headers:"
 msgstr "Penawdau ymateb tudalennu:"
 
-#: ../../../app/views/pages/api.html.erb:249
+#: ../../../app/views/pages/api.html.erb:251
 msgid ""
 "Expire a push immediately. Allowed for owners (when authenticated) or for reci"
 "pients when the push was created with deletable_by_viewer enabled."
@@ -2645,24 +2685,24 @@ msgstr ""
 "i'u dilysu) neu i dderbynwyr pan grëwyd y gwthiad gyda deletable_by_viewer wed"
 "i'i alluogi."
 
-#: ../../../app/views/pages/api.html.erb:259
+#: ../../../app/views/pages/api.html.erb:261
 msgid "List active pushes for the authenticated user."
 msgstr "Rhestru gwthiadau gweithredol ar gyfer y defnyddiwr dilys."
 
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Returns up to 50 pushes per page."
 msgstr "Yn dychwelyd hyd at 50 gwthiad fesul tudalen."
 
-#: ../../../app/views/pages/api.html.erb:271
+#: ../../../app/views/pages/api.html.erb:273
 msgid "List expired pushes for the authenticated user."
 msgstr "Rhestru gwthiadau sydd wedi dod i ben ar gyfer y defnyddiwr dilys."
 
-#: ../../../app/views/pages/api.html.erb:283
+#: ../../../app/views/pages/api.html.erb:285
 msgid "Send an email to notify the push creation to the specified recipients."
 msgstr "Anfonwch e-bost i hysbysu'r derbynwyr penodedig am greu'r gwthiad."
 
-#: ../../../app/views/pages/api.html.erb:284
+#: ../../../app/views/pages/api.html.erb:286
 msgid ""
 "Authentication and ownership are required. Only the push owner may send email "
 "notifications."
@@ -2670,7 +2710,7 @@ msgstr ""
 "Mae angen dilysu a pherchnogaeth. Dim ond perchennog y gwthio all anfon hysbys"
 "iadau e-bost."
 
-#: ../../../app/views/pages/api.html.erb:285
+#: ../../../app/views/pages/api.html.erb:287
 msgid ""
 "This endpoint is only available when email auto-dispatch is enabled and SMTP i"
 "s configured. When disabled, the route is not registered and requests return 4"
@@ -2680,31 +2720,31 @@ msgstr ""
 "eddu y mae'r pwynt terfyn hwn ar gael. Pan fydd wedi'i analluogi, nid yw'r llw"
 "ybr wedi'i gofrestru ac mae ceisiadau'n dychwelyd 404 Heb ei Ganfod."
 
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 msgid "Comma-separated list of email addresses. Maximum 5 emails."
 msgstr "Rhestr o gyfeiriadau e-bost wedi'u gwahanu gan goma. Uchafswm o 5 e-bost."
 
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 msgid "Locale for the email notification. See the list of available locales in the"
 msgstr ""
 "Lleoliad ar gyfer yr hysbysiad e-bost. Gweler y rhestr o leoliadau sydd ar gae"
 "l yn y"
 
-#: ../../../app/views/pages/api.html.erb:311
+#: ../../../app/views/pages/api.html.erb:313
 msgid "Success response (201):"
 msgstr "Ymateb llwyddiant (201):"
 
-#: ../../../app/views/pages/api.html.erb:315
+#: ../../../app/views/pages/api.html.erb:317
 msgid "Validation error response (422):"
 msgstr "Ymateb gwall dilysu (422):"
 
-#: ../../../app/views/pages/api.html.erb:316
+#: ../../../app/views/pages/api.html.erb:318
 msgid "Field-level errors are returned as a JSON object keyed by parameter name:"
 msgstr ""
 "Dychwelir gwallau lefel maes fel gwrthrych JSON wedi'i allweddi gan enw parame"
 "dr:"
 
-#: ../../../app/views/pages/api.html.erb:327
+#: ../../../app/views/pages/api.html.erb:329
 msgid ""
 "The following locales are supported for API requests that accept a locale para"
 "meter:"
@@ -2712,40 +2752,40 @@ msgstr ""
 "Cefnogir y lleoliadau canlynol ar gyfer ceisiadau API sy'n derbyn paramedr lle"
 "oliad:"
 
-#: ../../../app/views/pages/api.html.erb:332
+#: ../../../app/views/pages/api.html.erb:334
 msgid "Locale Code"
 msgstr "Cod Lleoliad"
 
-#: ../../../app/views/pages/api.html.erb:333
+#: ../../../app/views/pages/api.html.erb:335
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:38
 msgid "Language"
 msgstr "Iaith"
 
-#: ../../../app/views/pages/api.html.erb:351
+#: ../../../app/views/pages/api.html.erb:353
 msgid "HTTP Status Codes"
 msgstr "Codau Statws HTTP"
 
-#: ../../../app/views/pages/api.html.erb:353
+#: ../../../app/views/pages/api.html.erb:355
 msgid "Successful request"
 msgstr "Cais llwyddiannus"
 
-#: ../../../app/views/pages/api.html.erb:354
+#: ../../../app/views/pages/api.html.erb:356
 msgid "Push created or email notification queued"
 msgstr "Gwthiad wedi'i greu neu hysbysiad e-bost wedi'i roi mewn ciw"
 
-#: ../../../app/views/pages/api.html.erb:355
+#: ../../../app/views/pages/api.html.erb:357
 msgid "Invalid request parameters"
 msgstr "Paramedrau cais annilys"
 
-#: ../../../app/views/pages/api.html.erb:356
+#: ../../../app/views/pages/api.html.erb:358
 msgid "Authentication required or invalid token"
 msgstr "Mae angen dilysu neu docyn annilys"
 
-#: ../../../app/views/pages/api.html.erb:357
+#: ../../../app/views/pages/api.html.erb:359
 msgid "Forbidden for current user"
 msgstr "Gwaharddedig i'r defnyddiwr presennol"
 
-#: ../../../app/views/pages/api.html.erb:358
+#: ../../../app/views/pages/api.html.erb:360
 msgid ""
 "Resource not found (includes unavailable notify_emails route when email auto-d"
 "ispatch is disabled)"
@@ -2753,15 +2793,15 @@ msgstr ""
 "Ni chanfuwyd yr adnodd (yn cynnwys y llwybr notify_emails nad yw ar gael pan f"
 "ydd anfon e-bost yn awtomatig wedi'i analluogi)"
 
-#: ../../../app/views/pages/api.html.erb:359
+#: ../../../app/views/pages/api.html.erb:361
 msgid "Validation error"
 msgstr "Gwall dilysu"
 
-#: ../../../app/views/pages/api.html.erb:360
+#: ../../../app/views/pages/api.html.erb:362
 msgid "Too many requests (notify_emails or generate)"
 msgstr "Gormod o geisiadau (hysbysu_e-byst neu gynhyrchu)"
 
-#: ../../../app/views/pages/api.html.erb:366
+#: ../../../app/views/pages/api.html.erb:368
 msgid "For legacy API v1 documentation, see"
 msgstr "Am ddogfennaeth API hen fersiwn 1, gweler"
 
@@ -3325,13 +3365,13 @@ msgid "The push expires after this number of views."
 msgstr "Mae'r gwthiad yn dod i ben ar ôl y nifer hwn o ymweliadau."
 
 #: ../../../app/views/pushes/audit.html.erb:43
-#: ../../../test/helpers/pushes_helper_test.rb:222
-#: ../../../test/helpers/pushes_helper_test.rb:223
-#: ../../../test/helpers/pushes_helper_test.rb:224
 #: ../../../test/helpers/pushes_helper_test.rb:226
 #: ../../../test/helpers/pushes_helper_test.rb:227
 #: ../../../test/helpers/pushes_helper_test.rb:228
-#: ../../../test/helpers/pushes_helper_test.rb:229
+#: ../../../test/helpers/pushes_helper_test.rb:230
+#: ../../../test/helpers/pushes_helper_test.rb:231
+#: ../../../test/helpers/pushes_helper_test.rb:232
+#: ../../../test/helpers/pushes_helper_test.rb:233
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "Dyddiau"
