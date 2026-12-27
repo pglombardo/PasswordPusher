@@ -1,14 +1,14 @@
-# Serbian translations for pwpush-oss package.
-# Copyright (C) 2026 pwpush-oss
-# This file is distributed under the same license as the pwpush-oss package.
+# Serbian translations for pwpush package.
+# Copyright (C) 2026 pwpush
+# This file is distributed under the same license as the pwpush package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush-oss 1.0\n"
+"Project-Id-Version: pwpush 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-12-05 16:29+0100\n"
-"PO-Revision-Date: 2026-12-05 15:29+0000\n"
+"POT-Creation-Date: 2026-12-27 13:12-0500\n"
+"PO-Revision-Date: 2026-12-27 18:12+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Serbian\n"
 "Language: sr\n"
@@ -67,9 +67,15 @@ msgstr "Превише захтева за обавештења путем е-п
 
 #: ../../../app/controllers/api/v2/pushes_controller.rb:93
 #: ../../../app/controllers/pushes_controller.rb:293
-#: ../../../app/views/pages/api.html.erb:313
+#: ../../../app/views/pages/api.html.erb:315
 msgid "Recipient(s) are added to the queue to be sent."
 msgstr "Прималац(и) се додаје(ју) у ред за слање."
+
+#: ../../../app/controllers/application_controller.rb:21
+#: ../../../app/controllers/application_controller.rb:23
+#: ../../../test/integration/forgery_protection_test.rb:387
+msgid "Your session expired. Please try again."
+msgstr "Ваша сесија је истекла. Молимо покушајте поново."
 
 #: ../../../app/controllers/concerns/enforce_required_mfa.rb:19
 #: ../../../test/controllers/api/base_controller_test.rb:50
@@ -79,18 +85,20 @@ msgstr "Прималац(и) се додаје(ју) у ред за слање."
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "Потребна је двофакторска аутентификација. Подесите је да бисте наставили."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:13
-#: ../../../app/controllers/multipart_uploads_controller.rb:18
-msgid "Too many requests. Please try again in a minute."
-msgstr "Превише захтева. Молимо вас покушајте поново за минут."
-
-#: ../../../app/controllers/multipart_uploads_controller.rb:59
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:341
+#: ../../../app/controllers/concerns/pwpush/file_push_authorization.rb:12
+#: ../../../app/controllers/pushes_controller.rb:567
+#: ../../../app/models/push.rb:342
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:219
 msgid "File pushes are disabled."
 msgstr "Слање датотека је онемогућено."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../app/controllers/multipart_uploads_controller.rb:15
+#: ../../../app/controllers/multipart_uploads_controller.rb:20
+#: ../../../lib/pwpush/direct_uploads_protection.rb:29
+msgid "Too many requests. Please try again in a minute."
+msgstr "Превише захтева. Молимо вас покушајте поново за минут."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:62
 #: ../../../lib/pwpush/multipart/session.rb:85
 msgid "Multipart uploads are not available."
 msgstr "Вишеделно отпремање није доступно."
@@ -170,20 +178,26 @@ msgstr "Датотека није пронађена."
 msgid "The push dashboard is not available while logins are disabled."
 msgstr "Пусх контролна табла није доступна док су пријаве онемогућене."
 
-#: ../../../app/controllers/pushes_controller.rb:550
+#: ../../../app/controllers/pushes_controller.rb:554
+#: ../../../app/models/push.rb:344
 #: ../../../test/integration/disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:155
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:179
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:230
+#: ../../../test/models/file_push_test.rb:75
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "Слање датотека није доступно док су пријављивања онемогућена."
 
-#: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:345
+#: ../../../app/controllers/pushes_controller.rb:572
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "Слање URL адреса је онемогућено."
 
-#: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:349
+#: ../../../app/controllers/pushes_controller.rb:584
+#: ../../../app/models/push.rb:353
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -201,11 +215,11 @@ msgstr ""
 "Неважећи или недостајући код за покретање. Проверите логове апликације за код "
 "за покретање."
 
-#: ../../../app/controllers/users/sessions_controller.rb:62
+#: ../../../app/controllers/users/sessions_controller.rb:63
 msgid "Session expired. Please sign in again."
 msgstr "Сесија је истекла. Молимо вас да се поново пријавите."
 
-#: ../../../app/controllers/users/sessions_controller.rb:90
+#: ../../../app/controllers/users/sessions_controller.rb:91
 #: ../../../app/controllers/users/two_factor_controller.rb:25
 msgid "Incorrect verification code."
 msgstr "Нетачан верификациони код."
@@ -303,6 +317,14 @@ msgid ""
 msgstr ""
 "Za dodatnu sigurnost, možda ćete biti zatraženi da unesete lozinku (dostavljen"
 "u odvojeno) za pristup sadržaju."
+
+#: ../../../app/helpers/social_meta_helper.rb:33
+msgid ""
+"Share passwords and other sensitive information with a link that expires after"
+" a set number of views or days."
+msgstr ""
+"Делите лозинке и друге осетљиве информације помоћу линка који истиче након одр"
+"еђеног броја прегледа или дана."
 
 #: ../../../app/jobs/send_notify_by_email_job.rb:47
 msgid "No emails were sent successfully."
@@ -403,11 +425,11 @@ msgstr ""
 "Корисно оптерећење КР кода је превелико. Можете погурати само до %{count} бајт"
 "ова."
 
-#: ../../../app/models/push.rb:392
+#: ../../../app/models/push.rb:396
 msgid "are not available for expired pushes"
 msgstr "нису доступни за истекле поруке"
 
-#: ../../../app/models/push.rb:393
+#: ../../../app/models/push.rb:397
 msgid "is not available for expired pushes"
 msgstr "није доступно за истекле поруке"
 
@@ -2263,13 +2285,13 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:43
 #: ../../../app/views/pages/api.html.erb:124
-#: ../../../app/views/pages/api.html.erb:220
-#: ../../../app/views/pages/api.html.erb:229
-#: ../../../app/views/pages/api.html.erb:240
-#: ../../../app/views/pages/api.html.erb:250
-#: ../../../app/views/pages/api.html.erb:262
-#: ../../../app/views/pages/api.html.erb:274
-#: ../../../app/views/pages/api.html.erb:303
+#: ../../../app/views/pages/api.html.erb:222
+#: ../../../app/views/pages/api.html.erb:231
+#: ../../../app/views/pages/api.html.erb:242
+#: ../../../app/views/pages/api.html.erb:252
+#: ../../../app/views/pages/api.html.erb:264
+#: ../../../app/views/pages/api.html.erb:276
+#: ../../../app/views/pages/api.html.erb:305
 msgid "cURL example:"
 msgstr "Пример cURL-а:"
 
@@ -2341,20 +2363,20 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:102
 #: ../../../app/views/pages/api.html.erb:161
-#: ../../../app/views/pages/api.html.erb:291
+#: ../../../app/views/pages/api.html.erb:293
 msgid "Parameter"
 msgstr "Параметар"
 
 #: ../../../app/views/pages/api.html.erb:103
 #: ../../../app/views/pages/api.html.erb:162
-#: ../../../app/views/pages/api.html.erb:292
+#: ../../../app/views/pages/api.html.erb:294
 #: ../../../app/views/pushes/index.html.erb:33
 msgid "Type"
 msgstr "Tip"
 
 #: ../../../app/views/pages/api.html.erb:104
 #: ../../../app/views/pages/api.html.erb:164
-#: ../../../app/views/pages/api.html.erb:294
+#: ../../../app/views/pages/api.html.erb:296
 msgid "Description"
 msgstr "Опис"
 
@@ -2429,17 +2451,17 @@ msgid "Create a new push."
 msgstr "Направите нови притисак."
 
 #: ../../../app/views/pages/api.html.erb:156
-#: ../../../app/views/pages/api.html.erb:286
+#: ../../../app/views/pages/api.html.erb:288
 msgid "Body format:"
 msgstr "Формат тела:"
 
 #: ../../../app/views/pages/api.html.erb:163
-#: ../../../app/views/pages/api.html.erb:293
+#: ../../../app/views/pages/api.html.erb:295
 msgid "Required"
 msgstr "Обавезно"
 
 #: ../../../app/views/pages/api.html.erb:168
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 #: ../../../app/views/pushes/audit.html.erb:53
 #: ../../../app/views/pushes/audit.html.erb:66
 #: ../../../app/views/pushes/audit.html.erb:80
@@ -2462,7 +2484,7 @@ msgstr "Тајни текстуални садржај за текстуалне
 #: ../../../app/views/pages/api.html.erb:177
 #: ../../../app/views/pages/api.html.erb:178
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 #: ../../../app/views/pushes/audit.html.erb:55
 #: ../../../app/views/pushes/audit.html.erb:68
 #: ../../../app/views/pushes/audit.html.erb:78
@@ -2534,8 +2556,8 @@ msgstr ""
 "литета у"
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
+#: ../../../app/views/pages/api.html.erb:301
+#: ../../../app/views/pages/api.html.erb:328
 msgid "Supported Locales"
 msgstr "Подржани локалитети"
 
@@ -2568,17 +2590,35 @@ msgstr ""
 "оже истећи када се достигну ограничења."
 
 #: ../../../app/views/pages/api.html.erb:219
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+msgid ""
+"Views made with the push creator's own token (owner_view) or an admin's token "
+"(admin_view) are recorded in the audit log, do not decrement views_remaining, "
+"and do not expire the push."
+msgstr ""
+"Прегледи направљени помоћу сопственог токена креатора push-а (owner_view) или "
+"администраторског токена (admin_view) се бележе у дневнику ревизије, не смањуј"
+"у views_remaining и не истичу push."
+
+#: ../../../app/views/pages/api.html.erb:220
+msgid ""
+"When testing view counting or expiration, omit authentication headers, or use "
+"a different user's token."
+msgstr ""
+"Приликом тестирања бројања прегледа или истека, изоставите заглавља за аутенти"
+"фикацију или користите токен другог корисника."
+
+#: ../../../app/views/pages/api.html.erb:221
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Query parameters:"
 msgstr "Параметри упита:"
 
-#: ../../../app/views/pages/api.html.erb:219
+#: ../../../app/views/pages/api.html.erb:221
 msgid "optional, required when the push is passphrase-protected"
 msgstr "опционо, обавезно када је слање заштићено лозинком"
 
-#: ../../../app/views/pages/api.html.erb:228
+#: ../../../app/views/pages/api.html.erb:230
 msgid ""
 "Returns the fully-qualified secret URL for a push without retrieving its paylo"
 "ad."
@@ -2586,7 +2626,7 @@ msgstr ""
 "Враћа потпуно квалификовани тајни URL за слање без преузимања његовог корисног"
 " терета."
 
-#: ../../../app/views/pages/api.html.erb:237
+#: ../../../app/views/pages/api.html.erb:239
 msgid ""
 "Return audit log entries for a push. Authentication and ownership are required"
 "."
@@ -2594,23 +2634,23 @@ msgstr ""
 "Врати уносе у евиденцију ревизије за слање. Потребна је аутентификација и влас"
 "ништво."
 
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "опционо, цео број, подразумевано 1, важећи опсег од 1 до 200"
 
-#: ../../../app/views/pages/api.html.erb:238
+#: ../../../app/views/pages/api.html.erb:240
 msgid "Returns up to 50 entries per page."
 msgstr "Враћа до 50 уноса по страници."
 
-#: ../../../app/views/pages/api.html.erb:239
-#: ../../../app/views/pages/api.html.erb:261
-#: ../../../app/views/pages/api.html.erb:273
+#: ../../../app/views/pages/api.html.erb:241
+#: ../../../app/views/pages/api.html.erb:263
+#: ../../../app/views/pages/api.html.erb:275
 msgid "Pagination response headers:"
 msgstr "Заглавља одговора на пагинацију:"
 
-#: ../../../app/views/pages/api.html.erb:249
+#: ../../../app/views/pages/api.html.erb:251
 msgid ""
 "Expire a push immediately. Allowed for owners (when authenticated) or for reci"
 "pients when the push was created with deletable_by_viewer enabled."
@@ -2618,26 +2658,26 @@ msgstr ""
 "Истече порука одмах. Дозвољено за власнике (када је аутентификовано) или за пр"
 "имаоце када је порука креирана са омогућеном функцијом deletable_by_viewer."
 
-#: ../../../app/views/pages/api.html.erb:259
+#: ../../../app/views/pages/api.html.erb:261
 msgid "List active pushes for the authenticated user."
 msgstr "Прикажи активне поруке за аутентификованог корисника."
 
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Returns up to 50 pushes per page."
 msgstr "Враћа до 50 гурања по страници."
 
-#: ../../../app/views/pages/api.html.erb:271
+#: ../../../app/views/pages/api.html.erb:273
 msgid "List expired pushes for the authenticated user."
 msgstr "Прикажи истекле захтеве за аутентификованог корисника."
 
-#: ../../../app/views/pages/api.html.erb:283
+#: ../../../app/views/pages/api.html.erb:285
 msgid "Send an email to notify the push creation to the specified recipients."
 msgstr ""
 "Пошаљите имејл са обавештењем о креирању прослеђене поруке наведеним примаоцим"
 "а."
 
-#: ../../../app/views/pages/api.html.erb:284
+#: ../../../app/views/pages/api.html.erb:286
 msgid ""
 "Authentication and ownership are required. Only the push owner may send email "
 "notifications."
@@ -2645,7 +2685,7 @@ msgstr ""
 "Потребна је аутентификација и власништво. Само власник push поруке може да шаљ"
 "е обавештења е-поштом."
 
-#: ../../../app/views/pages/api.html.erb:285
+#: ../../../app/views/pages/api.html.erb:287
 msgid ""
 "This endpoint is only available when email auto-dispatch is enabled and SMTP i"
 "s configured. When disabled, the route is not registered and requests return 4"
@@ -2655,29 +2695,29 @@ msgstr ""
 "и конфигурисан је SMTP. Када је онемогућено, рута није регистрована и захтеви "
 "враћају грешку 404 Није пронађено."
 
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 msgid "Comma-separated list of email addresses. Maximum 5 emails."
 msgstr "Листа имејл адреса одвојених зарезима. Максимално 5 имејл адреса."
 
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 msgid "Locale for the email notification. See the list of available locales in the"
 msgstr "Локалитет за обавештења е-поштом. Погледајте листу доступних локалитета у"
 
-#: ../../../app/views/pages/api.html.erb:311
+#: ../../../app/views/pages/api.html.erb:313
 msgid "Success response (201):"
 msgstr "Одговор о успеху (201):"
 
-#: ../../../app/views/pages/api.html.erb:315
+#: ../../../app/views/pages/api.html.erb:317
 msgid "Validation error response (422):"
 msgstr "Одговор на грешку валидације (422):"
 
-#: ../../../app/views/pages/api.html.erb:316
+#: ../../../app/views/pages/api.html.erb:318
 msgid "Field-level errors are returned as a JSON object keyed by parameter name:"
 msgstr ""
 "Грешке на нивоу поља се враћају као JSON објекат са кључем по називу параметра"
 ":"
 
-#: ../../../app/views/pages/api.html.erb:327
+#: ../../../app/views/pages/api.html.erb:329
 msgid ""
 "The following locales are supported for API requests that accept a locale para"
 "meter:"
@@ -2685,40 +2725,40 @@ msgstr ""
 "Следећи локалитети су подржани за API захтеве који прихватају параметар локали"
 "тета:"
 
-#: ../../../app/views/pages/api.html.erb:332
+#: ../../../app/views/pages/api.html.erb:334
 msgid "Locale Code"
 msgstr "Локални код"
 
-#: ../../../app/views/pages/api.html.erb:333
+#: ../../../app/views/pages/api.html.erb:335
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:38
 msgid "Language"
 msgstr "Језик"
 
-#: ../../../app/views/pages/api.html.erb:351
+#: ../../../app/views/pages/api.html.erb:353
 msgid "HTTP Status Codes"
 msgstr "HTTP статусни кодови"
 
-#: ../../../app/views/pages/api.html.erb:353
+#: ../../../app/views/pages/api.html.erb:355
 msgid "Successful request"
 msgstr "Успешан захтев"
 
-#: ../../../app/views/pages/api.html.erb:354
+#: ../../../app/views/pages/api.html.erb:356
 msgid "Push created or email notification queued"
 msgstr "Пуш обавештење је креирано или је имејл обавештење стављено у ред чекања"
 
-#: ../../../app/views/pages/api.html.erb:355
+#: ../../../app/views/pages/api.html.erb:357
 msgid "Invalid request parameters"
 msgstr "Неважећи параметри захтева"
 
-#: ../../../app/views/pages/api.html.erb:356
+#: ../../../app/views/pages/api.html.erb:358
 msgid "Authentication required or invalid token"
 msgstr "Потребна је аутентификација или је токен неважећи"
 
-#: ../../../app/views/pages/api.html.erb:357
+#: ../../../app/views/pages/api.html.erb:359
 msgid "Forbidden for current user"
 msgstr "Забрањено за тренутног корисника"
 
-#: ../../../app/views/pages/api.html.erb:358
+#: ../../../app/views/pages/api.html.erb:360
 msgid ""
 "Resource not found (includes unavailable notify_emails route when email auto-d"
 "ispatch is disabled)"
@@ -2726,15 +2766,15 @@ msgstr ""
 "Ресурс није пронађен (укључује недоступну руту notify_emails када је аутоматск"
 "о слање имејлова онемогућено)"
 
-#: ../../../app/views/pages/api.html.erb:359
+#: ../../../app/views/pages/api.html.erb:361
 msgid "Validation error"
 msgstr "Грешка при валидацији"
 
-#: ../../../app/views/pages/api.html.erb:360
+#: ../../../app/views/pages/api.html.erb:362
 msgid "Too many requests (notify_emails or generate)"
 msgstr "Превише захтева (notify_emails или generisanje)"
 
-#: ../../../app/views/pages/api.html.erb:366
+#: ../../../app/views/pages/api.html.erb:368
 msgid "For legacy API v1 documentation, see"
 msgstr "За документацију о старијем API-ју v1, погледајте"
 
@@ -3289,13 +3329,13 @@ msgid "The push expires after this number of views."
 msgstr "Гурање истиче након овог броја прегледа."
 
 #: ../../../app/views/pushes/audit.html.erb:43
-#: ../../../test/helpers/pushes_helper_test.rb:222
-#: ../../../test/helpers/pushes_helper_test.rb:223
-#: ../../../test/helpers/pushes_helper_test.rb:224
 #: ../../../test/helpers/pushes_helper_test.rb:226
 #: ../../../test/helpers/pushes_helper_test.rb:227
 #: ../../../test/helpers/pushes_helper_test.rb:228
-#: ../../../test/helpers/pushes_helper_test.rb:229
+#: ../../../test/helpers/pushes_helper_test.rb:230
+#: ../../../test/helpers/pushes_helper_test.rb:231
+#: ../../../test/helpers/pushes_helper_test.rb:232
+#: ../../../test/helpers/pushes_helper_test.rb:233
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "Дан"

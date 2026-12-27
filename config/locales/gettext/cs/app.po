@@ -1,14 +1,14 @@
-# Czech translations for pwpush-oss package.
-# Copyright (C) 2026 pwpush-oss
-# This file is distributed under the same license as the pwpush-oss package.
+# Czech translations for pwpush package.
+# Copyright (C) 2026 pwpush
+# This file is distributed under the same license as the pwpush package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush-oss 1.0\n"
+"Project-Id-Version: pwpush 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-12-05 16:29+0100\n"
-"PO-Revision-Date: 2026-12-05 15:29+0000\n"
+"POT-Creation-Date: 2026-12-27 13:12-0500\n"
+"PO-Revision-Date: 2026-12-27 18:12+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Czech\n"
 "Language: cs\n"
@@ -68,9 +68,15 @@ msgstr "Příliš mnoho žádostí o e-mailová oznámení. Zkuste to prosím zn
 
 #: ../../../app/controllers/api/v2/pushes_controller.rb:93
 #: ../../../app/controllers/pushes_controller.rb:293
-#: ../../../app/views/pages/api.html.erb:313
+#: ../../../app/views/pages/api.html.erb:315
 msgid "Recipient(s) are added to the queue to be sent."
 msgstr "Příjemce(é) jsou přidáni do fronty k odeslání."
+
+#: ../../../app/controllers/application_controller.rb:21
+#: ../../../app/controllers/application_controller.rb:23
+#: ../../../test/integration/forgery_protection_test.rb:387
+msgid "Your session expired. Please try again."
+msgstr "Vaše relace vypršela. Zkuste to prosím znovu."
 
 #: ../../../app/controllers/concerns/enforce_required_mfa.rb:19
 #: ../../../test/controllers/api/base_controller_test.rb:50
@@ -80,18 +86,20 @@ msgstr "Příjemce(é) jsou přidáni do fronty k odeslání."
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "Je vyžadováno dvoufaktorové ověřování. Pro pokračování jej prosím nastavte."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:13
-#: ../../../app/controllers/multipart_uploads_controller.rb:18
-msgid "Too many requests. Please try again in a minute."
-msgstr "Příliš mnoho požadavků. Zkuste to prosím znovu za minutu."
-
-#: ../../../app/controllers/multipart_uploads_controller.rb:59
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:341
+#: ../../../app/controllers/concerns/pwpush/file_push_authorization.rb:12
+#: ../../../app/controllers/pushes_controller.rb:567
+#: ../../../app/models/push.rb:342
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:219
 msgid "File pushes are disabled."
 msgstr "Odesílání souborů je zakázáno."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../app/controllers/multipart_uploads_controller.rb:15
+#: ../../../app/controllers/multipart_uploads_controller.rb:20
+#: ../../../lib/pwpush/direct_uploads_protection.rb:29
+msgid "Too many requests. Please try again in a minute."
+msgstr "Příliš mnoho požadavků. Zkuste to prosím znovu za minutu."
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:62
 #: ../../../lib/pwpush/multipart/session.rb:85
 msgid "Multipart uploads are not available."
 msgstr "Vícedílné nahrávání není k dispozici."
@@ -171,20 +179,26 @@ msgstr "Soubor nebyl nalezen."
 msgid "The push dashboard is not available while logins are disabled."
 msgstr "Panel push requestů není k dispozici, pokud jsou přihlášení zakázána."
 
-#: ../../../app/controllers/pushes_controller.rb:550
+#: ../../../app/controllers/pushes_controller.rb:554
+#: ../../../app/models/push.rb:344
 #: ../../../test/integration/disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:155
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:179
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:230
+#: ../../../test/models/file_push_test.rb:75
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "Odesílání souborů není k dispozici, pokud je přihlášení zakázáno."
 
-#: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:345
+#: ../../../app/controllers/pushes_controller.rb:572
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "Odesílání URL adres je zakázáno."
 
-#: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:349
+#: ../../../app/controllers/pushes_controller.rb:584
+#: ../../../app/models/push.rb:353
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -202,11 +216,11 @@ msgstr ""
 "Neplatný nebo chybějící spouštěcí kód. Zkontrolujte prosím spouštěcí kód v pro"
 "tokolech aplikace."
 
-#: ../../../app/controllers/users/sessions_controller.rb:62
+#: ../../../app/controllers/users/sessions_controller.rb:63
 msgid "Session expired. Please sign in again."
 msgstr "Relace vypršela. Přihlaste se prosím znovu."
 
-#: ../../../app/controllers/users/sessions_controller.rb:90
+#: ../../../app/controllers/users/sessions_controller.rb:91
 #: ../../../app/controllers/users/two_factor_controller.rb:25
 msgid "Incorrect verification code."
 msgstr "Nesprávný ověřovací kód."
@@ -302,6 +316,14 @@ msgid ""
 msgstr ""
 "Pro zvýšenou bezpečnost můžete být vyzváni k zadání hesla (poskytnutého samost"
 "atně) pro přístup k obsahu."
+
+#: ../../../app/helpers/social_meta_helper.rb:33
+msgid ""
+"Share passwords and other sensitive information with a link that expires after"
+" a set number of views or days."
+msgstr ""
+"Sdílejte hesla a další citlivé informace pomocí odkazu, jehož platnost vyprší "
+"po stanoveném počtu zobrazení nebo dnů."
 
 #: ../../../app/jobs/send_notify_by_email_job.rb:47
 msgid "No emails were sent successfully."
@@ -400,11 +422,11 @@ msgstr "musí být platná HTTP nebo HTTPS URL."
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr "Obsah QR kódu je příliš velký. Můžete vložit maximálně %{count} bajtů."
 
-#: ../../../app/models/push.rb:392
+#: ../../../app/models/push.rb:396
 msgid "are not available for expired pushes"
 msgstr "nejsou k dispozici pro expirované pushy"
 
-#: ../../../app/models/push.rb:393
+#: ../../../app/models/push.rb:397
 msgid "is not available for expired pushes"
 msgstr "není k dispozici pro expirované pushy"
 
@@ -2271,13 +2293,13 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:43
 #: ../../../app/views/pages/api.html.erb:124
-#: ../../../app/views/pages/api.html.erb:220
-#: ../../../app/views/pages/api.html.erb:229
-#: ../../../app/views/pages/api.html.erb:240
-#: ../../../app/views/pages/api.html.erb:250
-#: ../../../app/views/pages/api.html.erb:262
-#: ../../../app/views/pages/api.html.erb:274
-#: ../../../app/views/pages/api.html.erb:303
+#: ../../../app/views/pages/api.html.erb:222
+#: ../../../app/views/pages/api.html.erb:231
+#: ../../../app/views/pages/api.html.erb:242
+#: ../../../app/views/pages/api.html.erb:252
+#: ../../../app/views/pages/api.html.erb:264
+#: ../../../app/views/pages/api.html.erb:276
+#: ../../../app/views/pages/api.html.erb:305
 msgid "cURL example:"
 msgstr "Příklad cURL:"
 
@@ -2349,20 +2371,20 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:102
 #: ../../../app/views/pages/api.html.erb:161
-#: ../../../app/views/pages/api.html.erb:291
+#: ../../../app/views/pages/api.html.erb:293
 msgid "Parameter"
 msgstr "Parametr"
 
 #: ../../../app/views/pages/api.html.erb:103
 #: ../../../app/views/pages/api.html.erb:162
-#: ../../../app/views/pages/api.html.erb:292
+#: ../../../app/views/pages/api.html.erb:294
 #: ../../../app/views/pushes/index.html.erb:33
 msgid "Type"
 msgstr "Typ"
 
 #: ../../../app/views/pages/api.html.erb:104
 #: ../../../app/views/pages/api.html.erb:164
-#: ../../../app/views/pages/api.html.erb:294
+#: ../../../app/views/pages/api.html.erb:296
 msgid "Description"
 msgstr "Popis"
 
@@ -2436,17 +2458,17 @@ msgid "Create a new push."
 msgstr "Vytvořte novou nabídku."
 
 #: ../../../app/views/pages/api.html.erb:156
-#: ../../../app/views/pages/api.html.erb:286
+#: ../../../app/views/pages/api.html.erb:288
 msgid "Body format:"
 msgstr "Formát těla:"
 
 #: ../../../app/views/pages/api.html.erb:163
-#: ../../../app/views/pages/api.html.erb:293
+#: ../../../app/views/pages/api.html.erb:295
 msgid "Required"
 msgstr "Požadovaný"
 
 #: ../../../app/views/pages/api.html.erb:168
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 #: ../../../app/views/pushes/audit.html.erb:53
 #: ../../../app/views/pushes/audit.html.erb:66
 #: ../../../app/views/pushes/audit.html.erb:80
@@ -2469,7 +2491,7 @@ msgstr "Tajný textový datový obsah pro textové zprávy, URL adresy nebo QR k
 #: ../../../app/views/pages/api.html.erb:177
 #: ../../../app/views/pages/api.html.erb:178
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 #: ../../../app/views/pushes/audit.html.erb:55
 #: ../../../app/views/pushes/audit.html.erb:68
 #: ../../../app/views/pushes/audit.html.erb:78
@@ -2541,8 +2563,8 @@ msgstr ""
 "eznam dostupných jazykových nastavení naleznete v"
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
+#: ../../../app/views/pages/api.html.erb:301
+#: ../../../app/views/pages/api.html.erb:328
 msgid "Supported Locales"
 msgstr "Podporované lokality"
 
@@ -2575,17 +2597,35 @@ msgstr ""
 "ost push může vypršet, když jsou dosaženy limity."
 
 #: ../../../app/views/pages/api.html.erb:219
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+msgid ""
+"Views made with the push creator's own token (owner_view) or an admin's token "
+"(admin_view) are recorded in the audit log, do not decrement views_remaining, "
+"and do not expire the push."
+msgstr ""
+"Zobrazení vytvořená pomocí vlastního tokenu tvůrce push e-mailů (owner_view) n"
+"ebo tokenu administrátora (admin_view) se zaznamenávají do protokolu auditu, n"
+"esnižují hodnotu views_remaining a push e-maily nevyprší."
+
+#: ../../../app/views/pages/api.html.erb:220
+msgid ""
+"When testing view counting or expiration, omit authentication headers, or use "
+"a different user's token."
+msgstr ""
+"Při testování počítání zobrazení nebo vypršení platnosti vynechejte ověřovací "
+"hlavičky nebo použijte token jiného uživatele."
+
+#: ../../../app/views/pages/api.html.erb:221
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Query parameters:"
 msgstr "Parametry dotazu:"
 
-#: ../../../app/views/pages/api.html.erb:219
+#: ../../../app/views/pages/api.html.erb:221
 msgid "optional, required when the push is passphrase-protected"
 msgstr "volitelné, povinné, pokud je odeslání chráněno heslem"
 
-#: ../../../app/views/pages/api.html.erb:228
+#: ../../../app/views/pages/api.html.erb:230
 msgid ""
 "Returns the fully-qualified secret URL for a push without retrieving its paylo"
 "ad."
@@ -2593,7 +2633,7 @@ msgstr ""
 "Vrátí plně kvalifikovanou tajnou URL pro odeslání bez načtení její datové část"
 "i."
 
-#: ../../../app/views/pages/api.html.erb:237
+#: ../../../app/views/pages/api.html.erb:239
 msgid ""
 "Return audit log entries for a push. Authentication and ownership are required"
 "."
@@ -2601,23 +2641,23 @@ msgstr ""
 "Vrátit položky protokolu auditu pro odeslání. Je vyžadováno ověření a vlastnic"
 "tví."
 
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "volitelné, celé číslo, výchozí 1, platný rozsah 1 až 200"
 
-#: ../../../app/views/pages/api.html.erb:238
+#: ../../../app/views/pages/api.html.erb:240
 msgid "Returns up to 50 entries per page."
 msgstr "Vrátí až 50 záznamů na stránku."
 
-#: ../../../app/views/pages/api.html.erb:239
-#: ../../../app/views/pages/api.html.erb:261
-#: ../../../app/views/pages/api.html.erb:273
+#: ../../../app/views/pages/api.html.erb:241
+#: ../../../app/views/pages/api.html.erb:263
+#: ../../../app/views/pages/api.html.erb:275
 msgid "Pagination response headers:"
 msgstr "Záhlaví odpovědi na stránkování:"
 
-#: ../../../app/views/pages/api.html.erb:249
+#: ../../../app/views/pages/api.html.erb:251
 msgid ""
 "Expire a push immediately. Allowed for owners (when authenticated) or for reci"
 "pients when the push was created with deletable_by_viewer enabled."
@@ -2626,24 +2666,24 @@ msgstr ""
 " pro příjemce, pokud byla push zpráva vytvořena s povolenou volbou deletable_b"
 "y_viewer."
 
-#: ../../../app/views/pages/api.html.erb:259
+#: ../../../app/views/pages/api.html.erb:261
 msgid "List active pushes for the authenticated user."
 msgstr "Vypsat aktivní nabízené služby pro ověřeného uživatele."
 
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Returns up to 50 pushes per page."
 msgstr "Vrací až 50 odeslání na stránku."
 
-#: ../../../app/views/pages/api.html.erb:271
+#: ../../../app/views/pages/api.html.erb:273
 msgid "List expired pushes for the authenticated user."
 msgstr "Vypsat vypršené push platnosti pro ověřeného uživatele."
 
-#: ../../../app/views/pages/api.html.erb:283
+#: ../../../app/views/pages/api.html.erb:285
 msgid "Send an email to notify the push creation to the specified recipients."
 msgstr "Odeslat e-mail s oznámením o vytvoření push oznámení zadaným příjemcům."
 
-#: ../../../app/views/pages/api.html.erb:284
+#: ../../../app/views/pages/api.html.erb:286
 msgid ""
 "Authentication and ownership are required. Only the push owner may send email "
 "notifications."
@@ -2651,7 +2691,7 @@ msgstr ""
 "Je vyžadováno ověření a vlastnictví. Pouze vlastník push oznámení může odesíla"
 "t e-mailová oznámení."
 
-#: ../../../app/views/pages/api.html.erb:285
+#: ../../../app/views/pages/api.html.erb:287
 msgid ""
 "This endpoint is only available when email auto-dispatch is enabled and SMTP i"
 "s configured. When disabled, the route is not registered and requests return 4"
@@ -2661,29 +2701,29 @@ msgstr ""
 "sílání e-mailů a je nakonfigurován protokol SMTP. Pokud je zakázán, trasa není"
 " registrována a požadavky vracejí chybu 404 Nenalezeno."
 
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 msgid "Comma-separated list of email addresses. Maximum 5 emails."
 msgstr "Seznam e-mailových adres oddělených čárkami. Maximálně 5 e-mailových adres."
 
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 msgid "Locale for the email notification. See the list of available locales in the"
 msgstr "Lokalita pro e-mailové oznámení. Seznam dostupných lokalit naleznete v"
 
-#: ../../../app/views/pages/api.html.erb:311
+#: ../../../app/views/pages/api.html.erb:313
 msgid "Success response (201):"
 msgstr "Úspěšná odpověď (201):"
 
-#: ../../../app/views/pages/api.html.erb:315
+#: ../../../app/views/pages/api.html.erb:317
 msgid "Validation error response (422):"
 msgstr "Odpověď na chybu ověření (422):"
 
-#: ../../../app/views/pages/api.html.erb:316
+#: ../../../app/views/pages/api.html.erb:318
 msgid "Field-level errors are returned as a JSON object keyed by parameter name:"
 msgstr ""
 "Chyby na úrovni polí jsou vráceny jako objekt JSON s klíčem podle názvu parame"
 "tru:"
 
-#: ../../../app/views/pages/api.html.erb:327
+#: ../../../app/views/pages/api.html.erb:329
 msgid ""
 "The following locales are supported for API requests that accept a locale para"
 "meter:"
@@ -2691,40 +2731,40 @@ msgstr ""
 "Pro požadavky API, které přijímají parametr locale, jsou podporovány následují"
 "cí lokalizace:"
 
-#: ../../../app/views/pages/api.html.erb:332
+#: ../../../app/views/pages/api.html.erb:334
 msgid "Locale Code"
 msgstr "Kód lokality"
 
-#: ../../../app/views/pages/api.html.erb:333
+#: ../../../app/views/pages/api.html.erb:335
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:38
 msgid "Language"
 msgstr "Jazyk"
 
-#: ../../../app/views/pages/api.html.erb:351
+#: ../../../app/views/pages/api.html.erb:353
 msgid "HTTP Status Codes"
 msgstr "Stavové kódy HTTP"
 
-#: ../../../app/views/pages/api.html.erb:353
+#: ../../../app/views/pages/api.html.erb:355
 msgid "Successful request"
 msgstr "Úspěšná žádost"
 
-#: ../../../app/views/pages/api.html.erb:354
+#: ../../../app/views/pages/api.html.erb:356
 msgid "Push created or email notification queued"
 msgstr "Push oznámení vytvořeno nebo e-mailové oznámení zařazeno do fronty"
 
-#: ../../../app/views/pages/api.html.erb:355
+#: ../../../app/views/pages/api.html.erb:357
 msgid "Invalid request parameters"
 msgstr "Neplatné parametry požadavku"
 
-#: ../../../app/views/pages/api.html.erb:356
+#: ../../../app/views/pages/api.html.erb:358
 msgid "Authentication required or invalid token"
 msgstr "Vyžadováno ověření nebo neplatný token"
 
-#: ../../../app/views/pages/api.html.erb:357
+#: ../../../app/views/pages/api.html.erb:359
 msgid "Forbidden for current user"
 msgstr "Zakázáno pro aktuálního uživatele"
 
-#: ../../../app/views/pages/api.html.erb:358
+#: ../../../app/views/pages/api.html.erb:360
 msgid ""
 "Resource not found (includes unavailable notify_emails route when email auto-d"
 "ispatch is disabled)"
@@ -2732,15 +2772,15 @@ msgstr ""
 "Zdroj nenalezen (zahrnuje nedostupnou trasu notify_emails, pokud je automatick"
 "é odesílání e-mailů zakázáno)"
 
-#: ../../../app/views/pages/api.html.erb:359
+#: ../../../app/views/pages/api.html.erb:361
 msgid "Validation error"
 msgstr "Chyba ověření"
 
-#: ../../../app/views/pages/api.html.erb:360
+#: ../../../app/views/pages/api.html.erb:362
 msgid "Too many requests (notify_emails or generate)"
 msgstr "Příliš mnoho požadavků (notify_emails nebo generovat)"
 
-#: ../../../app/views/pages/api.html.erb:366
+#: ../../../app/views/pages/api.html.erb:368
 msgid "For legacy API v1 documentation, see"
 msgstr "Dokumentaci k staršímu API v1 naleznete"
 
@@ -3300,13 +3340,13 @@ msgid "The push expires after this number of views."
 msgstr "Po tomto počtu zobrazení vyprší platnost push."
 
 #: ../../../app/views/pushes/audit.html.erb:43
-#: ../../../test/helpers/pushes_helper_test.rb:222
-#: ../../../test/helpers/pushes_helper_test.rb:223
-#: ../../../test/helpers/pushes_helper_test.rb:224
 #: ../../../test/helpers/pushes_helper_test.rb:226
 #: ../../../test/helpers/pushes_helper_test.rb:227
 #: ../../../test/helpers/pushes_helper_test.rb:228
-#: ../../../test/helpers/pushes_helper_test.rb:229
+#: ../../../test/helpers/pushes_helper_test.rb:230
+#: ../../../test/helpers/pushes_helper_test.rb:231
+#: ../../../test/helpers/pushes_helper_test.rb:232
+#: ../../../test/helpers/pushes_helper_test.rb:233
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "Den"

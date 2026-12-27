@@ -1,14 +1,14 @@
-# Hindi translations for pwpush-oss package.
-# Copyright (C) 2026 pwpush-oss
-# This file is distributed under the same license as the pwpush-oss package.
+# Hindi translations for pwpush package.
+# Copyright (C) 2026 pwpush
+# This file is distributed under the same license as the pwpush package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pwpush-oss 1.0\n"
+"Project-Id-Version: pwpush 1.0\n"
 "Report-Msgid-Bugs-To: contact@translation.io\n"
-"POT-Creation-Date: 2026-12-05 16:29+0100\n"
-"PO-Revision-Date: 2026-12-05 15:29+0000\n"
+"POT-Creation-Date: 2026-12-27 13:12-0500\n"
+"PO-Revision-Date: 2026-12-27 18:12+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Hindi\n"
 "Language: hi\n"
@@ -70,9 +70,15 @@ msgstr ""
 
 #: ../../../app/controllers/api/v2/pushes_controller.rb:93
 #: ../../../app/controllers/pushes_controller.rb:293
-#: ../../../app/views/pages/api.html.erb:313
+#: ../../../app/views/pages/api.html.erb:315
 msgid "Recipient(s) are added to the queue to be sent."
 msgstr "प्राप्तकर्ता(ओं) को भेजने के लिए कतार में जोड़ दिया जाता है।"
+
+#: ../../../app/controllers/application_controller.rb:21
+#: ../../../app/controllers/application_controller.rb:23
+#: ../../../test/integration/forgery_protection_test.rb:387
+msgid "Your session expired. Please try again."
+msgstr "आपका सत्र समाप्त हो गया है। कृपया पुनः प्रयास करें।"
 
 #: ../../../app/controllers/concerns/enforce_required_mfa.rb:19
 #: ../../../test/controllers/api/base_controller_test.rb:50
@@ -82,18 +88,20 @@ msgstr "प्राप्तकर्ता(ओं) को भेजने क�
 msgid "Two-factor authentication is required. Please set it up to continue."
 msgstr "दो-कारक प्रमाणीकरण आवश्यक है। कृपया जारी रखने के लिए इसे सेट अप करें।"
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:13
-#: ../../../app/controllers/multipart_uploads_controller.rb:18
-msgid "Too many requests. Please try again in a minute."
-msgstr "बहुत सारे अनुरोध आ गए हैं। कृपया एक मिनट बाद पुनः प्रयास करें।"
-
-#: ../../../app/controllers/multipart_uploads_controller.rb:59
-#: ../../../app/controllers/pushes_controller.rb:558
-#: ../../../app/models/push.rb:341
+#: ../../../app/controllers/concerns/pwpush/file_push_authorization.rb:12
+#: ../../../app/controllers/pushes_controller.rb:567
+#: ../../../app/models/push.rb:342
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:219
 msgid "File pushes are disabled."
 msgstr "फ़ाइल पुश अक्षम हैं."
 
-#: ../../../app/controllers/multipart_uploads_controller.rb:69
+#: ../../../app/controllers/multipart_uploads_controller.rb:15
+#: ../../../app/controllers/multipart_uploads_controller.rb:20
+#: ../../../lib/pwpush/direct_uploads_protection.rb:29
+msgid "Too many requests. Please try again in a minute."
+msgstr "बहुत सारे अनुरोध आ गए हैं। कृपया एक मिनट बाद पुनः प्रयास करें।"
+
+#: ../../../app/controllers/multipart_uploads_controller.rb:62
 #: ../../../lib/pwpush/multipart/session.rb:85
 msgid "Multipart uploads are not available."
 msgstr "मल्टीपार्ट अपलोड उपलब्ध नहीं हैं।"
@@ -175,20 +183,26 @@ msgstr "फ़ाइल प्राप्त नहीं हुई।"
 msgid "The push dashboard is not available while logins are disabled."
 msgstr "लॉगिन अक्षम होने पर पुश डैशबोर्ड उपलब्ध नहीं होता है।"
 
-#: ../../../app/controllers/pushes_controller.rb:550
+#: ../../../app/controllers/pushes_controller.rb:554
+#: ../../../app/models/push.rb:344
 #: ../../../test/integration/disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:135
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:155
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:179
+#: ../../../test/integration/file_push/file_push_disable_logins_test.rb:230
+#: ../../../test/models/file_push_test.rb:75
 msgid "File pushes are unavailable while logins are disabled."
 msgstr "लॉगिन अक्षम होने पर फाइल पुश करना अनुपलब्ध है।"
 
-#: ../../../app/controllers/pushes_controller.rb:563
-#: ../../../app/models/push.rb:345
+#: ../../../app/controllers/pushes_controller.rb:572
+#: ../../../app/models/push.rb:349
 #: ../../../test/controllers/urls_controller_test.rb:110
 #: ../../../test/controllers/urls_controller_test.rb:127
 msgid "URL pushes are disabled."
 msgstr "यूआरएल पुश अक्षम हैं."
 
-#: ../../../app/controllers/pushes_controller.rb:575
-#: ../../../app/models/push.rb:349
+#: ../../../app/controllers/pushes_controller.rb:584
+#: ../../../app/models/push.rb:353
 #: ../../../test/controllers/qr_push_controller_test.rb:128
 #: ../../../test/controllers/qr_push_controller_test.rb:144
 msgid "QR code pushes are disabled."
@@ -206,11 +220,11 @@ msgstr ""
 "बूट कोड अमान्य है या अनुपलब्ध है। कृपया बूट कोड के लिए एप्लिकेशन लॉग की जांच क"
 "रें।"
 
-#: ../../../app/controllers/users/sessions_controller.rb:62
+#: ../../../app/controllers/users/sessions_controller.rb:63
 msgid "Session expired. Please sign in again."
 msgstr "सत्र समाप्त हो गया है। कृपया दोबारा लॉग इन करें।"
 
-#: ../../../app/controllers/users/sessions_controller.rb:90
+#: ../../../app/controllers/users/sessions_controller.rb:91
 #: ../../../app/controllers/users/two_factor_controller.rb:25
 msgid "Incorrect verification code."
 msgstr "गलत सत्यापन कोड।"
@@ -306,6 +320,14 @@ msgid ""
 msgstr ""
 "अतिरिक्त सुरक्षा के लिए, आपको सामग्री तक पहुँचने के लिए एक पासफ़्रेज़ (अलग से "
 "प्रदान किया गया) दर्ज करने के लिए कहा जा सकता है।"
+
+#: ../../../app/helpers/social_meta_helper.rb:33
+msgid ""
+"Share passwords and other sensitive information with a link that expires after"
+" a set number of views or days."
+msgstr ""
+"पासवर्ड और अन्य संवेदनशील जानकारी को ऐसे लिंक के माध्यम से साझा करें जो निश्चि"
+"त संख्या में देखे जाने या दिनों के बाद समाप्त हो जाता है।"
 
 #: ../../../app/jobs/send_notify_by_email_job.rb:47
 msgid "No emails were sent successfully."
@@ -404,11 +426,11 @@ msgstr "एक मान्य HTTP या HTTPS URL होना चाहि�
 msgid "The QR code payload is too large.  You can only push up to %{count} bytes."
 msgstr "QR कोड पेलोड बहुत बड़ा है। आप केवल %{count} बाइट्स तक ही पुश कर सकते हैं।"
 
-#: ../../../app/models/push.rb:392
+#: ../../../app/models/push.rb:396
 msgid "are not available for expired pushes"
 msgstr "एक्सपायर हो चुके पुश नोटिफिकेशन के लिए उपलब्ध नहीं हैं"
 
-#: ../../../app/models/push.rb:393
+#: ../../../app/models/push.rb:397
 msgid "is not available for expired pushes"
 msgstr "एक्सपायर हो चुके पुश नोटिफिकेशन के लिए उपलब्ध नहीं है"
 
@@ -2273,13 +2295,13 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:43
 #: ../../../app/views/pages/api.html.erb:124
-#: ../../../app/views/pages/api.html.erb:220
-#: ../../../app/views/pages/api.html.erb:229
-#: ../../../app/views/pages/api.html.erb:240
-#: ../../../app/views/pages/api.html.erb:250
-#: ../../../app/views/pages/api.html.erb:262
-#: ../../../app/views/pages/api.html.erb:274
-#: ../../../app/views/pages/api.html.erb:303
+#: ../../../app/views/pages/api.html.erb:222
+#: ../../../app/views/pages/api.html.erb:231
+#: ../../../app/views/pages/api.html.erb:242
+#: ../../../app/views/pages/api.html.erb:252
+#: ../../../app/views/pages/api.html.erb:264
+#: ../../../app/views/pages/api.html.erb:276
+#: ../../../app/views/pages/api.html.erb:305
 msgid "cURL example:"
 msgstr "cURL का उदाहरण:"
 
@@ -2351,20 +2373,20 @@ msgstr ""
 
 #: ../../../app/views/pages/api.html.erb:102
 #: ../../../app/views/pages/api.html.erb:161
-#: ../../../app/views/pages/api.html.erb:291
+#: ../../../app/views/pages/api.html.erb:293
 msgid "Parameter"
 msgstr "पैरामीटर"
 
 #: ../../../app/views/pages/api.html.erb:103
 #: ../../../app/views/pages/api.html.erb:162
-#: ../../../app/views/pages/api.html.erb:292
+#: ../../../app/views/pages/api.html.erb:294
 #: ../../../app/views/pushes/index.html.erb:33
 msgid "Type"
 msgstr "प्रकार"
 
 #: ../../../app/views/pages/api.html.erb:104
 #: ../../../app/views/pages/api.html.erb:164
-#: ../../../app/views/pages/api.html.erb:294
+#: ../../../app/views/pages/api.html.erb:296
 msgid "Description"
 msgstr "विवरण"
 
@@ -2439,17 +2461,17 @@ msgid "Create a new push."
 msgstr "एक नया अभियान शुरू करें।"
 
 #: ../../../app/views/pages/api.html.erb:156
-#: ../../../app/views/pages/api.html.erb:286
+#: ../../../app/views/pages/api.html.erb:288
 msgid "Body format:"
 msgstr "बॉडी फॉर्मेट:"
 
 #: ../../../app/views/pages/api.html.erb:163
-#: ../../../app/views/pages/api.html.erb:293
+#: ../../../app/views/pages/api.html.erb:295
 msgid "Required"
 msgstr "आवश्यक"
 
 #: ../../../app/views/pages/api.html.erb:168
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 #: ../../../app/views/pushes/audit.html.erb:53
 #: ../../../app/views/pushes/audit.html.erb:66
 #: ../../../app/views/pushes/audit.html.erb:80
@@ -2472,7 +2494,7 @@ msgstr "टेक्स्ट, यूआरएल या क्यूआर प�
 #: ../../../app/views/pages/api.html.erb:177
 #: ../../../app/views/pages/api.html.erb:178
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 #: ../../../app/views/pushes/audit.html.erb:55
 #: ../../../app/views/pushes/audit.html.erb:68
 #: ../../../app/views/pushes/audit.html.erb:78
@@ -2544,8 +2566,8 @@ msgstr ""
 "ेखें।"
 
 #: ../../../app/views/pages/api.html.erb:179
-#: ../../../app/views/pages/api.html.erb:299
-#: ../../../app/views/pages/api.html.erb:326
+#: ../../../app/views/pages/api.html.erb:301
+#: ../../../app/views/pages/api.html.erb:328
 msgid "Supported Locales"
 msgstr "समर्थित लोकेशंस"
 
@@ -2579,19 +2601,37 @@ msgstr ""
 " सीमा पूरी होने पर पुश समाप्त हो सकता है।"
 
 #: ../../../app/views/pages/api.html.erb:219
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+msgid ""
+"Views made with the push creator's own token (owner_view) or an admin's token "
+"(admin_view) are recorded in the audit log, do not decrement views_remaining, "
+"and do not expire the push."
+msgstr ""
+"पुश क्रिएटर के अपने टोकन (owner_view) या एडमिन के टोकन (admin_view) से बनाए गए"
+" व्यू ऑडिट लॉग में रिकॉर्ड किए जाते हैं, views_remaining को कम नहीं करते हैं, "
+"और पुश की समय सीमा समाप्त नहीं करते हैं।"
+
+#: ../../../app/views/pages/api.html.erb:220
+msgid ""
+"When testing view counting or expiration, omit authentication headers, or use "
+"a different user's token."
+msgstr ""
+"व्यू काउंटिंग या एक्सपायरेशन का परीक्षण करते समय, प्रमाणीकरण हेडर को छोड़ दें,"
+" या किसी भिन्न उपयोगकर्ता के टोकन का उपयोग करें।"
+
+#: ../../../app/views/pages/api.html.erb:221
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Query parameters:"
 msgstr "क्वेरी पैरामीटर:"
 
-#: ../../../app/views/pages/api.html.erb:219
+#: ../../../app/views/pages/api.html.erb:221
 msgid "optional, required when the push is passphrase-protected"
 msgstr ""
 "यह वैकल्पिक है, लेकिन पुश नोटिफिकेशन पासफ़्रेज़ से सुरक्षित होने पर यह आवश्यक "
 "है।"
 
-#: ../../../app/views/pages/api.html.erb:228
+#: ../../../app/views/pages/api.html.erb:230
 msgid ""
 "Returns the fully-qualified secret URL for a push without retrieving its paylo"
 "ad."
@@ -2599,7 +2639,7 @@ msgstr ""
 "पुश नोटिफिकेशन के पेलोड को प्राप्त किए बिना, यह पूरी तरह से योग्य गुप्त URL लौ"
 "टाता है।"
 
-#: ../../../app/views/pages/api.html.erb:237
+#: ../../../app/views/pages/api.html.erb:239
 msgid ""
 "Return audit log entries for a push. Authentication and ownership are required"
 "."
@@ -2607,23 +2647,23 @@ msgstr ""
 "पुश नोटिफिकेशन के लिए ऑडिट लॉग प्रविष्टियाँ लौटाएँ। प्रमाणीकरण और स्वामित्व आव"
 "श्यक हैं।"
 
-#: ../../../app/views/pages/api.html.erb:238
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:240
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "optional, integer, default 1, valid range 1 to 200"
 msgstr "वैकल्पिक, पूर्णांक, डिफ़ॉल्ट 1, मान्य सीमा 1 से 200"
 
-#: ../../../app/views/pages/api.html.erb:238
+#: ../../../app/views/pages/api.html.erb:240
 msgid "Returns up to 50 entries per page."
 msgstr "प्रति पृष्ठ अधिकतम 50 प्रविष्टियाँ लौटाता है।"
 
-#: ../../../app/views/pages/api.html.erb:239
-#: ../../../app/views/pages/api.html.erb:261
-#: ../../../app/views/pages/api.html.erb:273
+#: ../../../app/views/pages/api.html.erb:241
+#: ../../../app/views/pages/api.html.erb:263
+#: ../../../app/views/pages/api.html.erb:275
 msgid "Pagination response headers:"
 msgstr "पेजिनेशन रिस्पॉन्स हेडर:"
 
-#: ../../../app/views/pages/api.html.erb:249
+#: ../../../app/views/pages/api.html.erb:251
 msgid ""
 "Expire a push immediately. Allowed for owners (when authenticated) or for reci"
 "pients when the push was created with deletable_by_viewer enabled."
@@ -2632,26 +2672,26 @@ msgstr ""
 "्राप्तकर्ताओं के लिए उपलब्ध है, जब पुश नोटिफिकेशन को deletable_by_viewer सक्षम"
 " विकल्प के साथ बनाया गया हो।"
 
-#: ../../../app/views/pages/api.html.erb:259
+#: ../../../app/views/pages/api.html.erb:261
 msgid "List active pushes for the authenticated user."
 msgstr "प्रमाणित उपयोगकर्ता के लिए सक्रिय पुश नोटिफिकेशन की सूची बनाएं।"
 
-#: ../../../app/views/pages/api.html.erb:260
-#: ../../../app/views/pages/api.html.erb:272
+#: ../../../app/views/pages/api.html.erb:262
+#: ../../../app/views/pages/api.html.erb:274
 msgid "Returns up to 50 pushes per page."
 msgstr "प्रति पृष्ठ अधिकतम 50 पुश नोटिफिकेशन तक लौटाता है।"
 
-#: ../../../app/views/pages/api.html.erb:271
+#: ../../../app/views/pages/api.html.erb:273
 msgid "List expired pushes for the authenticated user."
 msgstr "प्रमाणित उपयोगकर्ता के लिए समाप्त हो चुके पुश नोटिफिकेशन की सूची देखें।"
 
-#: ../../../app/views/pages/api.html.erb:283
+#: ../../../app/views/pages/api.html.erb:285
 msgid "Send an email to notify the push creation to the specified recipients."
 msgstr ""
 "निर्दिष्ट प्राप्तकर्ताओं को पुश नोटिफिकेशन बनने की सूचना देने के लिए एक ईमेल भ"
 "ेजें।"
 
-#: ../../../app/views/pages/api.html.erb:284
+#: ../../../app/views/pages/api.html.erb:286
 msgid ""
 "Authentication and ownership are required. Only the push owner may send email "
 "notifications."
@@ -2659,7 +2699,7 @@ msgstr ""
 "प्रमाणीकरण और स्वामित्व आवश्यक हैं। केवल पुश नोटिफिकेशन का स्वामी ही ईमेल सूचन"
 "ाएं भेज सकता है।"
 
-#: ../../../app/views/pages/api.html.erb:285
+#: ../../../app/views/pages/api.html.erb:287
 msgid ""
 "This endpoint is only available when email auto-dispatch is enabled and SMTP i"
 "s configured. When disabled, the route is not registered and requests return 4"
@@ -2669,29 +2709,29 @@ msgstr ""
 "़िगर किया गया हो। अक्षम होने पर, रूट पंजीकृत नहीं होता है और अनुरोध 404 नॉट फा"
 "उंड त्रुटि लौटाते हैं।"
 
-#: ../../../app/views/pages/api.html.erb:298
+#: ../../../app/views/pages/api.html.erb:300
 msgid "Comma-separated list of email addresses. Maximum 5 emails."
 msgstr "ईमेल पतों की अल्पविराम से अलग की गई सूची। अधिकतम 5 ईमेल पते।"
 
-#: ../../../app/views/pages/api.html.erb:299
+#: ../../../app/views/pages/api.html.erb:301
 msgid "Locale for the email notification. See the list of available locales in the"
 msgstr "ईमेल सूचना के लिए स्थान। उपलब्ध स्थानों की सूची देखें।"
 
-#: ../../../app/views/pages/api.html.erb:311
+#: ../../../app/views/pages/api.html.erb:313
 msgid "Success response (201):"
 msgstr "सफलता प्रतिक्रिया (201):"
 
-#: ../../../app/views/pages/api.html.erb:315
+#: ../../../app/views/pages/api.html.erb:317
 msgid "Validation error response (422):"
 msgstr "सत्यापन त्रुटि प्रतिक्रिया (422):"
 
-#: ../../../app/views/pages/api.html.erb:316
+#: ../../../app/views/pages/api.html.erb:318
 msgid "Field-level errors are returned as a JSON object keyed by parameter name:"
 msgstr ""
 "फ़ील्ड-स्तर की त्रुटियाँ पैरामीटर नाम द्वारा कुंजीबद्ध JSON ऑब्जेक्ट के रूप मे"
 "ं वापस की जाती हैं:"
 
-#: ../../../app/views/pages/api.html.erb:327
+#: ../../../app/views/pages/api.html.erb:329
 msgid ""
 "The following locales are supported for API requests that accept a locale para"
 "meter:"
@@ -2699,40 +2739,40 @@ msgstr ""
 "लोकेल पैरामीटर स्वीकार करने वाले API अनुरोधों के लिए निम्नलिखित लोकेल समर्थित "
 "हैं:"
 
-#: ../../../app/views/pages/api.html.erb:332
+#: ../../../app/views/pages/api.html.erb:334
 msgid "Locale Code"
 msgstr "स्थान कोड"
 
-#: ../../../app/views/pages/api.html.erb:333
+#: ../../../app/views/pages/api.html.erb:335
 #: ../../../app/views/shared/_pw_generator_modal.html.erb:38
 msgid "Language"
 msgstr "भाषा"
 
-#: ../../../app/views/pages/api.html.erb:351
+#: ../../../app/views/pages/api.html.erb:353
 msgid "HTTP Status Codes"
 msgstr "HTTP स्थिति कोड"
 
-#: ../../../app/views/pages/api.html.erb:353
+#: ../../../app/views/pages/api.html.erb:355
 msgid "Successful request"
 msgstr "अनुरोध सफल रहा"
 
-#: ../../../app/views/pages/api.html.erb:354
+#: ../../../app/views/pages/api.html.erb:356
 msgid "Push created or email notification queued"
 msgstr "पुश नोटिफिकेशन बनाया गया या ईमेल नोटिफिकेशन कतार में शामिल किया गया"
 
-#: ../../../app/views/pages/api.html.erb:355
+#: ../../../app/views/pages/api.html.erb:357
 msgid "Invalid request parameters"
 msgstr "अमान्य अनुरोध पैरामीटर"
 
-#: ../../../app/views/pages/api.html.erb:356
+#: ../../../app/views/pages/api.html.erb:358
 msgid "Authentication required or invalid token"
 msgstr "प्रमाणीकरण आवश्यक है या टोकन अमान्य है"
 
-#: ../../../app/views/pages/api.html.erb:357
+#: ../../../app/views/pages/api.html.erb:359
 msgid "Forbidden for current user"
 msgstr "वर्तमान उपयोगकर्ता के लिए निषिद्ध"
 
-#: ../../../app/views/pages/api.html.erb:358
+#: ../../../app/views/pages/api.html.erb:360
 msgid ""
 "Resource not found (includes unavailable notify_emails route when email auto-d"
 "ispatch is disabled)"
@@ -2740,15 +2780,15 @@ msgstr ""
 "संसाधन नहीं मिला (इसमें ईमेल ऑटो-डिस्पैच अक्षम होने पर अनुपलब्ध notify_emails "
 "रूट शामिल है)"
 
-#: ../../../app/views/pages/api.html.erb:359
+#: ../../../app/views/pages/api.html.erb:361
 msgid "Validation error"
 msgstr "सत्यापन त्रुटि"
 
-#: ../../../app/views/pages/api.html.erb:360
+#: ../../../app/views/pages/api.html.erb:362
 msgid "Too many requests (notify_emails or generate)"
 msgstr "बहुत अधिक अनुरोध (notify_emails या generate)"
 
-#: ../../../app/views/pages/api.html.erb:366
+#: ../../../app/views/pages/api.html.erb:368
 msgid "For legacy API v1 documentation, see"
 msgstr "पुराने API v1 दस्तावेज़ के लिए, देखें"
 
@@ -3304,13 +3344,13 @@ msgid "The push expires after this number of views."
 msgstr "इस संख्या में देखे जाने के बाद पुश समाप्त हो जाता है।"
 
 #: ../../../app/views/pushes/audit.html.erb:43
-#: ../../../test/helpers/pushes_helper_test.rb:222
-#: ../../../test/helpers/pushes_helper_test.rb:223
-#: ../../../test/helpers/pushes_helper_test.rb:224
 #: ../../../test/helpers/pushes_helper_test.rb:226
 #: ../../../test/helpers/pushes_helper_test.rb:227
 #: ../../../test/helpers/pushes_helper_test.rb:228
-#: ../../../test/helpers/pushes_helper_test.rb:229
+#: ../../../test/helpers/pushes_helper_test.rb:230
+#: ../../../test/helpers/pushes_helper_test.rb:231
+#: ../../../test/helpers/pushes_helper_test.rb:232
+#: ../../../test/helpers/pushes_helper_test.rb:233
 msgid "Day"
 msgid_plural "Days"
 msgstr[0] "दिन"
