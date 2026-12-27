@@ -1,0 +1,276 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    Settings.enable_file_pushes = true
+    @user = users(:luca)
+    @other = users(:one)
+    Pwpush::Chunked.chunk_size_bytes = 8
+  end
+
+  teardown do
+    Pwpush::Chunked.reset_chunk_size!
+    Settings.reload!
+  end
+
+  def test_anonymous_create_is_rejected
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    assert_response :unauthorized
+  end
+
+  def test_create_is_not_found_when_file_pushes_are_disabled
+    Settings.enable_file_pushes = false
+    sign_in @user
+
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    assert_response :not_found
+  end
+
+  def test_create_is_not_found_when_logins_are_disabled
+    Settings.disable_logins = true
+    sign_in @user
+
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    assert_response :not_found
+  end
+
+  def test_create_is_not_found_when_storage_is_not_disk
+    sign_in @user
+
+    Pwpush::Chunked.stub(:available?, false) do
+      post chunked_uploads_url, params: valid_create_params, as: :json
+    end
+
+    assert_response :not_found
+  end
+
+  def test_rejects_oversized_create
+    Settings.files.max_file_size = "1KB"
+    sign_in @user
+
+    assert_no_difference -> { ActiveStorage::Blob.count } do
+      post chunked_uploads_url, params: valid_create_params(byte_size: 20.kilobytes), as: :json
+    end
+
+    assert_response :unprocessable_content
+    body = JSON.parse(@response.body)
+    assert_includes body["error"], "too large"
+  end
+
+  def test_rejects_invalid_byte_size
+    sign_in @user
+
+    post chunked_uploads_url, params: valid_create_params(byte_size: "nope"), as: :json
+    assert_response :unprocessable_content
+  end
+
+  def test_create_append_status_complete_and_abort
+    sign_in @user
+    payload = "abcdefghijklmnop"
+
+    assert_difference -> { ActiveStorage::Blob.count }, 1 do
+      post chunked_uploads_url, params: valid_create_params(byte_size: payload.bytesize), as: :json
+    end
+    assert_response :created
+    created = JSON.parse(@response.body)
+    assert created["signed_id"].present?
+    assert_equal 8, created["chunk_size"]
+    assert_equal 0, created["offset"]
+
+    put_chunk(created["signed_id"], 0, payload[0, 8])
+    assert_response :success
+    assert_equal 8, JSON.parse(@response.body)["offset"]
+
+    get chunked_upload_url, params: {signed_id: created["signed_id"]}, as: :json
+    assert_response :success
+    assert_equal 8, JSON.parse(@response.body)["offset"]
+
+    put_chunk(created["signed_id"], 8, payload[8, 8])
+    assert_response :success
+    assert_equal 16, JSON.parse(@response.body)["offset"]
+
+    post complete_chunked_uploads_url, params: {signed_id: created["signed_id"]}, as: :json
+    assert_response :success
+    completed = JSON.parse(@response.body)
+    assert completed["completed"]
+    blob = ActiveStorage::Blob.find_signed(created["signed_id"])
+    assert_equal payload.bytesize, blob.byte_size
+    assert_equal payload, blob.download
+  end
+
+  def test_resume_after_offset_mismatch
+    sign_in @user
+    payload = "abcdefgh"
+
+    post chunked_uploads_url, params: valid_create_params(byte_size: payload.bytesize), as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+    put_chunk(signed_id, 0, payload)
+    assert_response :success
+
+    put_chunk(signed_id, 0, payload)
+    assert_response :conflict
+    body = JSON.parse(@response.body)
+    assert_equal payload.bytesize, body["offset"]
+
+    post complete_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
+    assert_response :success
+  end
+
+  def test_abort_removes_the_blob
+    sign_in @user
+
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+    put_chunk(signed_id, 0, "abcdefgh")
+
+    post abort_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
+    assert_response :no_content
+    assert_nil ActiveStorage::Blob.find_signed(signed_id)
+  end
+
+  def test_another_user_cannot_append_or_abort
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+
+    sign_out @user
+    sign_in @other
+
+    put_chunk(signed_id, 0, "abcdefgh")
+    assert_response :not_found
+
+    post abort_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
+    assert_response :not_found
+
+    assert ActiveStorage::Blob.find_signed(signed_id)
+  end
+
+  def test_another_user_cannot_complete_or_read_status
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+    put_chunk(signed_id, 0, "abcdefgh")
+
+    sign_out @user
+    sign_in @other
+
+    get chunked_upload_url, params: {signed_id: signed_id}, as: :json
+    assert_response :not_found
+
+    post complete_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
+    assert_response :not_found
+  end
+
+  def test_rejects_a_chunk_larger_than_chunk_size
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params(byte_size: 64), as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+
+    put_chunk(signed_id, 0, "a" * 16)
+    assert_response :content_too_large
+  end
+
+  def test_create_is_rate_limited_per_user
+    Settings.files.max_file_uploads = 50
+    sign_in @user
+
+    30.times do
+      post chunked_uploads_url, params: valid_create_params, as: :json
+      assert_response :created
+    end
+
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    assert_response :too_many_requests
+    body = JSON.parse(@response.body)
+    assert_match(/Too many requests/, body["error"])
+  end
+
+  def test_csrf_is_required_when_forgery_protection_is_enabled
+    with_forgery_protection do
+      sign_in @user
+
+      assert_no_difference -> { ActiveStorage::Blob.count } do
+        post chunked_uploads_url, params: valid_create_params, as: :json
+      end
+
+      assert_response :unprocessable_content
+    end
+  end
+
+  def test_csrf_token_allows_create_when_forgery_protection_is_enabled
+    with_forgery_protection do
+      sign_in @user
+      get new_push_path(tab: "files")
+      assert_response :success
+
+      token = css_select('meta[name="csrf-token"]').first["content"]
+      assert token.present?
+
+      assert_difference -> { ActiveStorage::Blob.count }, 1 do
+        post chunked_uploads_url,
+          params: valid_create_params,
+          as: :json,
+          headers: {"X-CSRF-Token" => token}
+      end
+
+      assert_response :created
+    end
+  end
+
+  def test_file_form_includes_chunked_config_when_available
+    sign_in @user
+    get new_push_path(tab: "files")
+    assert_response :success
+    assert_includes @response.body, 'data-multi-upload-chunked-enabled-value="true"'
+    assert_includes @response.body, "/pfb/chunked_uploads"
+    assert_includes @response.body, "Pause"
+    assert_includes @response.body, "Resume"
+  end
+
+  def test_file_form_hides_chunked_when_unavailable
+    sign_in @user
+    Pwpush::Chunked.stub(:available?, false) do
+      get new_push_path(tab: "files")
+    end
+    assert_response :success
+    assert_includes @response.body, 'data-multi-upload-chunked-enabled-value="false"'
+  end
+
+  def test_multipart_endpoints_are_unchanged_on_disk
+    sign_in @user
+    post multipart_uploads_url, params: valid_create_params, as: :json
+    assert_response :not_found
+  end
+
+  private
+
+  def put_chunk(signed_id, offset, data)
+    put chunks_chunked_uploads_url,
+      params: data,
+      headers: {
+        "Content-Type" => "application/octet-stream",
+        "Accept" => "application/json",
+        "Upload-Offset" => offset.to_s,
+        "X-Pwp-Signed-Id" => signed_id
+      }
+  end
+
+  def valid_create_params(byte_size: 8)
+    {
+      filename: "payload.bin",
+      byte_size: byte_size,
+      content_type: "application/octet-stream"
+    }
+  end
+
+  def with_forgery_protection
+    controllers = [ActionController::Base, ChunkedUploadsController]
+    previous = controllers.to_h { |controller| [controller, controller.allow_forgery_protection] }
+    controllers.each { |controller| controller.allow_forgery_protection = true }
+    yield
+  ensure
+    previous.each { |controller, value| controller.allow_forgery_protection = value }
+  end
+end

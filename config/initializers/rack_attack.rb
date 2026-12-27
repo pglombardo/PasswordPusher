@@ -45,7 +45,7 @@ if defined? Rack::Attack
       #
       if Settings.throttling&.minute.present?
         throttle("req/minute/ip", limit: Settings.throttling.minute, period: 1.minute) do |req|
-          req.ip unless req.path.start_with?("/assets") || req.path == "/up"
+          req.ip unless Rack::Attack.skip_ip_throttle?(req)
         end
       end
 
@@ -53,7 +53,7 @@ if defined? Rack::Attack
       #
       if Settings.throttling&.second.present?
         throttle("req/second/ip", limit: Settings.throttling.second, period: 1.second) do |req|
-          req.ip unless req.path == "/up"
+          req.ip unless Rack::Attack.skip_ip_throttle?(req)
         end
       end
     end
@@ -66,6 +66,15 @@ if defined? Rack::Attack
     #
     # Another common method of attack is to use a swarm of computers with
     # different IPs to try brute-forcing a password for a specific account.
+
+    # Local-disk chunk PUTs are many small authenticated requests (16MB default).
+    # The generic IP throttle would stall a 100GB upload; create/complete/abort
+    # stay throttled, and ChunkedUploadsController rate-limits chunk PUTs per user.
+    def self.skip_ip_throttle?(req)
+      return true if req.path.start_with?("/assets")
+      return true if req.path == "/up"
+      req.path == "/pfb/chunked_uploads/chunks"
+    end
 
     # Throttle POST requests to /users/sign_in by IP address
     #

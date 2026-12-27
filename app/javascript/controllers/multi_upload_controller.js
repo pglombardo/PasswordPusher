@@ -3,8 +3,7 @@ import { DirectUpload } from "@rails/activestorage"
 
 import { Controller } from "@hotwired/stimulus"
 import { MultipartUploader } from "multipart_upload"
-
-let fileCount = 0
+import { ChunkedUploader } from "chunked_upload"
 
 function formatBytes(bytes, decimals = 2) {
   if (bytes === 0) return '0 Bytes'
@@ -33,18 +32,37 @@ export default class extends Controller {
     abortUrl: { type: String, default: "" },
     cancelLabel: { type: String, default: "Cancel upload" },
     uploadingLabel: { type: String, default: "Uploading..." },
+    pauseLabel: { type: String, default: "Pause" },
+    resumeLabel: { type: String, default: "Resume" },
+    chunkedEnabled: { type: Boolean, default: false },
+    chunkSize: { type: Number, default: 0 },
+    chunkedCreateUrl: { type: String, default: "" },
+    chunkedStatusUrl: { type: String, default: "" },
+    chunkedChunksUrl: { type: String, default: "" },
+    chunkedCompleteUrl: { type: String, default: "" },
+    chunkedAbortUrl: { type: String, default: "" },
   }
 
   connect() {
-    // Reset the file count
-    fileCount = 0
+    this.fileCount = 0
     this.uploading = false
     this.uploadFinished = false
+    this.paused = false
+    this.pauseWaiters = []
     this.form = this.element.closest("form")
     this.submitButton = this.form?.querySelector("[data-form-target='pushit']")
     this.originalSubmitHTML = this.submitButton?.innerHTML
 
-    if (this.multipartEnabledValue) {
+    if (this.chunkedEnabledValue) {
+      this.chunkedUploader = new ChunkedUploader({
+        createUrl: this.chunkedCreateUrlValue,
+        statusUrl: this.chunkedStatusUrlValue,
+        chunksUrl: this.chunkedChunksUrlValue,
+        completeUrl: this.chunkedCompleteUrlValue,
+        abortUrl: this.chunkedAbortUrlValue
+      })
+      this.interceptSubmit()
+    } else if (this.multipartEnabledValue) {
       this.uploader = new MultipartUploader({
         createUrl: this.createUrlValue,
         partsUrl: this.partsUrlValue,
@@ -52,10 +70,7 @@ export default class extends Controller {
         abortUrl: this.abortUrlValue,
         concurrency: this.concurrencyValue || 4
       })
-      this.submitHandler = this.handleSubmit.bind(this)
-      this.form.addEventListener("submit", this.submitHandler)
-      this.beforeVisitHandler = this.handleBeforeVisit.bind(this)
-      document.addEventListener("turbo:before-visit", this.beforeVisitHandler)
+      this.interceptSubmit()
     } else {
       ActiveStorage.start()
     }
@@ -134,12 +149,19 @@ export default class extends Controller {
     }
   }
 
+  interceptSubmit() {
+    this.submitHandler = this.handleSubmit.bind(this)
+    this.form.addEventListener("submit", this.submitHandler)
+    this.beforeVisitHandler = this.handleBeforeVisit.bind(this)
+    document.addEventListener("turbo:before-visit", this.beforeVisitHandler)
+  }
+
   addFile(event) {
     const originalInput = event.target
     const maxFiles = this.maxFilesValue
     const pickedFiles = Array.from(originalInput.files)
 
-    if (pickedFiles.length > maxFiles || fileCount + pickedFiles.length > maxFiles) {
+    if (pickedFiles.length > maxFiles || this.fileCount + pickedFiles.length > maxFiles) {
       alert(`You can only upload ${maxFiles} files at a time.`)
       event.preventDefault()
       event.stopPropagation()
@@ -162,7 +184,7 @@ export default class extends Controller {
     this.clearFileTooLarge()
 
     for (const file of pickedFiles) {
-      fileCount += 1
+      this.fileCount += 1
 
       const dataTransfer = new DataTransfer()
       dataTransfer.items.add(file)
@@ -200,8 +222,9 @@ export default class extends Controller {
 
   updateFilesFooter() {
     const footer = document.getElementById("file-count-footer")
+    if (!footer) return
     const maxFiles = this.maxFilesValue
-    let text = fileCount + ` file(s) selected. You can upload up to ${maxFiles} files per push.`
+    let text = this.fileCount + ` file(s) selected. You can upload up to ${maxFiles} files per push.`
     if (this.maxFileSizeValue > 0 && this.maxFileSizeLabelValue) {
       text += ` Maximum size per file is ${this.maxFileSizeLabelValue}.`
     }
@@ -236,32 +259,35 @@ export default class extends Controller {
     const list = listItem.parentNode
 
     list.removeChild(listItem)
-    fileCount -= 1
+    this.fileCount -= 1
     this.updateFilesFooter()
   }
 
   async handleSubmit(event) {
     if (this.uploadFinished) return
-    event.preventDefault()
-    event.stopImmediatePropagation()
 
     const files = this.selectedFiles()
     if (files.length === 0) {
-      this.form.reportValidity()
+      // Edit with no new files, or let the browser show the required-file message.
       return
     }
 
+    event.preventDefault()
+    event.stopImmediatePropagation()
+
     this.uploading = true
+    this.paused = false
     this.abortController = new AbortController()
     this.showCancelButton()
     this.hideSelectedFiles()
 
     try {
       for (const [index, file] of files.entries()) {
-        const signedId = await this.uploadFile(file, index)
+        const signedId = await this.uploadFileWithPause(file, index)
+        if (!this.uploading) return
         this.appendSignedId(signedId)
       }
-      if (this.abortController?.signal.aborted) return
+      if (this.abortController?.signal.aborted && !this.paused) return
       this.disableFileInputs()
       this.uploadFinished = true
       this.uploading = false
@@ -284,11 +310,60 @@ export default class extends Controller {
 
   async cancelUpload(event) {
     if (event) event.preventDefault()
-    if (this.abortController) this.abortController.abort()
+    this.paused = false
+    this.resolvePauseWaiters()
     this.uploading = false
+    if (this.abortController) this.abortController.abort()
     if (this.uploader) await this.uploader.abortAll()
+    if (this.chunkedUploader) await this.chunkedUploader.abortAll()
     this.hideCancelButton()
     this.markUploadError(this.cancelLabelValue)
+  }
+
+  pauseUpload(event) {
+    if (event) event.preventDefault()
+    if (!this.uploading || this.paused || this.uploadFinished) return
+    this.paused = true
+    if (this.abortController) this.abortController.abort()
+    this.setPausedUi(true)
+  }
+
+  resumeUpload(event) {
+    if (event) event.preventDefault()
+    if (!this.paused) return
+    this.paused = false
+    this.abortController = new AbortController()
+    this.setPausedUi(false)
+    this.resolvePauseWaiters()
+  }
+
+  waitIfPaused() {
+    if (!this.paused) return Promise.resolve()
+    return new Promise((resolve) => this.pauseWaiters.push(resolve))
+  }
+
+  resolvePauseWaiters() {
+    const waiters = this.pauseWaiters
+    this.pauseWaiters = []
+    waiters.forEach((resolve) => resolve())
+  }
+
+  async uploadFileWithPause(file, index) {
+    while (this.uploading) {
+      await this.waitIfPaused()
+      if (!this.uploading) {
+        throw Object.assign(new Error("aborted"), { name: "AbortError" })
+      }
+      try {
+        return await this.uploadFile(file, index)
+      } catch (error) {
+        if (error.name === "AbortError" && this.paused) {
+          continue
+        }
+        throw error
+      }
+    }
+    throw Object.assign(new Error("aborted"), { name: "AbortError" })
   }
 
   selectedFiles() {
@@ -300,7 +375,16 @@ export default class extends Controller {
     const barId = `multipart-${index}`
     this.ensureProgressBar(barId, file.name)
 
-    if (this.partSizeValue > 0 && file.size >= this.partSizeValue) {
+    if (this.chunkedEnabledValue && this.chunkSizeValue > 0 && file.size >= this.chunkSizeValue) {
+      const result = await this.chunkedUploader.start(file, this.chunkSizeValue, {
+        signal: this.abortController.signal,
+        onProgress: (percent) => this.setProgress(barId, percent)
+      })
+      this.setProgress(barId, 100)
+      return result.signed_id
+    }
+
+    if (this.multipartEnabledValue && this.partSizeValue > 0 && file.size >= this.partSizeValue) {
       const result = await this.uploader.start(file, this.partSizeValue, {
         signal: this.abortController.signal,
         onProgress: (percent) => this.setProgress(barId, percent)
@@ -415,6 +499,7 @@ export default class extends Controller {
   }
 
   showCancelButton() {
+    const cardBody = this.element.querySelector(".file")?.parentNode || this.element
     let button = document.getElementById("multipart-cancel")
     if (!button) {
       button = document.createElement("button")
@@ -423,19 +508,62 @@ export default class extends Controller {
       button.className = "btn btn-outline-danger mt-2"
       button.dataset.action = "multi-upload#cancelUpload"
       button.textContent = this.cancelLabelValue
-      const cardBody = this.element.querySelector(".file")?.parentNode || this.element
       cardBody.append(button)
     }
     button.classList.remove("d-none")
+
+    if (this.chunkedEnabledValue) {
+      this.ensurePauseButtons(cardBody)
+    }
+
     if (this.submitButton) {
       this.submitButton.disabled = true
       this.submitButton.innerText = this.uploadingLabelValue
     }
   }
 
+  ensurePauseButtons(cardBody) {
+    let pause = document.getElementById("chunked-pause")
+    if (!pause) {
+      pause = document.createElement("button")
+      pause.type = "button"
+      pause.id = "chunked-pause"
+      pause.className = "btn btn-outline-secondary mt-2 ms-2"
+      pause.dataset.action = "multi-upload#pauseUpload"
+      pause.textContent = this.pauseLabelValue
+      cardBody.append(pause)
+    }
+    let resume = document.getElementById("chunked-resume")
+    if (!resume) {
+      resume = document.createElement("button")
+      resume.type = "button"
+      resume.id = "chunked-resume"
+      resume.className = "btn btn-outline-primary mt-2 ms-2 d-none"
+      resume.dataset.action = "multi-upload#resumeUpload"
+      resume.textContent = this.resumeLabelValue
+      cardBody.append(resume)
+    }
+    pause.classList.remove("d-none")
+    resume.classList.add("d-none")
+  }
+
+  setPausedUi(paused) {
+    const pause = document.getElementById("chunked-pause")
+    const resume = document.getElementById("chunked-resume")
+    if (pause) pause.classList.toggle("d-none", paused)
+    if (resume) resume.classList.toggle("d-none", !paused)
+    document.querySelectorAll("#progress-bars .progress-bar").forEach((element) => {
+      element.classList.toggle("progress-bar-animated", !paused)
+    })
+  }
+
   hideCancelButton() {
     const button = document.getElementById("multipart-cancel")
     if (button) button.classList.add("d-none")
+    const pause = document.getElementById("chunked-pause")
+    if (pause) pause.classList.add("d-none")
+    const resume = document.getElementById("chunked-resume")
+    if (resume) resume.classList.add("d-none")
     if (this.submitButton && !this.uploadFinished) {
       this.submitButton.disabled = false
       if (this.originalSubmitHTML) this.submitButton.innerHTML = this.originalSubmitHTML

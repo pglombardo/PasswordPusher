@@ -695,7 +695,8 @@ files:
   # last; 10MB keeps a 100GB file under S3's 10,000-part limit). Files smaller
   # than this size keep the existing single PUT direct-upload path.
   #
-  # Local disk, Google Cloud Storage, and Azure Blob are unchanged.
+  # Local disk uses a separate 16MB chunked upload through the app (not this
+  # setting). Google Cloud Storage and Azure Blob keep single-PUT direct upload.
   #
   # Environment variable override:
   # PWP__FILES__MULTIPART_PART_SIZE='16MB'
@@ -732,7 +733,11 @@ files:
   # CORS PUT and HEAD from your Password Pusher origin, and must ExposeHeaders
   # ETag (the browser reads ETag after each part). Add a lifecycle rule that
   # aborts incomplete multipart uploads after a day so abandoned parts do not
-  # sit in the bucket. See the README "Large file uploads" section.
+  # sit in the bucket.
+  #
+  # Local disk (`local`) uploads large web files in 16MB chunks through the app.
+  # Abandoned in-progress chunked uploads are purged after a day. See the README
+  # "Large file uploads" section.
   #
   # Environment variable override:
   # PWP__FILES__STORAGE='local'

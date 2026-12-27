@@ -268,7 +268,11 @@ File pushes accept up to **100GB per file** by default (`PWP__FILES__MAX_FILE_SI
 
 Signed **download** URLs expire after 5 minutes (`PWP__FILES__BLOB_URLS_EXPIRE_IN`). Signed **upload** URLs expire after 1 hour (`PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN`) so large PUTs can finish. Longer download URLs help big downloads complete; they also leave a leaked link valid longer.
 
-**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), retries failed parts, and can resume within the same page session. Files smaller than the part size keep the existing single PUT. Local disk, Google Cloud Storage, and Azure Blob are unchanged.
+**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), retries failed parts, and can resume within the same page session. Files smaller than the part size keep the existing single PUT.
+
+**Local disk storage** (`PWP__FILES__STORAGE=local`) uploads large files in 16MB chunks through Password Pusher (not a single PUT of the whole file). The browser shows progress, retries failed chunks, can pause/resume, and cancel cleans up the partial file. Finalize moves the assembled bytes into the Active Storage blob path (no extra full-file copy). Files smaller than 16MB keep the existing direct-upload path. Google Cloud Storage and Azure Blob are unchanged.
+
+The JSON API and CLI still send files in one request; large API uploads are later work.
 
 S3-compatible buckets need CORS so the browser can PUT parts and read the `ETag` used to complete the upload:
 
@@ -311,9 +315,9 @@ mc ilm import pwpush/pwpush-files < lifecycle.json
 
 A reverse proxy in front of Puma/Thruster must allow the body through:
 
-- nginx: `client_max_body_size` is the whole request (not each file; the nginx default is 1MB). The example uses `1024G` (nginx has no `T` suffix) so 10 × 100GB API uploads plus multipart overhead fit. Also set `proxy_request_buffering off` and long `proxy_*_timeout` / `client_body_timeout` values. See [containers/examples/pwpush-and-nginx](containers/examples/pwpush-and-nginx). Direct-to-bucket multipart PUTs do not pass through nginx.
-- Thruster (`bin/web`): raise `HTTP_IDLE_TIMEOUT`, `HTTP_READ_TIMEOUT`, and `HTTP_WRITE_TIMEOUT` (defaults 60/30/30 seconds). `MAX_REQUEST_BODY=0` is already unlimited.
-- Cloudflare: typical plans cap HTTP request bodies at 100MB. Direct uploads to S3, GCS, or Azure PUT to the bucket host and skip that cap; local-disk and JSON API uploads that pass through Cloudflare do not.
+- nginx: `client_max_body_size` is the whole request (not each file; the nginx default is 1MB). The example uses `1024G` (nginx has no `T` suffix) so 10 × 100GB API uploads plus multipart overhead fit. Local-disk **web** chunked uploads only need the proxy to allow a 16MB chunk (plus JSON create/complete). Also set `proxy_request_buffering off` and long `proxy_*_timeout` / `client_body_timeout` values. See [containers/examples/pwpush-and-nginx](containers/examples/pwpush-and-nginx). Direct-to-bucket multipart PUTs do not pass through nginx.
+- Thruster (`bin/web`): raise `HTTP_IDLE_TIMEOUT`, `HTTP_READ_TIMEOUT`, and `HTTP_WRITE_TIMEOUT` (defaults 60/30/30 seconds) so a slow 16MB chunk is not cut off. `MAX_REQUEST_BODY=0` is already unlimited.
+- Cloudflare: typical plans cap HTTP request bodies at 100MB. Direct uploads to S3, GCS, or Azure PUT to the bucket host and skip that cap. Local-disk **web** uploads send 16MB chunks, which fit under that cap; JSON API attachments that pass through Cloudflare still cannot exceed 100MB.
 
 Azure Blob direct uploads need `azure-blob` 0.10+ (already in this repo). That gem signs SAS URLs as `sv=2024-05-04`, which raises the Put Blob cap from 256MB to 5000 MiB. Larger Azure files still need a later multipart phase.
 

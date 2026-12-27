@@ -117,6 +117,7 @@ x-env: &x-env
     # PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN: "1 hour" # signed upload PUT URLs (#5084)
     # PWP__FILES__MULTIPART_PART_SIZE: "16MB"   # S3-compatible only; min 10MB
     # PWP__FILES__MULTIPART_CONCURRENCY: "4"    # parallel browser part PUTs
+    # Local disk web uploads use 16MB chunks through the app (no extra setting).
     # S3: PWP__FILES__S3__ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, BUCKET
     # S3 CORS must allow PUT, HEAD and ExposeHeaders ETag; add a lifecycle
     # rule to abort incomplete multipart uploads (see README).

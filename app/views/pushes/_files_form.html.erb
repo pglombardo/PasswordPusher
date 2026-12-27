@@ -68,7 +68,16 @@
                          data-multi-upload-complete-url-value="<%= complete_multipart_uploads_path %>"
                          data-multi-upload-abort-url-value="<%= abort_multipart_uploads_path %>"
                          data-multi-upload-cancel-label-value="<%= _('Cancel upload') %>"
-                         data-multi-upload-uploading-label-value="<%= _('Uploading...') %>">
+                         data-multi-upload-uploading-label-value="<%= _('Uploading...') %>"
+                         data-multi-upload-pause-label-value="<%= _('Pause') %>"
+                         data-multi-upload-resume-label-value="<%= _('Resume') %>"
+                         data-multi-upload-chunked-enabled-value="<%= Pwpush::Chunked.available? %>"
+                         data-multi-upload-chunk-size-value="<%= Pwpush::Chunked.available? ? Pwpush::Chunked.chunk_size_bytes : 0 %>"
+                         data-multi-upload-chunked-create-url-value="<%= chunked_uploads_path %>"
+                         data-multi-upload-chunked-status-url-value="<%= chunked_upload_path %>"
+                         data-multi-upload-chunked-chunks-url-value="<%= chunks_chunked_uploads_path %>"
+                         data-multi-upload-chunked-complete-url-value="<%= complete_chunked_uploads_path %>"
+                         data-multi-upload-chunked-abort-url-value="<%= abort_chunked_uploads_path %>">
                         <div id="file-size-error" class="alert alert-danger d-none" role="alert"></div>
                         <div id="selected-files" data-multi-upload-target="files" class="list-group"></div>
                         <div class="file my-3">
