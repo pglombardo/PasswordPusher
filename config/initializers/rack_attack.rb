@@ -45,7 +45,7 @@ if defined? Rack::Attack
       #
       if Settings.throttling&.minute.present?
         throttle("req/minute/ip", limit: Settings.throttling.minute, period: 1.minute) do |req|
-          req.ip unless Rack::Attack.skip_ip_throttle?(req)
+          req.ip unless Rack::Attack.skip_minute_ip_throttle?(req)
         end
       end
 
@@ -67,13 +67,34 @@ if defined? Rack::Attack
     # Another common method of attack is to use a swarm of computers with
     # different IPs to try brute-forcing a password for a specific account.
 
+    # /assets stays exempt from the per-minute IP throttle only (same as before
+    # chunked uploads). The per-second throttle still counts /assets.
+    def self.skip_minute_ip_throttle?(req)
+      return true if req.path.start_with?("/assets")
+
+      skip_ip_throttle?(req)
+    end
+
     # Local-disk chunk PUTs are many small authenticated requests (16MB default).
     # The generic IP throttle would stall a 100GB upload; create/complete/abort
     # stay throttled, and ChunkedUploadsController rate-limits chunk PUTs per user.
+    # Unauthenticated floods of /pfb/chunked_uploads/chunks stay on the IP throttle.
     def self.skip_ip_throttle?(req)
-      return true if req.path.start_with?("/assets")
       return true if req.path == "/up"
-      req.path == "/pfb/chunked_uploads/chunks"
+
+      authenticated_chunk_put?(req)
+    end
+
+    def self.authenticated_chunk_put?(req)
+      req.put? && req.path == "/pfb/chunked_uploads/chunks" && authenticated_upload_session?(req)
+    end
+
+    def self.authenticated_upload_session?(req)
+      warden = req.env["warden"]
+      return true if warden.respond_to?(:authenticated?) && warden.authenticated?(:user)
+
+      session = req.env["rack.session"]
+      session.present? && session["warden.user.user.key"].present?
     end
 
     # Throttle POST requests to /users/sign_in by IP address

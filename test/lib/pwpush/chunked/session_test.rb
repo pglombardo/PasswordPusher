@@ -120,6 +120,7 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
       stale = create_session(byte_size: 8)
       stale.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
     end
+    age_on_disk!(stale, 2.days.ago)
     fresh = create_session(byte_size: 8)
     completed = create_session(byte_size: 8)
     completed.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
@@ -130,6 +131,51 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
     assert_nil ActiveStorage::Blob.find_by(id: stale.blob.id)
     assert ActiveStorage::Blob.exists?(fresh.blob.id)
     assert ActiveStorage::Blob.exists?(completed.blob.id)
+  end
+
+  test "cleanup_stale! keeps an old blob still receiving chunks" do
+    stale = nil
+    travel_to 2.days.ago do
+      stale = create_session(byte_size: 16)
+      stale.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    end
+    File.utime(Time.current.to_time, Time.current.to_time, stale.send(:blob_path))
+
+    Pwpush::Chunked::Session.cleanup_stale!
+
+    assert ActiveStorage::Blob.exists?(stale.blob.id)
+    assert File.exist?(stale.send(:blob_path))
+  end
+
+  test "cleanup_stale! removes the lock file of a purged blob" do
+    stale = nil
+    travel_to 2.days.ago do
+      stale = create_session(byte_size: 8)
+      stale.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    end
+    lock_path = stale.send(:lock_path)
+    FileUtils.touch(lock_path)
+    age_on_disk!(stale, 2.days.ago)
+
+    assert File.exist?(lock_path)
+
+    Pwpush::Chunked::Session.cleanup_stale!
+
+    assert_nil ActiveStorage::Blob.find_by(id: stale.blob.id)
+    assert_not File.exist?(lock_path)
+  end
+
+  test "cleanup_stale! uses blob created_at when no file exists on disk yet" do
+    stale = nil
+    travel_to 2.days.ago do
+      stale = create_session(byte_size: 8)
+    end
+
+    assert_not File.exist?(stale.send(:blob_path))
+
+    Pwpush::Chunked::Session.cleanup_stale!
+
+    assert_nil ActiveStorage::Blob.find_by(id: stale.blob.id)
   end
 
   test "create enforces a per-user cap on incomplete uploads" do
@@ -152,5 +198,13 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
       byte_size: byte_size,
       content_type: "application/octet-stream"
     )
+  end
+
+  def age_on_disk!(session, time)
+    path = session.send(:blob_path)
+    stamp = time.to_time
+    File.utime(stamp, stamp, path) if File.exist?(path)
+    lock = session.send(:lock_path)
+    File.utime(stamp, stamp, lock) if File.exist?(lock)
   end
 end

@@ -47,6 +47,7 @@ export default class extends Controller {
     this.fileCount = 0
     this.uploading = false
     this.uploadFinished = false
+    this.canceled = false
     this.paused = false
     this.pauseWaiters = []
     this.form = this.element.closest("form")
@@ -276,9 +277,10 @@ export default class extends Controller {
     event.stopImmediatePropagation()
 
     this.uploading = true
+    this.canceled = false
     this.paused = false
     this.abortController = new AbortController()
-    this.showCancelButton()
+    this.beginUploadUi()
     this.hideSelectedFiles()
 
     try {
@@ -291,14 +293,17 @@ export default class extends Controller {
       this.disableFileInputs()
       this.uploadFinished = true
       this.uploading = false
-      this.hideCancelButton()
+      this.endUploadUi()
       this.form.requestSubmit()
     } catch (error) {
-      if (error.name !== "AbortError") {
-        this.markUploadError(error.message)
-      }
       this.uploading = false
-      this.hideCancelButton()
+      if (this.canceled) return
+      if (error.name === "AbortError") {
+        this.resetUploadUi()
+        return
+      }
+      this.markUploadError(error.message)
+      this.endUploadUi()
     }
   }
 
@@ -310,14 +315,14 @@ export default class extends Controller {
 
   async cancelUpload(event) {
     if (event) event.preventDefault()
+    this.canceled = true
     this.paused = false
     this.resolvePauseWaiters()
     this.uploading = false
     if (this.abortController) this.abortController.abort()
     if (this.uploader) await this.uploader.abortAll()
     if (this.chunkedUploader) await this.chunkedUploader.abortAll()
-    this.hideCancelButton()
-    this.markUploadError(this.cancelLabelValue)
+    this.resetUploadUi()
   }
 
   pauseUpload(event) {
@@ -373,9 +378,11 @@ export default class extends Controller {
 
   async uploadFile(file, index) {
     const barId = `multipart-${index}`
-    this.ensureProgressBar(barId, file.name)
+    const useChunked = this.chunkedEnabledValue && this.chunkSizeValue > 0 && file.size >= this.chunkSizeValue
+    const useMultipart = this.multipartEnabledValue && this.partSizeValue > 0 && file.size >= this.partSizeValue
+    this.ensureProgressBar(barId, file.name, { chunked: useChunked, cancelable: true })
 
-    if (this.chunkedEnabledValue && this.chunkSizeValue > 0 && file.size >= this.chunkSizeValue) {
+    if (useChunked) {
       const result = await this.chunkedUploader.start(file, this.chunkSizeValue, {
         signal: this.abortController.signal,
         onProgress: (percent) => this.setProgress(barId, percent)
@@ -384,7 +391,7 @@ export default class extends Controller {
       return result.signed_id
     }
 
-    if (this.multipartEnabledValue && this.partSizeValue > 0 && file.size >= this.partSizeValue) {
+    if (useMultipart) {
       const result = await this.uploader.start(file, this.partSizeValue, {
         signal: this.abortController.signal,
         onProgress: (percent) => this.setProgress(barId, percent)
@@ -421,7 +428,7 @@ export default class extends Controller {
     })
   }
 
-  ensureProgressBar(id, name) {
+  ensureProgressBar(id, name, { chunked = false, cancelable = false } = {}) {
     if (document.getElementById(`progress-${id}`)) return
 
     const files = document.getElementById("selected-files")
@@ -429,31 +436,74 @@ export default class extends Controller {
 
     const bars = document.getElementById("progress-bars")
     const li = document.createElement("li")
-    li.classList = "list-group-item list-group-item-primary small"
-    li.setAttribute("id", `progress-${id}`)
+    li.className = "list-group-item list-group-item-primary small"
+    li.id = `progress-${id}`
+
+    const header = document.createElement("div")
+    header.className = "d-flex flex-wrap align-items-center gap-2 mb-1"
+
+    const label = document.createElement("div")
+    label.className = "small text-truncate min-w-0 flex-grow-1"
+    label.textContent = name
+    label.title = name
+
+    header.append(label)
+    if (chunked || cancelable) {
+      header.append(this.buildUploadControls({ chunked }))
+    }
 
     const progress = document.createElement("div")
-    progress.classList = "progress"
-    progress.style = "height: 1.5rem"
+    progress.className = "progress"
+    progress.style.height = "1.5rem"
 
     const progressBar = document.createElement("div")
-    progressBar.classList = "progress-bar progress-bar-striped progress-bar-animated"
+    progressBar.className = "progress-bar progress-bar-striped progress-bar-animated"
     progressBar.setAttribute("role", "progressbar")
     progressBar.setAttribute("aria-label", name)
     progressBar.setAttribute("aria-valuenow", "0")
     progressBar.setAttribute("aria-valuemin", "0")
     progressBar.setAttribute("aria-valuemax", "100")
     progressBar.setAttribute("style", "width: 0%")
-    progressBar.setAttribute("id", `direct-upload-${id}`)
-
-    const label = document.createElement("div")
-    label.className = "small mb-1 text-truncate"
-    label.textContent = name
+    progressBar.id = `direct-upload-${id}`
 
     progress.append(progressBar)
-    li.append(label)
+    li.append(header)
     li.append(progress)
     bars.append(li)
+  }
+
+  buildUploadControls({ chunked }) {
+    const controls = document.createElement("div")
+    controls.className = "d-flex align-items-center gap-1 flex-shrink-0 ms-auto"
+
+    if (chunked) {
+      controls.append(this.buildControlButton({
+        className: "btn btn-sm btn-outline-dark py-0 px-2 chunked-pause",
+        action: "multi-upload#pauseUpload",
+        text: this.pauseLabelValue
+      }))
+      controls.append(this.buildControlButton({
+        className: "btn btn-sm btn-outline-dark py-0 px-2 chunked-resume d-none",
+        action: "multi-upload#resumeUpload",
+        text: this.resumeLabelValue
+      }))
+    }
+
+    controls.append(this.buildControlButton({
+      className: "btn btn-sm btn-outline-danger py-0 px-2 upload-cancel",
+      action: "multi-upload#cancelUpload",
+      text: this.cancelLabelValue
+    }))
+    return controls
+  }
+
+  buildControlButton({ className, action, text }) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.className = className
+    button.dataset.action = action
+    button.textContent = text
+    return button
   }
 
   setProgress(id, percent) {
@@ -498,75 +548,66 @@ export default class extends Controller {
     if (files) files.style.display = "none"
   }
 
-  showCancelButton() {
-    const cardBody = this.element.querySelector(".file")?.parentNode || this.element
-    let button = document.getElementById("multipart-cancel")
-    if (!button) {
-      button = document.createElement("button")
-      button.type = "button"
-      button.id = "multipart-cancel"
-      button.className = "btn btn-outline-danger mt-2"
-      button.dataset.action = "multi-upload#cancelUpload"
-      button.textContent = this.cancelLabelValue
-      cardBody.append(button)
-    }
-    button.classList.remove("d-none")
+  showSelectedFiles() {
+    const files = document.getElementById("selected-files")
+    if (files) files.style.removeProperty("display")
+  }
 
-    if (this.chunkedEnabledValue) {
-      this.ensurePauseButtons(cardBody)
-    }
-
+  beginUploadUi() {
     if (this.submitButton) {
       this.submitButton.disabled = true
       this.submitButton.innerText = this.uploadingLabelValue
     }
   }
 
-  ensurePauseButtons(cardBody) {
-    let pause = document.getElementById("chunked-pause")
-    if (!pause) {
-      pause = document.createElement("button")
-      pause.type = "button"
-      pause.id = "chunked-pause"
-      pause.className = "btn btn-outline-secondary mt-2 ms-2"
-      pause.dataset.action = "multi-upload#pauseUpload"
-      pause.textContent = this.pauseLabelValue
-      cardBody.append(pause)
-    }
-    let resume = document.getElementById("chunked-resume")
-    if (!resume) {
-      resume = document.createElement("button")
-      resume.type = "button"
-      resume.id = "chunked-resume"
-      resume.className = "btn btn-outline-primary mt-2 ms-2 d-none"
-      resume.dataset.action = "multi-upload#resumeUpload"
-      resume.textContent = this.resumeLabelValue
-      cardBody.append(resume)
-    }
-    pause.classList.remove("d-none")
-    resume.classList.add("d-none")
-  }
-
-  setPausedUi(paused) {
-    const pause = document.getElementById("chunked-pause")
-    const resume = document.getElementById("chunked-resume")
-    if (pause) pause.classList.toggle("d-none", paused)
-    if (resume) resume.classList.toggle("d-none", !paused)
-    document.querySelectorAll("#progress-bars .progress-bar").forEach((element) => {
-      element.classList.toggle("progress-bar-animated", !paused)
+  endUploadUi() {
+    document.querySelectorAll(".upload-cancel, .chunked-pause, .chunked-resume").forEach((element) => {
+      element.classList.add("d-none")
     })
+    this.restoreSubmitButton()
   }
 
-  hideCancelButton() {
-    const button = document.getElementById("multipart-cancel")
-    if (button) button.classList.add("d-none")
-    const pause = document.getElementById("chunked-pause")
-    if (pause) pause.classList.add("d-none")
-    const resume = document.getElementById("chunked-resume")
-    if (resume) resume.classList.add("d-none")
+  resetUploadUi() {
+    this.clearProgressBars()
+    this.removeAppendedSignedIds()
+    this.clearUploadError()
+    this.showSelectedFiles()
+    this.restoreSubmitButton()
+  }
+
+  clearProgressBars() {
+    const bars = document.getElementById("progress-bars")
+    if (bars) bars.replaceChildren()
+  }
+
+  removeAppendedSignedIds() {
+    this.form?.querySelectorAll('input[type="hidden"][name="push[files][]"]').forEach((input) => input.remove())
+  }
+
+  clearUploadError() {
+    const el = document.getElementById("file-size-error")
+    if (el) {
+      el.textContent = ""
+      el.classList.add("d-none")
+    }
+  }
+
+  restoreSubmitButton() {
     if (this.submitButton && !this.uploadFinished) {
       this.submitButton.disabled = false
       if (this.originalSubmitHTML) this.submitButton.innerHTML = this.originalSubmitHTML
     }
+  }
+
+  setPausedUi(paused) {
+    document.querySelectorAll(".chunked-pause").forEach((element) => {
+      element.classList.toggle("d-none", paused)
+    })
+    document.querySelectorAll(".chunked-resume").forEach((element) => {
+      element.classList.toggle("d-none", !paused)
+    })
+    document.querySelectorAll("#progress-bars .progress-bar").forEach((element) => {
+      element.classList.toggle("progress-bar-animated", !paused)
+    })
   }
 }

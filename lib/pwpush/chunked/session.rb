@@ -122,11 +122,34 @@ module Pwpush
         ActiveStorage::Blob.unattached.where("active_storage_blobs.created_at < ?", cutoff).find_each do |blob|
           next unless Chunked.chunked_blob?(blob)
           next if Chunked.completed?(blob)
+          next unless stale_incomplete?(blob, cutoff)
 
-          blob.purge
+          purge_incomplete!(blob)
           count += 1
         end
         count
+      end
+
+      def self.stale_incomplete?(blob, cutoff)
+        path = disk_blob_path(blob)
+        if path && File.exist?(path)
+          File.mtime(path) < cutoff
+        else
+          blob.created_at < cutoff
+        end
+      end
+
+      def self.disk_blob_path(blob)
+        service = ActiveStorage::Blob.service
+        return unless service.class.name == "ActiveStorage::Service::DiskService" # rubocop:disable Style/ClassEqualityComparison
+
+        service.path_for(blob.key)
+      end
+
+      def self.purge_incomplete!(blob)
+        path = disk_blob_path(blob)
+        FileUtils.rm_f("#{path}.lock") if path
+        blob.purge
       end
 
       def initialize(blob:, user:)

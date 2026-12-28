@@ -37,16 +37,17 @@ class FilePushChunkedE2eTest < ApplicationSystemTestCase
 
     click_button "Push It!"
     assert_selector "#progress-bars .progress-bar", wait: 10
-    page.save_screenshot("#{ARTIFACTS}/chunked-1gb-progress.png") # rubocop:disable Lint/Debugger
+    assert_selector ".chunked-pause"
+    assert_selector ".upload-cancel"
+    page.save_screenshot("#{ARTIFACTS}/chunked-header-progress.png") # rubocop:disable Lint/Debugger
 
-    assert_selector "#chunked-pause", wait: 10
-    find("#chunked-pause").click
-    assert_selector "#chunked-resume", wait: 10
-    page.save_screenshot("#{ARTIFACTS}/chunked-1gb-paused.png") # rubocop:disable Lint/Debugger
+    find(".chunked-pause").click
+    assert_selector ".chunked-resume", wait: 10
+    page.save_screenshot("#{ARTIFACTS}/chunked-header-paused.png") # rubocop:disable Lint/Debugger
 
-    find("#chunked-resume").click
+    find(".chunked-resume").click
     assert_text "Push Created", wait: 600
-    page.save_screenshot("#{ARTIFACTS}/chunked-1gb-completed.png") # rubocop:disable Lint/Debugger
+    page.save_screenshot("#{ARTIFACTS}/chunked-header-completed.png") # rubocop:disable Lint/Debugger
 
     click_link "View This Push"
     click_link "Click Here to Proceed" if page.has_link?("Click Here to Proceed", wait: 3)

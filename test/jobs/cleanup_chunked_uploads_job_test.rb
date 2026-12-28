@@ -25,6 +25,9 @@ class CleanupChunkedUploadsJobTest < ActiveSupport::TestCase
       )
       stale.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
     end
+    path = stale.send(:blob_path)
+    stamp = 2.days.ago.to_time
+    File.utime(stamp, stamp, path) if File.exist?(path)
 
     CleanupChunkedUploadsJob.perform_now
 
