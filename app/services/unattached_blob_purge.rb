@@ -22,6 +22,7 @@ class UnattachedBlobPurge
     scope.find_each do |blob|
       next unless blob.attachments.none?
 
+      remove_chunked_lock_file(blob)
       PurgeUnattachedBlobJob.perform_later(blob)
       count += 1
     end
@@ -30,5 +31,14 @@ class UnattachedBlobPurge
 
   def scope
     ActiveStorage::Blob.unattached.where("active_storage_blobs.created_at < ?", RETENTION_PERIOD.ago)
+  end
+
+  def remove_chunked_lock_file(blob)
+    return unless Pwpush::Chunked.chunked_blob?(blob)
+
+    path = Pwpush::Chunked::Session.disk_blob_path(blob)
+    FileUtils.rm_f("#{path}.lock") if path
+  rescue
+    nil
   end
 end

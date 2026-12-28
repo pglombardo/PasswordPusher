@@ -105,6 +105,26 @@ class UnattachedBlobPurgeTest < ActiveSupport::TestCase
     assert_equal "PurgeUnattachedBlobsJob", config.dig("production", "purge_unattached_blobs", "class")
   end
 
+  test "removes leftover chunked lock files for stale unattached blobs" do
+    session = nil
+    travel_to 3.days.ago do
+      session = Pwpush::Chunked::Session.create!(
+        user: users(:luca),
+        filename: "stale.bin",
+        byte_size: 8,
+        content_type: "application/octet-stream"
+      )
+      session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    end
+    lock_path = session.send(:lock_path)
+    FileUtils.touch(lock_path)
+    assert File.exist?(lock_path)
+
+    UnattachedBlobPurge.call
+
+    assert_not File.exist?(lock_path)
+  end
+
   test "retention window is longer than the default direct upload URL lifetime" do
     assert 1.hour < UnattachedBlobPurge::RETENTION_PERIOD
     assert 2.days <= UnattachedBlobPurge::RETENTION_PERIOD

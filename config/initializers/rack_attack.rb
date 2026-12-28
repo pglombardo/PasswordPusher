@@ -58,6 +58,12 @@ if defined? Rack::Attack
       end
     end
 
+    # Keep in sync with Pwpush::Chunked::CHUNK_PUTS_PER_MINUTE (lib is not
+    # autoloaded yet while this initializer runs).
+    throttle("chunked/chunks/ip", limit: 300, period: 1.minute) do |req|
+      req.ip if Rack::Attack.authenticated_chunk_put?(req)
+    end
+
     ### Prevent Brute-Force Login Attacks
 
     # The most common brute-force login attack is a brute-force password
@@ -75,10 +81,8 @@ if defined? Rack::Attack
       skip_ip_throttle?(req)
     end
 
-    # Local-disk chunk PUTs are many small authenticated requests (16MB default).
-    # The generic IP throttle would stall a 100GB upload; create/complete/abort
-    # stay throttled, and ChunkedUploadsController rate-limits chunk PUTs per user.
-    # Unauthenticated floods of /pfb/chunked_uploads/chunks stay on the IP throttle.
+    # Authenticated local-disk chunk PUTs skip the generic IP throttles and
+    # use the dedicated chunked/chunks/ip limit plus the controller rate_limit.
     def self.skip_ip_throttle?(req)
       return true if req.path == "/up"
 
@@ -86,15 +90,16 @@ if defined? Rack::Attack
     end
 
     def self.authenticated_chunk_put?(req)
+      return false unless Pwpush::Chunked.available?
+
       req.put? && req.path == "/pfb/chunked_uploads/chunks" && authenticated_upload_session?(req)
     end
 
     def self.authenticated_upload_session?(req)
       warden = req.env["warden"]
-      return true if warden.respond_to?(:authenticated?) && warden.authenticated?(:user)
+      return warden.authenticated?(:user) if warden
 
-      session = req.env["rack.session"]
-      session.present? && session["warden.user.user.key"].present?
+      false
     end
 
     # Throttle POST requests to /users/sign_in by IP address

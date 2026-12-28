@@ -65,6 +65,20 @@ function clearStoredSignedId(file) {
   }
 }
 
+function clearStoredSignedIdMatching(signedId) {
+  if (!signedId) return
+  try {
+    for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
+      const key = sessionStorage.key(index)
+      if (key?.startsWith(STORAGE_PREFIX) && sessionStorage.getItem(key) === signedId) {
+        sessionStorage.removeItem(key)
+      }
+    }
+  } catch (_error) {
+    // Ignore storage failures.
+  }
+}
+
 function putChunk(url, blob, { signedId, offset, onProgress, signal }) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
@@ -135,7 +149,7 @@ export class ChunkedUploader {
       if (!session) {
         session = await this.resumeOrCreate(file, signal)
         if (signal?.aborted) {
-          await this.abortSession(session)
+          await this.abortSession(session, file)
           throw Object.assign(new Error("aborted"), { name: "AbortError" })
         }
         this.sessions.set(fileKey(file), session)
@@ -177,7 +191,7 @@ export class ChunkedUploader {
       return completed
     } catch (error) {
       if (session?.signed_id && !stored) {
-        await this.abortSession(session)
+        await this.abortSession(session, file)
       }
       throw error
     }
@@ -187,7 +201,10 @@ export class ChunkedUploader {
     const existingId = storedSignedId(file)
     if (existingId) {
       try {
-        const status = await api(`${this.statusUrl}?signed_id=${encodeURIComponent(existingId)}`, { signal })
+        const status = await api(this.statusUrl, {
+          signal,
+          headers: { "X-Pwp-Signed-Id": existingId }
+        })
         if (status?.signed_id) return status
       } catch (error) {
         if (error.name === "AbortError") throw error
@@ -231,7 +248,9 @@ export class ChunkedUploader {
     throw lastError
   }
 
-  async abortSession(session) {
+  async abortSession(session, file) {
+    if (file) clearStoredSignedId(file)
+    else clearStoredSignedIdMatching(session?.signed_id)
     if (!session?.signed_id) return
     try {
       await api(this.abortUrl, {
@@ -244,14 +263,16 @@ export class ChunkedUploader {
   }
 
   async abortAll() {
-    const sessions = [...this.sessions.values()]
+    const entries = [...this.sessions.entries()]
     this.sessions.clear()
-    await Promise.allSettled(sessions.map((session) =>
-      api(this.abortUrl, {
-        method: "POST",
-        body: JSON.stringify({ signed_id: session.signed_id })
-      })
-    ))
+    await Promise.allSettled(entries.map(([key, session]) => {
+      try {
+        sessionStorage.removeItem(STORAGE_PREFIX + key)
+      } catch (_error) {
+        // Ignore storage failures.
+      }
+      return this.abortSession(session)
+    }))
   }
 }
 

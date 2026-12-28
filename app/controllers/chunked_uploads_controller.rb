@@ -14,7 +14,7 @@ class ChunkedUploadsController < ApplicationController
     name: "chunked-create",
     with: -> { render json: {error: I18n._("Too many requests. Please try again in a minute.")}, status: :too_many_requests }
 
-  rate_limit to: 1200, within: 1.minute, only: :chunks,
+  rate_limit to: Pwpush::Chunked::CHUNK_PUTS_PER_MINUTE, within: 1.minute, only: :chunks,
     by: -> { current_user&.id },
     name: "chunked-chunks",
     with: -> { render json: {error: I18n._("Too many requests. Please try again in a minute.")}, status: :too_many_requests }
@@ -76,7 +76,11 @@ class ChunkedUploadsController < ApplicationController
   end
 
   def signed_id_param
-    params[:signed_id].presence || request.headers["X-Pwp-Signed-Id"]
+    header = request.headers["X-Pwp-Signed-Id"].presence
+    return header if header
+    return if request.get? || request.head?
+
+    params[:signed_id].presence
   end
 
   def upload_offset

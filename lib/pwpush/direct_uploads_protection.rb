@@ -22,6 +22,7 @@ module Pwpush
       include Pwpush::FilePushAuthorization
 
       before_action :require_file_push_creator
+      before_action :reject_reserved_blob_metadata, only: :create
 
       rate_limit to: 30, within: 1.minute, only: :create,
         by: -> { current_user&.id || session.id&.to_s.presence || "anon" },
@@ -32,6 +33,19 @@ module Pwpush
     def self.install!
       controller = ActiveStorage::DirectUploadsController
       controller.include(self) unless controller.include?(self)
+    end
+
+    private
+
+    def reject_reserved_blob_metadata
+      metadata = params.dig(:blob, :metadata)
+      return if metadata.blank?
+      return unless metadata.respond_to?(:keys)
+
+      reserved = metadata.keys.any? { |key| key.to_s.start_with?("chunked_", "multipart_") }
+      return unless reserved
+
+      render json: {error: I18n._("Invalid blob metadata.")}, status: :unprocessable_content
     end
   end
 end

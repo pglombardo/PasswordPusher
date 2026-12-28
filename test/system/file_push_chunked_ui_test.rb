@@ -78,7 +78,7 @@ class FilePushChunkedUiTest < ApplicationSystemTestCase
     files = Array.new(3) do |index|
       file = Tempfile.new(["pending-#{index}", ".bin"])
       file.binmode
-      file.write(index.to_s * 512.kilobytes)
+      file.write(index.to_s * 128.kilobytes)
       file.flush
       file
     end

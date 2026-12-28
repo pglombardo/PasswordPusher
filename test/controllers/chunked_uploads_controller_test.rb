@@ -83,7 +83,7 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal 8, JSON.parse(@response.body)["offset"]
 
-    get chunked_upload_url, params: {signed_id: created["signed_id"]}, as: :json
+    get chunked_upload_url, headers: signed_id_headers(created["signed_id"])
     assert_response :success
     assert_equal 8, JSON.parse(@response.body)["offset"]
 
@@ -95,9 +95,24 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     completed = JSON.parse(@response.body)
     assert completed["completed"]
-    blob = ActiveStorage::Blob.find_signed(created["signed_id"])
+    assert_not_equal created["signed_id"], completed["signed_id"]
+    blob = ActiveStorage::Blob.find_signed(completed["signed_id"])
     assert_equal payload.bytesize, blob.byte_size
     assert_equal payload, blob.download
+    assert_nil ActiveStorage::Blob.find_signed(created["signed_id"])
+    assert_nil ActiveStorage::Blob.find_signed(completed["signed_id"], purpose: :chunked_upload)
+  end
+
+  def test_show_rejects_query_string_signed_id
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+
+    get chunked_upload_url, params: {signed_id: signed_id}, as: :json
+    assert_response :not_found
+
+    get chunked_upload_url, headers: signed_id_headers(signed_id)
+    assert_response :success
   end
 
   def test_resume_after_offset_mismatch
@@ -127,7 +142,7 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
 
     post abort_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
     assert_response :no_content
-    assert_nil ActiveStorage::Blob.find_signed(signed_id)
+    assert_nil ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
   end
 
   def test_another_user_cannot_append_or_abort
@@ -144,7 +159,7 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     post abort_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
     assert_response :not_found
 
-    assert ActiveStorage::Blob.find_signed(signed_id)
+    assert ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
   end
 
   def test_another_user_cannot_complete_or_read_status
@@ -156,11 +171,20 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     sign_out @user
     sign_in @other
 
-    get chunked_upload_url, params: {signed_id: signed_id}, as: :json
+    get chunked_upload_url, headers: signed_id_headers(signed_id)
     assert_response :not_found
 
     post complete_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
     assert_response :not_found
+  end
+
+  def test_rejects_an_empty_chunk
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+
+    put_chunk(signed_id, 0, "")
+    assert_response :unprocessable_content
   end
 
   def test_rejects_a_chunk_larger_than_chunk_size
@@ -245,6 +269,13 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def signed_id_headers(signed_id)
+    {
+      "Accept" => "application/json",
+      "X-Pwp-Signed-Id" => signed_id
+    }
+  end
 
   def put_chunk(signed_id, offset, data)
     put chunks_chunked_uploads_url,

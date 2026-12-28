@@ -52,15 +52,12 @@ module Pwpush
         sanitized = ActiveStorage::Filename.new(filename.to_s).sanitized
         raise Error, I18n._("A filename is required.") if sanitized.blank?
 
-        type = content_type.to_s.strip
-        type = "application/octet-stream" if type.blank?
-
         assert_under_incomplete_cap!(user)
 
         blob = ActiveStorage::Blob.new(
           filename: sanitized,
           byte_size: byte_size,
-          content_type: type,
+          content_type: sanitize_content_type(content_type),
           checksum: nil
         )
         blob.metadata = {
@@ -81,7 +78,7 @@ module Pwpush
       def self.find!(signed_id, user:)
         ensure_available!
 
-        blob = ActiveStorage::Blob.find_signed(signed_id, purpose: :blob_id)
+        blob = ActiveStorage::Blob.find_signed(signed_id, purpose: SIGNED_ID_PURPOSE)
         raise Error.new(I18n._("Upload not found."), status: :not_found) unless blob
 
         new(blob: blob, user: user).tap(&:assert_owner!)
@@ -91,6 +88,14 @@ module Pwpush
 
       def self.ensure_available!
         raise Error.new(I18n._("Chunked uploads are not available."), status: :not_found) unless Chunked.available?
+      end
+
+      def self.sanitize_content_type(type)
+        value = type.to_s.strip
+        return "application/octet-stream" if value.blank? || value.bytesize > 255
+        return "application/octet-stream" unless value.match?(CONTENT_TYPE_PATTERN)
+
+        value
       end
 
       def self.assert_under_incomplete_cap!(user)
@@ -106,7 +111,7 @@ module Pwpush
 
       def self.incomplete_count_for(user)
         count = 0
-        ActiveStorage::Blob.unattached.where("active_storage_blobs.created_at > ?", INCOMPLETE_RETENTION.ago).find_each do |blob|
+        ActiveStorage::Blob.unattached.find_each do |blob|
           next unless Chunked.chunked_blob?(blob)
           next if Chunked.completed?(blob)
           next unless blob.metadata[USER_METADATA_KEY].to_s == user.id.to_s
@@ -121,11 +126,8 @@ module Pwpush
         count = 0
         ActiveStorage::Blob.unattached.where("active_storage_blobs.created_at < ?", cutoff).find_each do |blob|
           next unless Chunked.chunked_blob?(blob)
-          next if Chunked.completed?(blob)
-          next unless stale_incomplete?(blob, cutoff)
 
-          purge_incomplete!(blob)
-          count += 1
+          count += 1 if try_purge_incomplete!(blob, cutoff)
         end
         count
       end
@@ -142,14 +144,63 @@ module Pwpush
       def self.disk_blob_path(blob)
         service = ActiveStorage::Blob.service
         return unless service.class.name == "ActiveStorage::Service::DiskService" # rubocop:disable Style/ClassEqualityComparison
+        return unless blob.service_name == service.name.to_s
 
-        service.path_for(blob.key)
+        path = service.path_for(blob.key)
+        return unless confined_to_service_root?(path, service)
+
+        path
+      end
+
+      def self.confined_to_service_root?(path, service)
+        root = "#{File.expand_path(service.root)}#{File::SEPARATOR}"
+        File.expand_path(path).start_with?(root)
+      end
+
+      def self.lock_inode_matches?(lock, path)
+        File.stat(path).ino == lock.stat.ino
+      rescue Errno::ENOENT
+        false
+      end
+
+      def self.try_purge_incomplete!(blob, cutoff)
+        path = disk_blob_path(blob)
+        lock_path = path && "#{path}.lock"
+        purged = false
+
+        if lock_path
+          FileUtils.mkdir_p(File.dirname(path))
+          File.open(lock_path, File::CREAT | File::RDWR) do |lock|
+            return false unless lock.flock(File::LOCK_EX | File::LOCK_NB)
+            return false unless lock_inode_matches?(lock, lock_path)
+
+            purged = purge_if_eligible!(blob, cutoff)
+          end
+          FileUtils.rm_f(lock_path) if purged
+        else
+          purged = purge_if_eligible!(blob, cutoff)
+        end
+
+        purged
+      rescue => error
+        Rails.logger.warn("Chunked upload cleanup skipped blob=#{blob.id} (#{error.class})")
+        false
+      end
+
+      def self.purge_if_eligible!(blob, cutoff)
+        blob.reload
+        return false if Chunked.completed?(blob)
+        return false if blob.attachments.exists?
+        return false unless stale_incomplete?(blob, cutoff)
+
+        blob.purge
+        true
+      rescue ActiveRecord::RecordNotFound
+        false
       end
 
       def self.purge_incomplete!(blob)
-        path = disk_blob_path(blob)
-        FileUtils.rm_f("#{path}.lock") if path
-        blob.purge
+        try_purge_incomplete!(blob, Time.current)
       end
 
       def initialize(blob:, user:)
@@ -163,12 +214,16 @@ module Pwpush
       end
 
       def owner?
+        return false unless user&.id.present? && blob.metadata[USER_METADATA_KEY].present?
+
         blob.metadata[USER_METADATA_KEY].to_s == user.id.to_s
       end
 
       def chunk_size
         stored = blob.metadata[CHUNK_SIZE_METADATA_KEY].to_i
-        stored.positive? ? stored : Chunked.chunk_size_bytes
+        return Chunked.chunk_size_bytes unless stored.positive?
+
+        [stored, Chunked.chunk_size_bytes].min
       end
 
       def current_offset
@@ -176,9 +231,13 @@ module Pwpush
         File.exist?(path) ? File.size(path) : 0
       end
 
-      def as_json
+      def upload_signed_id
+        blob.signed_id(purpose: SIGNED_ID_PURPOSE, expires_in: INCOMPLETE_RETENTION)
+      end
+
+      def as_json(signed_id: nil)
         {
-          signed_id: blob.signed_id,
+          signed_id: signed_id || upload_signed_id,
           filename: blob.filename.to_s,
           byte_size: blob.byte_size,
           content_type: blob.content_type,
@@ -189,8 +248,6 @@ module Pwpush
       end
 
       def append!(offset:, io:, max_bytes: nil)
-        raise Error, I18n._("This upload is already complete.") if Chunked.completed?(blob)
-
         begin
           offset = Integer(offset)
         rescue ArgumentError, TypeError
@@ -203,6 +260,10 @@ module Pwpush
         raise Error.new(I18n._("Chunk is too large."), status: :content_too_large) if limit > chunk_size
 
         with_lock do
+          refresh_blob!
+          raise Error, I18n._("This upload is already complete.") if Chunked.completed?(blob)
+          raise Error.new(I18n._("This upload has already been attached."), status: :conflict) if blob.attachments.exists?
+
           current = current_offset
           raise OffsetMismatch, current if offset != current
 
@@ -213,42 +274,38 @@ module Pwpush
 
           copy_limit = [remaining, limit].min
           written = write_chunk(io, copy_limit)
+          if remaining.positive? && written.zero?
+            raise Error, I18n._("Chunk is empty.")
+          end
+          overflow = io.read(1)
+          if overflow.present?
+            raise Error.new(I18n._("Chunk is too large."), status: :content_too_large)
+          end
+
           as_json.merge(offset: current + written)
         end
       end
 
       def complete!
-        with_lock do
+        result = with_lock do
+          refresh_blob!
+          raise Error.new(I18n._("This upload has already been attached."), status: :conflict) if blob.attachments.exists?
+
           if Chunked.completed?(blob) && current_offset == blob.byte_size
-            return as_json.merge(completed: true)
+            as_json(signed_id: blob.signed_id).merge(completed: true)
+          else
+            finalize_locked!
           end
-
-          actual = current_offset
-          unless actual == blob.byte_size
-            raise Error, I18n._("The uploaded file does not match the expected size.")
-          end
-
-          unless FileLimits.allowed_byte_size?(actual)
-            abort_locked!
-            raise Error, FileLimits.too_large_message(filename: blob.filename.to_s)
-          end
-
-          attrs = {
-            byte_size: actual,
-            metadata: blob.metadata.merge(COMPLETED_METADATA_KEY => true)
-          }
-          checksum = checksum_for_complete
-          attrs[:checksum] = checksum if checksum
-          blob.update!(attrs)
-          delete_lock_file
-          as_json.merge(completed: true, offset: actual)
         end
+        delete_lock_file
+        result
       end
 
       def abort!
         with_lock do
           abort_locked!
         end
+        delete_lock_file
       end
 
       private
@@ -263,7 +320,17 @@ module Pwpush
       end
 
       def blob_path
-        disk_service.path_for(blob.key)
+        service = disk_service
+        unless blob.service_name == service.name.to_s
+          raise Error.new(I18n._("Upload not found."), status: :not_found)
+        end
+
+        path = service.path_for(blob.key)
+        unless self.class.confined_to_service_root?(path, service)
+          raise Error.new(I18n._("Upload not found."), status: :not_found)
+        end
+
+        path
       end
 
       def lock_path
@@ -271,12 +338,20 @@ module Pwpush
       end
 
       def with_lock
-        path = blob_path
-        FileUtils.mkdir_p(File.dirname(path))
-        File.open(lock_path, File::CREAT | File::RDWR) do |lock|
-          lock.flock(File::LOCK_EX)
-          yield
+        FileUtils.mkdir_p(File.dirname(blob_path))
+        8.times do
+          File.open(lock_path, File::CREAT | File::RDWR) do |lock|
+            lock.flock(File::LOCK_EX)
+            return yield if self.class.lock_inode_matches?(lock, lock_path)
+          end
         end
+        raise Error.new(I18n._("Could not acquire upload lock."), status: :conflict)
+      end
+
+      def refresh_blob!
+        blob.reload
+      rescue ActiveRecord::RecordNotFound
+        raise Error.new(I18n._("Upload not found."), status: :not_found)
       end
 
       def write_chunk(io, limit)
@@ -313,10 +388,42 @@ module Pwpush
         OpenSSL::Digest::MD5.file(path).base64digest
       end
 
-      def abort_locked!
+      def detect_content_type
         path = blob_path
-        FileUtils.rm_f(path)
-        delete_lock_file
+        return unless File.exist?(path)
+
+        Marcel::MimeType.for(
+          Pathname.new(path),
+          name: blob.filename.to_s,
+          declared_type: blob.content_type
+        )
+      end
+
+      def finalize_locked!
+        actual = current_offset
+        unless actual == blob.byte_size
+          raise Error, I18n._("The uploaded file does not match the expected size.")
+        end
+
+        unless FileLimits.allowed_byte_size?(actual)
+          abort_locked!
+          raise Error, FileLimits.too_large_message(filename: blob.filename.to_s)
+        end
+
+        attrs = {
+          byte_size: actual,
+          metadata: blob.metadata.merge(COMPLETED_METADATA_KEY => true)
+        }
+        checksum = checksum_for_complete
+        attrs[:checksum] = checksum if checksum
+        detected = detect_content_type
+        attrs[:content_type] = detected if detected.present?
+        blob.update!(attrs)
+        as_json(signed_id: blob.signed_id).merge(completed: true, offset: actual)
+      end
+
+      def abort_locked!
+        FileUtils.rm_f(blob_path)
         blob.purge if blob.persisted?
       end
 

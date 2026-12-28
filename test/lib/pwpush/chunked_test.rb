@@ -46,6 +46,13 @@ class Pwpush::ChunkedTest < ActiveSupport::TestCase
     assert_equal 16.megabytes, Pwpush::Chunked.chunk_size_bytes
   end
 
+  test "filters signed_id from logs" do
+    filtered = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      .filter("signed_id" => "keep-secret")
+
+    assert_equal "[FILTERED]", filtered["signed_id"]
+  end
+
   test "chunked_blob? detects metadata keys" do
     blob = ActiveStorage::Blob.create_and_upload!(
       io: StringIO.new("x"),

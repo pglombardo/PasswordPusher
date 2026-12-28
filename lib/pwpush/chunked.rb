@@ -23,6 +23,9 @@ module Pwpush
     CHUNK_SIZE_METADATA_KEY = "chunked_chunk_size"
     COMPLETED_METADATA_KEY = "chunked_completed"
     COPY_BUFFER_SIZE = 64.kilobytes
+    SIGNED_ID_PURPOSE = :chunked_upload
+    CHUNK_PUTS_PER_MINUTE = 300
+    CONTENT_TYPE_PATTERN = %r{\A[\w.+-]+/[\w.+-]+\z}
 
     module_function
 
