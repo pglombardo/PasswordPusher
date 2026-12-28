@@ -23,7 +23,7 @@
 
 ## What is Password Pusher?
 
-**Password Pusher** is an open source web app for sharing sensitive information safely. You push a password, note, file, or URL; the recipient gets a one-time link that expires after a set number of views and/or time. No more sending secrets over chat or email—encrypted, auditable, and auto-self-destruct.
+**Password Pusher** is an open source web app for sharing sensitive information safely. You push a password, note, file, or URL; the recipient gets a one-time link that expires after a set number of views and/or time. It supports file uploads up to 100GB. No more sending secrets over chat or email—encrypted, auditable, and auto-self-destruct.
 
 Use the [hosted service](https://pwpush.com) or run your own instance with Docker in minutes.
 
@@ -34,6 +34,7 @@ Use the [hosted service](https://pwpush.com) or run your own instance with Docke
 | | |
 |---|---|
 | **🔒 Secure by default** | Encrypted storage, optional passphrase, expiry by views and/or time. Sensitive data is removed entirely once expired. |
+| **📦 Large file uploads** | Supports file uploads up to 100GB, with progress, pause/resume, and automatic cleanup. See [Large file uploads](#large-file-uploads). |
 | **📋 Full audit trail** | See when links were created, viewed, and by whom (with logins). |
 | **🏠 Self-host or use hosted** | Use [pwpush.com](https://pwpush.com) or deploy your own—Docker, Kubernetes, [Helm](https://github.com/apnotic/pwpush-helm), or [one-click cloud](#one-click-deploy). Helm chart: [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm). Docs: [self-hosted Kubernetes](https://docs.pwpush.com/docs/self-hosted-kubernetes/). |
 | **🌐 Ready for teams** | 31 languages, light/dark theme, JSON API, [official CLI & Chrome Extension](#tools--extensions), and [many integrations](https://docs.pwpush.com/docs/3rd-party-tools/). |
@@ -268,9 +269,9 @@ File pushes accept up to **100GB per file** by default (`PWP__FILES__MAX_FILE_SI
 
 Signed **download** URLs expire after 5 minutes (`PWP__FILES__BLOB_URLS_EXPIRE_IN`). Signed **upload** URLs expire after 1 hour (`PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN`) so large PUTs can finish. Longer download URLs help big downloads complete; they also leave a leaked link valid longer.
 
-**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), retries failed parts, and can resume within the same page session. Files smaller than the part size keep the existing single PUT.
+**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), shows progress, retries failed parts, and can pause/resume within the same page session. Cancel aborts the in-progress multipart upload. Files smaller than the part size keep the existing single PUT.
 
-**Local disk storage** (`PWP__FILES__STORAGE=local`) uploads large files in 16MB chunks through Password Pusher (not a single PUT of the whole file). The browser shows progress, retries failed chunks, can pause/resume, and cancel cleans up the partial file. Finalize moves the assembled bytes into the Active Storage blob path (no extra full-file copy). Files smaller than 16MB keep the existing direct-upload path. Google Cloud Storage and Azure Blob are unchanged.
+**Local disk storage** (`PWP__FILES__STORAGE=local`) uploads large files in 16MB chunks through Password Pusher (not a single PUT of the whole file). The browser shows progress, retries failed chunks, can pause/resume, and cancel cleans up the partial file. Abandoned incomplete uploads are purged automatically after one day. Finalize moves the assembled bytes into the Active Storage blob path (no extra full-file copy). Files smaller than 16MB keep the existing direct-upload path. Google Cloud Storage and Azure Blob are unchanged.
 
 The JSON API and CLI still send files in one request; large API uploads are later work.
 
