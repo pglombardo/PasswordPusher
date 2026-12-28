@@ -54,7 +54,6 @@
             <div class="card rounded-3 mb-4">
                 <h5 class="card-header"><%= _('Add Files...') %></h5>
                 <div class="card-body">
-                    <div id="progress-bars" class="list-group"></div>
                     <div data-controller="multi-upload"
                          data-multi-upload-max-files-value="<%= @push.settings_for_kind.max_file_uploads %>"
                          data-multi-upload-max-file-size-value="<%= Pwpush::FileLimits.max_file_size_bytes.to_i %>"
@@ -68,7 +67,18 @@
                          data-multi-upload-complete-url-value="<%= complete_multipart_uploads_path %>"
                          data-multi-upload-abort-url-value="<%= abort_multipart_uploads_path %>"
                          data-multi-upload-cancel-label-value="<%= _('Cancel upload') %>"
-                         data-multi-upload-uploading-label-value="<%= _('Uploading...') %>">
+                         data-multi-upload-uploading-label-value="<%= _('Uploading...') %>"
+                         data-multi-upload-pause-label-value="<%= _('Pause') %>"
+                         data-multi-upload-resume-label-value="<%= _('Resume') %>"
+                         data-multi-upload-pending-label-value="<%= _('Pending') %>"
+                         data-multi-upload-chunked-enabled-value="<%= Pwpush::Chunked.available? %>"
+                         data-multi-upload-chunk-size-value="<%= Pwpush::Chunked.available? ? Pwpush::Chunked.chunk_size_bytes : 0 %>"
+                         data-multi-upload-chunked-create-url-value="<%= chunked_uploads_path %>"
+                         data-multi-upload-chunked-status-url-value="<%= chunked_upload_path %>"
+                         data-multi-upload-chunked-chunks-url-value="<%= chunks_chunked_uploads_path %>"
+                         data-multi-upload-chunked-complete-url-value="<%= complete_chunked_uploads_path %>"
+                         data-multi-upload-chunked-abort-url-value="<%= abort_chunked_uploads_path %>">
+                        <div id="progress-bars" class="list-group"></div>
                         <div id="file-size-error" class="alert alert-danger d-none" role="alert"></div>
                         <div id="selected-files" data-multi-upload-target="files" class="list-group"></div>
                         <div class="file my-3">

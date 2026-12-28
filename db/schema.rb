@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.integer "blob_id", null: false
     t.datetime "created_at", precision: nil, null: false
@@ -30,6 +30,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.string "key", null: false
     t.text "metadata"
     t.string "service_name", null: false
+    t.index ["created_at"], name: "index_active_storage_blobs_on_created_at"
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 

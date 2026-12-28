@@ -22,6 +22,21 @@ class ActiveStorage::DirectUploadsControllerTest < ActionDispatch::IntegrationTe
     assert_response :unauthorized
   end
 
+  def test_rejects_reserved_blob_metadata_keys
+    sign_in @user
+
+    %w[chunked_user_id multipart_upload_id].each do |key|
+      assert_no_difference -> { ActiveStorage::Blob.count } do
+        post rails_direct_uploads_url, params: blob_params(byte_size: 100).deep_merge(
+          blob: {metadata: {key => "1"}}
+        ), as: :json
+      end
+
+      assert_response :unprocessable_content
+      assert_equal "Invalid blob metadata.", JSON.parse(@response.body)["error"]
+    end
+  end
+
   def test_signed_in_create_succeeds_when_login_is_required
     sign_in @user
 

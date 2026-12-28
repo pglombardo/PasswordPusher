@@ -30,6 +30,11 @@ production:
     queue: recurring
     schedule: every day at 2am
 
+  cleanup_chunked_uploads:
+    class: CleanupChunkedUploadsJob
+    queue: recurring
+    schedule: every hour
+
   cleanup_cache:
     class: CleanupCacheJob
     queue: recurring
@@ -65,6 +70,11 @@ development:
     class: PurgeUnattachedBlobsJob
     queue: recurring
     schedule: every day at 2am
+
+  cleanup_chunked_uploads:
+    class: CleanupChunkedUploadsJob
+    queue: recurring
+    schedule: every hour
 
   cleanup_cache:
     class: CleanupCacheJob

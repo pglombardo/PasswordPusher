@@ -23,6 +23,7 @@ class Push < ApplicationRecord
   validate :check_files_for_file, if: :file?
   validate :check_file_sizes
   validate :check_multipart_blobs
+  validate :check_chunked_blobs
   validate :check_payload_for_url, if: :url?
   validate :check_payload_for_qr, if: :qr?
 
@@ -161,6 +162,19 @@ class Push < ApplicationRecord
     blob.metadata[Pwpush::Multipart::USER_METADATA_KEY].present? ||
       blob.metadata[Pwpush::Multipart::UPLOAD_ID_METADATA_KEY].present? ||
       blob.metadata.key?(Pwpush::Multipart::COMPLETED_METADATA_KEY)
+  end
+
+  def check_chunked_blobs
+    files.attachments.reject(&:persisted?).each do |attachment|
+      blob = attachment.blob
+      next unless Pwpush::Chunked.chunked_blob?(blob)
+
+      completed = Pwpush::Chunked.completed?(blob)
+      owner_id = blob.metadata[Pwpush::Chunked::USER_METADATA_KEY].to_s
+      unless completed && user.present? && owner_id == user.id.to_s
+        errors.add(:files, I18n._("File upload is incomplete."))
+      end
+    end
   end
 
   def check_payload_for_text

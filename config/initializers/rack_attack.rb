@@ -45,7 +45,7 @@ if defined? Rack::Attack
       #
       if Settings.throttling&.minute.present?
         throttle("req/minute/ip", limit: Settings.throttling.minute, period: 1.minute) do |req|
-          req.ip unless req.path.start_with?("/assets") || req.path == "/up"
+          req.ip unless Rack::Attack.skip_minute_ip_throttle?(req)
         end
       end
 
@@ -53,9 +53,15 @@ if defined? Rack::Attack
       #
       if Settings.throttling&.second.present?
         throttle("req/second/ip", limit: Settings.throttling.second, period: 1.second) do |req|
-          req.ip unless req.path == "/up"
+          req.ip unless Rack::Attack.skip_ip_throttle?(req)
         end
       end
+    end
+
+    # Keep in sync with Pwpush::Chunked::CHUNK_PUTS_PER_MINUTE (lib is not
+    # autoloaded yet while this initializer runs).
+    throttle("chunked/chunks/ip", limit: 300, period: 1.minute) do |req|
+      req.ip if Rack::Attack.authenticated_chunk_put?(req)
     end
 
     ### Prevent Brute-Force Login Attacks
@@ -66,6 +72,35 @@ if defined? Rack::Attack
     #
     # Another common method of attack is to use a swarm of computers with
     # different IPs to try brute-forcing a password for a specific account.
+
+    # /assets stays exempt from the per-minute IP throttle only (same as before
+    # chunked uploads). The per-second throttle still counts /assets.
+    def self.skip_minute_ip_throttle?(req)
+      return true if req.path.start_with?("/assets")
+
+      skip_ip_throttle?(req)
+    end
+
+    # Authenticated local-disk chunk PUTs skip the generic IP throttles and
+    # use the dedicated chunked/chunks/ip limit plus the controller rate_limit.
+    def self.skip_ip_throttle?(req)
+      return true if req.path == "/up"
+
+      authenticated_chunk_put?(req)
+    end
+
+    def self.authenticated_chunk_put?(req)
+      return false unless Pwpush::Chunked.available?
+
+      req.put? && req.path == "/pfb/chunked_uploads/chunks" && authenticated_upload_session?(req)
+    end
+
+    def self.authenticated_upload_session?(req)
+      warden = req.env["warden"]
+      return warden.authenticated?(:user) if warden
+
+      false
+    end
 
     # Throttle POST requests to /users/sign_in by IP address
     #

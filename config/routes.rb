@@ -22,6 +22,14 @@ Rails.application.routes.draw do
     post "/pfb/multipart_uploads/complete", to: "multipart_uploads#complete", as: :complete_multipart_uploads
     post "/pfb/multipart_uploads/abort", to: "multipart_uploads#abort", as: :abort_multipart_uploads
 
+    # Local-disk browser chunked uploads. Auth matches file-push creation.
+    # S3 / GCS / Azure 404 these and keep multipart or Active Storage direct upload.
+    post "/pfb/chunked_uploads", to: "chunked_uploads#create", as: :chunked_uploads
+    get "/pfb/chunked_uploads", to: "chunked_uploads#show", as: :chunked_upload
+    put "/pfb/chunked_uploads/chunks", to: "chunked_uploads#chunks", as: :chunks_chunked_uploads
+    post "/pfb/chunked_uploads/complete", to: "chunked_uploads#complete", as: :complete_chunked_uploads
+    post "/pfb/chunked_uploads/abort", to: "chunked_uploads#abort", as: :abort_chunked_uploads
+
     get "/pages/*id" => "pages#show", :as => :page, :format => false
 
     mount Mailbin::Engine => :mailbin if Rails.env.development?

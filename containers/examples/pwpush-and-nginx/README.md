@@ -10,7 +10,7 @@ The example `nginx.conf` is sized for the default `PWP__FILES__MAX_FILE_SIZE=100
 
 Web **direct uploads** to S3, GCS, or Azure go from the browser to the storage provider. S3-compatible backends also PUT file **parts** (multipart) to the bucket. Those PUTs do not pass through this proxy, so nginx body limits only affect:
 
-- local disk storage (`PWP__FILES__STORAGE=local`)
+- local disk storage (`PWP__FILES__STORAGE=local`): the web form sends **16MB chunks** (`PUT /pfb/chunked_uploads/chunks`), so `client_max_body_size` must be at least 16MB for that path. JSON API attachments still send the whole file in one body.
 - JSON API file attachments (the file is in the app request body)
 - the small `POST /pfb/direct_uploads` that creates the blob before a direct upload
 
@@ -35,4 +35,4 @@ HTTP_WRITE_TIMEOUT=3600
 
 ### Cloudflare
 
-Cloudflare's free/pro HTTP body limit is 100MB. Direct-to-object-storage uploads bypass that because the PUT goes to the bucket host, not through Cloudflare. Local-disk and JSON API uploads that pass through Cloudflare cannot exceed 100MB unless you are on a plan that raises that cap, or you skip Cloudflare for those routes.
+Cloudflare's free/pro HTTP body limit is 100MB. Direct-to-object-storage uploads bypass that because the PUT goes to the bucket host, not through Cloudflare. Local-disk **web** uploads send 16MB chunks and fit under that cap. JSON API attachments that pass through Cloudflare cannot exceed 100MB unless you are on a plan that raises that cap, or you skip Cloudflare for those routes.
