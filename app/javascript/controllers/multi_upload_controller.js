@@ -34,6 +34,7 @@ export default class extends Controller {
     uploadingLabel: { type: String, default: "Uploading..." },
     pauseLabel: { type: String, default: "Pause" },
     resumeLabel: { type: String, default: "Resume" },
+    pendingLabel: { type: String, default: "Pending" },
     chunkedEnabled: { type: Boolean, default: false },
     chunkSize: { type: Number, default: 0 },
     chunkedCreateUrl: { type: String, default: "" },
@@ -282,6 +283,7 @@ export default class extends Controller {
     this.abortController = new AbortController()
     this.beginUploadUi()
     this.hideSelectedFiles()
+    this.prepopulateProgressBars(files)
 
     try {
       for (const [index, file] of files.entries()) {
@@ -376,31 +378,40 @@ export default class extends Controller {
       .flatMap((input) => [...input.files])
   }
 
+  usesChunked(file) {
+    return this.chunkedEnabledValue && this.chunkSizeValue > 0 && file.size >= this.chunkSizeValue
+  }
+
+  usesMultipart(file) {
+    return this.multipartEnabledValue && this.partSizeValue > 0 && file.size >= this.partSizeValue
+  }
+
   async uploadFile(file, index) {
     const barId = `multipart-${index}`
-    const useChunked = this.chunkedEnabledValue && this.chunkSizeValue > 0 && file.size >= this.chunkSizeValue
-    const useMultipart = this.multipartEnabledValue && this.partSizeValue > 0 && file.size >= this.partSizeValue
-    this.ensureProgressBar(barId, file.name, { chunked: useChunked, cancelable: true })
+    const useChunked = this.usesChunked(file)
+    this.activateProgressBar(barId, { chunked: useChunked })
 
     if (useChunked) {
       const result = await this.chunkedUploader.start(file, this.chunkSizeValue, {
         signal: this.abortController.signal,
         onProgress: (percent) => this.setProgress(barId, percent)
       })
-      this.setProgress(barId, 100)
+      this.completeProgressBar(barId)
       return result.signed_id
     }
 
-    if (useMultipart) {
+    if (this.usesMultipart(file)) {
       const result = await this.uploader.start(file, this.partSizeValue, {
         signal: this.abortController.signal,
         onProgress: (percent) => this.setProgress(barId, percent)
       })
-      this.setProgress(barId, 100)
+      this.completeProgressBar(barId)
       return result.signed_id
     }
 
-    return this.directUpload(file, barId)
+    const signedId = await this.directUpload(file, barId)
+    this.completeProgressBar(barId)
+    return signedId
   }
 
   directUpload(file, barId) {
@@ -428,7 +439,13 @@ export default class extends Controller {
     })
   }
 
-  ensureProgressBar(id, name, { chunked = false, cancelable = false } = {}) {
+  prepopulateProgressBars(files) {
+    files.forEach((file, index) => {
+      this.ensureProgressBar(`multipart-${index}`, file.name, { pending: true })
+    })
+  }
+
+  ensureProgressBar(id, name, { pending = false } = {}) {
     if (document.getElementById(`progress-${id}`)) return
 
     const files = document.getElementById("selected-files")
@@ -440,7 +457,7 @@ export default class extends Controller {
     li.id = `progress-${id}`
 
     const header = document.createElement("div")
-    header.className = "d-flex flex-wrap align-items-center gap-2 mb-1"
+    header.className = "d-flex flex-wrap align-items-center gap-2 mb-1 upload-card-header"
 
     const label = document.createElement("div")
     label.className = "small text-truncate min-w-0 flex-grow-1"
@@ -448,16 +465,14 @@ export default class extends Controller {
     label.title = name
 
     header.append(label)
-    if (chunked || cancelable) {
-      header.append(this.buildUploadControls({ chunked }))
-    }
+    if (pending) header.append(this.buildPendingBadge())
 
     const progress = document.createElement("div")
     progress.className = "progress"
     progress.style.height = "1.5rem"
 
     const progressBar = document.createElement("div")
-    progressBar.className = "progress-bar progress-bar-striped progress-bar-animated"
+    progressBar.className = "progress-bar"
     progressBar.setAttribute("role", "progressbar")
     progressBar.setAttribute("aria-label", name)
     progressBar.setAttribute("aria-valuenow", "0")
@@ -472,9 +487,67 @@ export default class extends Controller {
     bars.append(li)
   }
 
+  activateProgressBar(id, { chunked = false } = {}) {
+    const li = document.getElementById(`progress-${id}`)
+    if (!li) return
+
+    document.querySelectorAll("#progress-bars .upload-active").forEach((element) => {
+      element.classList.remove("upload-active")
+    })
+    li.classList.add("upload-active")
+    this.setCardStatus(li, { chunked })
+
+    const bar = document.getElementById(`direct-upload-${id}`)
+    if (bar) bar.classList.add("progress-bar-striped", "progress-bar-animated")
+  }
+
+  completeProgressBar(id) {
+    this.setProgress(id, 100)
+    const li = document.getElementById(`progress-${id}`)
+    if (!li) return
+
+    li.classList.remove("upload-active")
+    li.classList.add("upload-complete")
+    this.setCardStatus(li, { complete: true })
+
+    const bar = document.getElementById(`direct-upload-${id}`)
+    if (bar) bar.classList.remove("progress-bar-striped", "progress-bar-animated")
+  }
+
+  setCardStatus(li, { chunked = false, complete = false } = {}) {
+    const header = li.querySelector(".upload-card-header")
+    if (!header) return
+    header.querySelector(".upload-card-controls")?.remove()
+    if (complete) {
+      header.append(this.buildCompleteIndicator())
+    } else {
+      header.append(this.buildUploadControls({ chunked }))
+    }
+  }
+
+  buildPendingBadge() {
+    const controls = document.createElement("div")
+    controls.className = "upload-card-controls flex-shrink-0 ms-auto"
+    const badge = document.createElement("span")
+    badge.className = "badge rounded-pill text-bg-light text-secondary border upload-pending"
+    badge.textContent = this.pendingLabelValue
+    controls.append(badge)
+    return controls
+  }
+
+  buildCompleteIndicator() {
+    const controls = document.createElement("div")
+    controls.className = "upload-card-controls flex-shrink-0 ms-auto"
+    const icon = document.createElement("em")
+    icon.className = "bi bi-check-lg text-success"
+    icon.setAttribute("aria-hidden", "true")
+    controls.append(icon)
+    return controls
+  }
+
   buildUploadControls({ chunked }) {
     const controls = document.createElement("div")
-    controls.className = "d-flex align-items-center gap-1 flex-shrink-0 ms-auto"
+    controls.className = "d-flex align-items-center gap-1 flex-shrink-0 ms-auto upload-card-controls"
 
     if (chunked) {
       controls.append(this.buildControlButton({
@@ -606,7 +679,7 @@ export default class extends Controller {
     document.querySelectorAll(".chunked-resume").forEach((element) => {
       element.classList.toggle("d-none", !paused)
     })
-    document.querySelectorAll("#progress-bars .progress-bar").forEach((element) => {
+    document.querySelectorAll("#progress-bars .upload-active .progress-bar").forEach((element) => {
       element.classList.toggle("progress-bar-animated", !paused)
     })
   }
