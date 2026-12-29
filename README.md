@@ -265,6 +265,55 @@ _Note: If you didn't set `TLS_DOMAIN`, uncomment port 5100 and visit the applica
 
 ### Large file uploads
 
+Supported file storage backends ([configuration](https://docs.pwpush.com/docs/self-hosted-configuration/#file-storage-backends)):
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#local-disk"><img src="app/assets/images/storage-backends/local-disk.svg#gh-light-mode-only" alt="Local disk" height="40"><img src="app/assets/images/storage-backends/local-disk-dark.svg#gh-dark-mode-only" alt="Local disk" height="40"></a><br>
+      Local disk
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#amazon-s3"><img src="app/assets/images/storage-backends/amazon-s3.svg" alt="Amazon S3" height="40"></a><br>
+      Amazon S3
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#google-cloud-storage"><img src="app/assets/images/storage-backends/google-cloud-storage.svg" alt="Google Cloud Storage" height="40"></a><br>
+      Google Cloud Storage
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#azure-storage"><img src="app/assets/images/storage-backends/azure-blob-storage.svg" alt="Azure Blob Storage" height="40"></a><br>
+      Azure Blob Storage
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#minio"><img src="app/assets/images/storage-backends/minio.svg" alt="MinIO" height="40"></a><br>
+      MinIO
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#backblaze-b2"><img src="app/assets/images/storage-backends/backblaze-b2.svg" alt="Backblaze B2" height="40"></a><br>
+      Backblaze B2
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#cloudflare-r2"><img src="app/assets/images/storage-backends/cloudflare-r2.svg" alt="Cloudflare R2" height="40"></a><br>
+      Cloudflare R2
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#digital-ocean-spaces"><img src="app/assets/images/storage-backends/digitalocean-spaces.svg" alt="DigitalOcean Spaces" height="40"></a><br>
+      DigitalOcean Spaces
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#linode-object-storage"><img src="app/assets/images/storage-backends/linode-akamai.svg" alt="Linode (Akamai) Object Storage" height="40"></a><br>
+      Linode (Akamai)
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#wasabi"><img src="app/assets/images/storage-backends/wasabi.svg" alt="Wasabi" height="40"></a><br>
+      Wasabi
+    </td>
+  </tr>
+</table>
+
 File pushes accept up to **100GB per file** by default (`PWP__FILES__MAX_FILE_SIZE`). Set that to `0` or `unlimited` for no application-level cap. The web form checks the size before upload starts; the server also rejects oversized direct-upload blob creates and JSON API attachments.
 
 Signed **download** URLs expire after 5 minutes (`PWP__FILES__BLOB_URLS_EXPIRE_IN`). Signed **upload** URLs expire after 1 hour (`PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN`) so large PUTs can finish. Longer download URLs help big downloads complete; they also leave a leaked link valid longer.

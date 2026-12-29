@@ -83,7 +83,13 @@ RUN echo "Precompiling bootsnap for ${TARGETARCH:-unknown}" && \
 # Precompile Rails assets - this layer will be rebuilt when assets change
 RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
 
-RUN rm -rf tmp/cache tmp/pids tmp/sockets app/assets/images/features
+# Drop README-only images after precompile. storage-backends is also in
+# .dockerignore so it never enters the build context; rm covers a copy that
+# still lands here (and any Propshaft output under public/assets).
+RUN rm -rf tmp/cache tmp/pids tmp/sockets \
+      app/assets/images/features \
+      app/assets/images/storage-backends \
+      public/assets/storage-backends
 
 ################## Build done ##################
 
