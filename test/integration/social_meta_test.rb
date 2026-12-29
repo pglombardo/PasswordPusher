@@ -21,21 +21,24 @@ class SocialMetaTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:type'][content=?]", "website"
     assert_select "meta[property='og:url'][content=?]", "http://www.example.com/"
     assert_select "meta[property='og:site_name'][content=?]", "Password Pusher"
-    assert_select "meta[property='og:locale'][content=?]", "en"
+    assert_select "meta[property='og:locale'][content=?]", "en_US"
     assert_select "meta[property='og:image']" do |elements|
-      assert_match %r{\Ahttp://www\.example\.com/assets/logo-transparent-sm-bare}, elements.first["content"]
+      assert_match %r{\Ahttp://www\.example\.com/assets/og-image}, elements.first["content"]
     end
-    assert_select "meta[property='og:image:width'][content=?]", "260"
-    assert_select "meta[property='og:image:height'][content=?]", "260"
-    assert_select "meta[property='og:image:alt'][content=?]", "Password Pusher"
-    assert_select "meta[name='twitter:card'][content=?]", "summary"
+    assert_select "meta[property='og:image:width'][content=?]", "1200"
+    assert_select "meta[property='og:image:height'][content=?]", "630"
+    assert_select "meta[property='og:image:type'][content=?]", "image/png"
+    assert_select "meta[property='og:image:alt'][content=?]",
+      "Password Pusher: share sensitive information with self-destructing links"
+    assert_select "meta[name='twitter:card'][content=?]", "summary_large_image"
     assert_select "meta[name='twitter:title'][content=?]", "Password Pusher"
     assert_select "meta[name='twitter:description'][content=?]", DEFAULT_DESCRIPTION
     assert_select "meta[name='twitter:url'][content=?]", "http://www.example.com/"
     assert_select "meta[name='twitter:image']" do |elements|
-      assert_match %r{\Ahttp://www\.example\.com/assets/logo-transparent-sm-bare}, elements.first["content"]
+      assert_match %r{\Ahttp://www\.example\.com/assets/og-image}, elements.first["content"]
     end
-    assert_select "meta[name='twitter:image:alt'][content=?]", "Password Pusher"
+    assert_select "meta[name='twitter:image:alt'][content=?]",
+      "Password Pusher: share sensitive information with self-destructing links"
     assert_select "link[rel=canonical][href=?]", "http://www.example.com/"
   end
 
@@ -55,9 +58,13 @@ class SocialMetaTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:image'][content=?]", "https://cdn.example.com/acme-og.png"
     assert_select "meta[property='og:image:width']", count: 0
     assert_select "meta[property='og:image:height']", count: 0
+    assert_select "meta[property='og:image:type']", count: 0
+    assert_select "meta[property='og:image:alt'][content=?]", "Acme Corp.: Acme internal secret sharing."
+    assert_select "meta[name='twitter:card'][content=?]", "summary_large_image"
     assert_select "meta[name='twitter:title'][content=?]", "Acme Corp."
     assert_select "meta[name='twitter:description'][content=?]", "Acme internal secret sharing."
     assert_select "meta[name='twitter:image'][content=?]", "https://cdn.example.com/acme-og.png"
+    assert_select "meta[name='twitter:image:alt'][content=?]", "Acme Corp.: Acme internal secret sharing."
   end
 
   test "branded tags fall back to custom logo when og_image is unset" do
@@ -70,6 +77,8 @@ class SocialMetaTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:image'][content=?]", "http://www.example.com/logos/acme.png"
     assert_select "meta[name='twitter:image'][content=?]", "http://www.example.com/logos/acme.png"
     assert_select "meta[property='og:image:width']", count: 0
+    assert_select "meta[property='og:image:type']", count: 0
+    assert_select "meta[name='twitter:card'][content=?]", "summary"
   end
 
   test "secret push page does not leak token or payload in preview tags" do
