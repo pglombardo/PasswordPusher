@@ -145,6 +145,104 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     assert_nil ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
   end
 
+  def test_interleaved_sessions_keep_refreshed_tokens_on_their_own_blobs
+    sign_in @user
+    alpha = create_upload(filename: "alpha.bin", byte_size: 16)
+    beta = create_upload(filename: "beta.bin", byte_size: 16)
+    assert_not_equal alpha["signed_id"], beta["signed_id"]
+
+    put_chunk(alpha["signed_id"], 0, "aaaaaaaa")
+    assert_response :success
+    alpha_token = JSON.parse(@response.body)["signed_id"]
+    put_chunk(beta["signed_id"], 0, "bbbbbbbb")
+    assert_response :success
+    beta_token = JSON.parse(@response.body)["signed_id"]
+    assert_not_equal alpha_token, beta_token
+
+    put_chunk(alpha_token, 0, "xxxxxxxx")
+    assert_response :conflict
+    assert_equal 8, JSON.parse(@response.body)["offset"]
+    assert_equal "bbbbbbbb", File.binread(blob_path_for(beta_token))
+
+    put_chunk(alpha_token, 8, "AAAAAAAA")
+    assert_response :success
+    alpha_token = JSON.parse(@response.body)["signed_id"]
+    put_chunk(beta_token, 8, "BBBBBBBB")
+    assert_response :success
+    beta_token = JSON.parse(@response.body)["signed_id"]
+
+    assert_equal "aaaaaaaaAAAAAAAA", File.binread(blob_path_for(alpha_token))
+    assert_equal "bbbbbbbbBBBBBBBB", File.binread(blob_path_for(beta_token))
+    assert_equal blob_for(alpha_token).id, blob_for(alpha["signed_id"]).id
+    assert_equal blob_for(beta_token).id, blob_for(beta["signed_id"]).id
+    assert_not_equal blob_for(alpha_token).id, blob_for(beta_token).id
+    assert_nil ActiveStorage::Blob.find_signed(alpha_token)
+    assert_nil ActiveStorage::Blob.find_signed(beta_token)
+  end
+
+  def test_incomplete_cap_allows_several_in_flight_sessions_up_to_the_limit
+    Settings.files.max_file_uploads = 2
+    sign_in @user
+
+    first = create_upload(filename: "one.bin", byte_size: 8)
+    second = create_upload(filename: "two.bin", byte_size: 8)
+    put_chunk(first["signed_id"], 0, "aaaaaaaa")
+    put_chunk(second["signed_id"], 0, "bbbbbbbb")
+
+    post chunked_uploads_url, params: valid_create_params(filename: "three.bin"), as: :json
+    assert_response :conflict
+
+    post complete_chunked_uploads_url, params: {signed_id: first["signed_id"]}, as: :json
+    assert_response :success
+    post complete_chunked_uploads_url, params: {signed_id: second["signed_id"]}, as: :json
+    assert_response :success
+  end
+
+  def test_aborting_one_session_leaves_the_other_intact
+    sign_in @user
+    alpha = create_upload(filename: "alpha.bin", byte_size: 16)
+    beta = create_upload(filename: "beta.bin", byte_size: 16)
+    put_chunk(alpha["signed_id"], 0, "aaaaaaaa")
+    put_chunk(beta["signed_id"], 0, "bbbbbbbb")
+    beta_token = JSON.parse(@response.body)["signed_id"]
+    beta_path = blob_path_for(beta_token)
+
+    post abort_chunked_uploads_url, params: {signed_id: alpha["signed_id"]}, as: :json
+    assert_response :no_content
+    assert_nil ActiveStorage::Blob.find_signed(alpha["signed_id"], purpose: :chunked_upload)
+    assert File.exist?(beta_path)
+    assert_equal "bbbbbbbb", File.binread(beta_path)
+
+    put_chunk(beta_token, 8, "BBBBBBBB")
+    assert_response :success
+    post complete_chunked_uploads_url, params: {signed_id: beta_token}, as: :json
+    assert_response :success
+    completed = JSON.parse(@response.body)
+    blob = ActiveStorage::Blob.find_signed(completed["signed_id"])
+    assert_equal "bbbbbbbbBBBBBBBB", blob.download
+  end
+
+  def test_completing_two_sessions_attaches_every_file_to_a_push
+    sign_in @user
+    alpha = create_upload(filename: "alpha.bin", byte_size: 8)
+    beta = create_upload(filename: "beta.bin", byte_size: 8)
+    put_chunk(alpha["signed_id"], 0, "aaaaaaaa")
+    put_chunk(beta["signed_id"], 0, "bbbbbbbb")
+
+    post complete_chunked_uploads_url, params: {signed_id: alpha["signed_id"]}, as: :json
+    alpha_blob_id = JSON.parse(@response.body)["signed_id"]
+    post complete_chunked_uploads_url, params: {signed_id: beta["signed_id"]}, as: :json
+    beta_blob_id = JSON.parse(@response.body)["signed_id"]
+
+    push = Push.new(kind: :file, user: @user, payload: "note")
+    push.files.attach([alpha_blob_id, beta_blob_id])
+    assert push.save
+    assert_equal 2, push.files.count
+    names = push.files.map { |file| file.filename.to_s }
+    assert_includes names, "alpha.bin"
+    assert_includes names, "beta.bin"
+  end
+
   def test_abort_after_attach_returns_conflict_and_keeps_the_bytes
     sign_in @user
 
@@ -356,12 +454,26 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
       }
   end
 
-  def valid_create_params(byte_size: 8)
+  def valid_create_params(byte_size: 8, filename: "payload.bin")
     {
-      filename: "payload.bin",
+      filename: filename,
       byte_size: byte_size,
       content_type: "application/octet-stream"
     }
+  end
+
+  def create_upload(filename:, byte_size:)
+    post chunked_uploads_url, params: valid_create_params(filename: filename, byte_size: byte_size), as: :json
+    assert_response :created
+    JSON.parse(@response.body)
+  end
+
+  def blob_for(signed_id)
+    ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
+  end
+
+  def blob_path_for(signed_id)
+    ActiveStorage::Blob.service.path_for(blob_for(signed_id).key)
   end
 
   def with_forgery_protection

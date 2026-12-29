@@ -28,6 +28,63 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
     assert_not File.exist?(session.send(:blob_path))
   end
 
+  test "two sessions for the same user accept interleaved chunks" do
+    alpha = create_session(byte_size: 16, filename: "alpha.bin")
+    beta = create_session(byte_size: 16, filename: "beta.bin")
+
+    alpha_first = alpha.append!(offset: 0, io: StringIO.new("aaaaaaaa"), max_bytes: 8)
+    beta_first = beta.append!(offset: 0, io: StringIO.new("bbbbbbbb"), max_bytes: 8)
+    alpha_second = alpha.append!(offset: 8, io: StringIO.new("AAAAAAAA"), max_bytes: 8)
+    beta_second = beta.append!(offset: 8, io: StringIO.new("BBBBBBBB"), max_bytes: 8)
+
+    assert_equal "aaaaaaaaAAAAAAAA", File.binread(alpha.send(:blob_path))
+    assert_equal "bbbbbbbbBBBBBBBB", File.binread(beta.send(:blob_path))
+    assert_equal alpha.blob.id, ActiveStorage::Blob.find_signed(alpha_second[:signed_id], purpose: :chunked_upload).id
+    assert_equal beta.blob.id, ActiveStorage::Blob.find_signed(beta_second[:signed_id], purpose: :chunked_upload).id
+    assert_not_equal alpha_first[:signed_id], beta_first[:signed_id]
+    assert_nil ActiveStorage::Blob.find_signed(alpha_second[:signed_id])
+    assert_nil ActiveStorage::Blob.find_signed(beta_second[:signed_id])
+  end
+
+  test "a refreshed token from one session does not address another session's blob" do
+    alpha = create_session(byte_size: 16, filename: "alpha.bin")
+    beta = create_session(byte_size: 16, filename: "beta.bin")
+    token_a = alpha.append!(offset: 0, io: StringIO.new("aaaaaaaa"), max_bytes: 8)[:signed_id]
+    beta.append!(offset: 0, io: StringIO.new("bbbbbbbb"), max_bytes: 8)
+
+    found = Pwpush::Chunked::Session.find!(token_a, user: @user)
+    assert_equal alpha.blob.id, found.blob.id
+    assert_not_equal beta.blob.id, found.blob.id
+    assert_equal "aaaaaaaa", File.binread(alpha.send(:blob_path))
+    assert_equal "bbbbbbbb", File.binread(beta.send(:blob_path))
+
+    error = assert_raises(Pwpush::Chunked::Session::OffsetMismatch) do
+      found.append!(offset: 0, io: StringIO.new("xxxxxxxx"), max_bytes: 8)
+    end
+    assert_equal 8, error.current_offset
+    assert_equal "bbbbbbbb", File.binread(beta.send(:blob_path))
+  end
+
+  test "aborting one session leaves the other session's bytes intact" do
+    alpha = create_session(byte_size: 16, filename: "alpha.bin")
+    beta = create_session(byte_size: 16, filename: "beta.bin")
+    alpha.append!(offset: 0, io: StringIO.new("aaaaaaaa"), max_bytes: 8)
+    beta.append!(offset: 0, io: StringIO.new("bbbbbbbb"), max_bytes: 8)
+    alpha_path = alpha.send(:blob_path)
+    beta_path = beta.send(:blob_path)
+
+    alpha.abort!
+
+    assert_not File.exist?(alpha_path)
+    assert_nil ActiveStorage::Blob.find_by(id: alpha.blob.id)
+    assert File.exist?(beta_path)
+    assert_equal "bbbbbbbb", File.binread(beta_path)
+    beta.append!(offset: 8, io: StringIO.new("BBBBBBBB"), max_bytes: 8)
+    result = beta.complete!
+    assert result[:completed]
+    assert_equal "bbbbbbbbBBBBBBBB", File.binread(beta_path)
+  end
+
   test "append writes through to the disk service path and tracks offset" do
     session = create_session(byte_size: 16)
     session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
@@ -385,10 +442,10 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
 
   private
 
-  def create_session(byte_size:)
+  def create_session(byte_size:, filename: "payload.bin")
     Pwpush::Chunked::Session.create!(
       user: @user,
-      filename: "payload.bin",
+      filename: filename,
       byte_size: byte_size,
       content_type: "application/octet-stream"
     )

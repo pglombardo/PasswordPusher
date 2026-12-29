@@ -49,6 +49,117 @@ class FilePushChunkedUiTest < ApplicationSystemTestCase
     assert_selector "a.list-group-item.list-group-item-action", count: 2
   end
 
+  test "form attaches a below-threshold file with a chunked file in one push" do
+    small = Rails.root.join("test/fixtures/files/test-file.txt")
+    large = Rails.root.join("test/fixtures/files/monkey.png")
+    assert_operator File.size(small), :<, ForceChunkedChunkSize.bytes
+    assert_operator File.size(large), :>=, ForceChunkedChunkSize.bytes
+
+    visit new_push_path(tab: "files")
+    assert_selector "[data-multi-upload-chunked-enabled-value='true']"
+    attach_file "push_files", [small, large].map(&:to_s), make_visible: true
+    assert_selector ".selected-file", text: "test-file.txt", wait: 5
+    assert_selector ".selected-file", text: "monkey.png", wait: 5
+
+    click_button "Push It!"
+    assert_text "Push Created", wait: 30
+
+    click_link "View This Push"
+    click_link "Click Here to Proceed" if page.has_link?("Click Here to Proceed", wait: 3)
+    assert_text "Attached Files", wait: 10
+    assert_text "test-file.txt"
+    assert_text "monkey.png"
+    assert_selector "a.list-group-item.list-group-item-action", count: 2
+
+    push = Push.order(:created_at).last
+    assert_equal 2, push.files.count
+    names = push.files.map { |file| file.filename.to_s }
+    assert_includes names, "test-file.txt"
+    assert_includes names, "monkey.png"
+  end
+
+  test "chunked uploader stores refreshed tokens per file not globally" do
+    ForceChunkedChunkSize.bytes = 8
+    visit new_push_path(tab: "files")
+    assert_selector "[data-multi-upload-chunked-enabled-value='true']", wait: 5
+
+    page.driver.browser.manage.timeouts.script_timeout = 30
+    result = page.evaluate_async_script(<<~JS)
+      const callback = arguments[arguments.length - 1]
+      const map = JSON.parse(document.querySelector('script[type="importmap"]').textContent)
+      const url = map.imports.chunked_upload
+      import(url).then(async ({ ChunkedUploader, fileKey }) => {
+        const el = document.querySelector("[data-controller~='multi-upload']")
+        const uploader = new ChunkedUploader({
+          createUrl: el.dataset.multiUploadChunkedCreateUrlValue,
+          statusUrl: el.dataset.multiUploadChunkedStatusUrlValue,
+          chunksUrl: el.dataset.multiUploadChunkedChunksUrlValue,
+          completeUrl: el.dataset.multiUploadChunkedCompleteUrlValue,
+          abortUrl: el.dataset.multiUploadChunkedAbortUrlValue
+        })
+        const fileA = new File([new Uint8Array(16).fill(97)], "alpha.bin", {
+          type: "application/octet-stream",
+          lastModified: 1
+        })
+        const fileB = new File([new Uint8Array(16).fill(98)], "beta.bin", {
+          type: "application/octet-stream",
+          lastModified: 2
+        })
+        const sessionA = { signed_id: "old-a" }
+        const sessionB = { signed_id: "old-b" }
+        uploader.adoptSignedId(sessionA, fileA, "token-a")
+        uploader.adoptSignedId(sessionB, fileB, "token-b")
+        uploader.adoptSignedId(sessionA, fileA, "token-a-refreshed")
+        const prefix = "pwpush-chunked:"
+        const stored = {
+          a: sessionStorage.getItem(prefix + fileKey(fileA)),
+          b: sessionStorage.getItem(prefix + fileKey(fileB))
+        }
+        const seen = []
+        const poll = setInterval(() => {
+          seen.push(Object.keys(sessionStorage).filter((key) => key.startsWith(prefix)))
+        }, 10)
+        let uploads
+        try {
+          uploads = await Promise.all([
+            uploader.start(fileA, 8),
+            uploader.start(fileB, 8)
+          ])
+        } finally {
+          clearInterval(poll)
+        }
+        callback({
+          keysDiffer: fileKey(fileA) !== fileKey(fileB),
+          sessionA: sessionA.signed_id,
+          sessionB: sessionB.signed_id,
+          stored,
+          maxStoredKeys: seen.reduce((max, keys) => Math.max(max, keys.length), 0),
+          signedA: uploads[0].signed_id,
+          signedB: uploads[1].signed_id,
+          completedA: uploads[0].completed,
+          completedB: uploads[1].completed
+        })
+      }).catch((error) => callback({ error: String(error && error.message ? error.message : error) }))
+    JS
+
+    assert_nil result["error"], result["error"]
+    assert result["keysDiffer"]
+    assert_equal "token-a-refreshed", result["sessionA"]
+    assert_equal "token-b", result["sessionB"]
+    assert_equal "token-a-refreshed", result["stored"]["a"]
+    assert_equal "token-b", result["stored"]["b"]
+    assert_operator result["maxStoredKeys"].to_i, :>=, 2
+    assert result["completedA"]
+    assert result["completedB"]
+    assert_not_equal result["signedA"], result["signedB"]
+    blob_a = ActiveStorage::Blob.find_signed(result["signedA"])
+    blob_b = ActiveStorage::Blob.find_signed(result["signedB"])
+    assert_equal "alpha.bin", blob_a.filename.to_s
+    assert_equal "beta.bin", blob_b.filename.to_s
+    assert_equal "a" * 16, blob_a.download
+    assert_equal "b" * 16, blob_b.download
+  end
+
   test "pause and resume a chunked upload then attach the file" do
     file = Tempfile.new(["chunked", ".bin"])
     file.binmode
