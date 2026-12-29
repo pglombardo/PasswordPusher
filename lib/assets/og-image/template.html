@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Password Pusher Open Graph image</title>
+  <style>
+    @font-face {
+      font-family: "Roboto";
+      font-style: normal;
+      font-weight: 400;
+      src: url("../../../public/files/roboto-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Roboto";
+      font-style: normal;
+      font-weight: 700;
+      src: url("../../../public/files/roboto-latin-700-normal.woff2") format("woff2");
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #f8f9fa; /* default theme --bs-gray-100 */
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      background: #f8f9fa;
+      color: #181830; /* navy from the shield hat */
+    }
+
+    /* Soft brand wash so the card isn't a flat stock banner. */
+    .glow {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 640px;
+      height: 640px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        rgba(249, 26, 0, 0.10) 0%,
+        rgba(249, 26, 0, 0.03) 42%,
+        rgba(248, 249, 250, 0) 70%
+      );
+      pointer-events: none;
+    }
+
+    /* Centered safe area ~1000x500. Square crops (X/Slack/iMessage) keep this. */
+    .safe {
+      position: absolute;
+      left: 100px;
+      top: 65px;
+      width: 1000px;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0;
+    }
+
+    .logo {
+      width: 248px;
+      height: 248px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .wordmark {
+      margin-top: 28px;
+      font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 700;
+      font-size: 56px;
+      line-height: 1.1;
+      letter-spacing: -0.6px;
+      color: #181830;
+    }
+
+    .accent {
+      margin: 18px auto 0;
+      width: 72px;
+      height: 5px;
+      border-radius: 3px;
+      background: #f91a00; /* shield red */
+    }
+
+    .tagline {
+      margin-top: 18px;
+      max-width: 640px;
+      font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 26px;
+      line-height: 1.35;
+      color: #495057; /* default theme --bs-gray-700 */
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="glow"></div>
+    <div class="safe">
+      <img
+        class="logo"
+        src="../../../app/assets/images/logo-transparent-sm-bare.png"
+        alt=""
+      >
+      <div class="wordmark">Password Pusher</div>
+      <div class="accent"></div>
+      <div class="tagline">Share sensitive information with self-destructing links</div>
+    </div>
+  </div>
+</body>
+</html>

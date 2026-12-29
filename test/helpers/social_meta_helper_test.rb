@@ -33,7 +33,7 @@ class SocialMetaHelperTest < ActionView::TestCase
     assert_equal "Acme internal secret sharing.", social_meta_description
   end
 
-  test "social_meta_image uses stock logo with known dimensions by default" do
+  test "social_meta_image uses stock share image with known dimensions by default" do
     Settings.brand.og_image = nil if Settings.brand.respond_to?(:og_image=)
     Settings.brand.light_logo = nil
     Settings.brand.dark_logo = nil
@@ -41,10 +41,12 @@ class SocialMetaHelperTest < ActionView::TestCase
 
     image = social_meta_image
 
-    assert_includes image[:url], "logo-transparent-sm-bare"
+    assert_includes image[:url], "og-image"
     assert_match %r{\Ahttps?://}, image[:url]
-    assert_equal 260, image[:width]
-    assert_equal 260, image[:height]
+    assert_equal 1200, image[:width]
+    assert_equal 630, image[:height]
+    assert_equal "image/png", image[:type]
+    assert_equal "summary_large_image", image[:twitter_card]
   end
 
   test "social_meta_image prefers og_image over logos" do
@@ -56,6 +58,8 @@ class SocialMetaHelperTest < ActionView::TestCase
     assert_equal "https://cdn.example.com/og.png", image[:url]
     assert_nil image[:width]
     assert_nil image[:height]
+    assert_nil image[:type]
+    assert_equal "summary_large_image", image[:twitter_card]
   end
 
   test "social_meta_image uses custom logo when og_image is unset" do
@@ -67,6 +71,8 @@ class SocialMetaHelperTest < ActionView::TestCase
 
     assert_equal "#{request.base_url}/logos/acme.png", image[:url]
     assert_nil image[:width]
+    assert_nil image[:type]
+    assert_equal "summary", image[:twitter_card]
   end
 
   test "social_meta_image uses largest custom icon when no logo is set" do
@@ -79,6 +85,7 @@ class SocialMetaHelperTest < ActionView::TestCase
     image = social_meta_image
 
     assert_equal "https://cdn.example.com/icon-192.png", image[:url]
+    assert_equal "summary", image[:twitter_card]
   end
 
   test "social_meta_secret_resource? is false for push collection actions" do
@@ -95,6 +102,32 @@ class SocialMetaHelperTest < ActionView::TestCase
         assert social_meta_secret_resource?
       end
     end
+  end
+
+  test "social_meta_image_alt describes the stock share image" do
+    Settings.brand.og_image = nil if Settings.brand.respond_to?(:og_image=)
+    Settings.brand.light_logo = nil
+    Settings.brand.dark_logo = nil
+    Settings.brand.icon_57x57 = nil
+
+    assert_equal "Password Pusher: share sensitive information with self-destructing links",
+      social_meta_image_alt
+  end
+
+  test "social_meta_image_alt joins brand title and description for custom images" do
+    Settings.brand.title = "Acme Corp."
+    Settings.brand.description = "Acme internal secret sharing."
+    Settings.brand.og_image = "https://cdn.example.com/og.png"
+
+    assert_equal "Acme Corp.: Acme internal secret sharing.", social_meta_image_alt
+  end
+
+  test "social_meta_locale uses language_TERRITORY for Facebook" do
+    I18n.with_locale(:en) { assert_equal "en_US", social_meta_locale }
+    I18n.with_locale(:"en-GB") { assert_equal "en_GB", social_meta_locale }
+    I18n.with_locale(:"pt-BR") { assert_equal "pt_BR", social_meta_locale }
+    I18n.with_locale(:fr) { assert_equal "fr_FR", social_meta_locale }
+    I18n.with_locale(:ja) { assert_equal "ja_JP", social_meta_locale }
   end
 
   test "canonical url drops secret query params and keeps locale" do
