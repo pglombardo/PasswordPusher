@@ -145,6 +145,32 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     assert_nil ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
   end
 
+  def test_abort_after_attach_returns_conflict_and_keeps_the_bytes
+    sign_in @user
+
+    post chunked_uploads_url, params: valid_create_params, as: :json
+    signed_id = JSON.parse(@response.body)["signed_id"]
+    put_chunk(signed_id, 0, "abcdefgh")
+    post complete_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
+    assert_response :success
+    completed_id = JSON.parse(@response.body)["signed_id"]
+
+    blob = ActiveStorage::Blob.find_signed(completed_id)
+    path = ActiveStorage::Blob.service.path_for(blob.key)
+    bytes = File.binread(path)
+
+    push = Push.new(kind: :file, user: @user, payload: "note")
+    push.files.attach(blob)
+    assert push.save
+
+    post abort_chunked_uploads_url, params: {signed_id: signed_id}, as: :json
+    assert_response :conflict
+    assert_equal "This upload has already been attached.", JSON.parse(@response.body)["error"]
+    assert File.exist?(path)
+    assert_equal bytes, File.binread(path)
+    assert ActiveStorage::Blob.exists?(blob.id)
+  end
+
   def test_another_user_cannot_append_or_abort
     sign_in @user
     post chunked_uploads_url, params: valid_create_params, as: :json
@@ -182,9 +208,12 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     post chunked_uploads_url, params: valid_create_params, as: :json
     signed_id = JSON.parse(@response.body)["signed_id"]
+    blob = ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
+    path = ActiveStorage::Blob.service.path_for(blob.key)
 
     put_chunk(signed_id, 0, "")
     assert_response :unprocessable_content
+    assert_not File.exist?(path)
   end
 
   def test_rejects_a_chunk_larger_than_chunk_size
@@ -194,6 +223,45 @@ class ChunkedUploadsControllerTest < ActionDispatch::IntegrationTest
 
     put_chunk(signed_id, 0, "a" * 16)
     assert_response :content_too_large
+  end
+
+  def test_chunk_response_returns_a_fresh_upload_token
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params(byte_size: 16), as: :json
+    original = JSON.parse(@response.body)["signed_id"]
+
+    travel 1.second
+    put_chunk(original, 0, "abcdefgh")
+    assert_response :success
+    refreshed = JSON.parse(@response.body)["signed_id"]
+
+    assert_not_equal original, refreshed
+    assert ActiveStorage::Blob.find_signed(refreshed, purpose: :chunked_upload)
+    assert_nil ActiveStorage::Blob.find_signed(refreshed)
+
+    put_chunk(refreshed, 8, "ijklmnop")
+    assert_response :success
+    assert_equal 16, JSON.parse(@response.body)["offset"]
+  end
+
+  def test_original_upload_token_still_works_for_later_chunks
+    sign_in @user
+    post chunked_uploads_url, params: valid_create_params(byte_size: 16), as: :json
+    original = JSON.parse(@response.body)["signed_id"]
+
+    put_chunk(original, 0, "abcdefgh")
+    assert_response :success
+    put_chunk(original, 8, "ijklmnop")
+    assert_response :success
+    assert_equal 16, JSON.parse(@response.body)["offset"]
+  end
+
+  def test_chunked_upload_js_adopts_refreshed_signed_ids
+    source = Rails.root.join("app/javascript/chunked_upload.js").read
+
+    assert_includes source, "adoptSignedId"
+    assert_match(/session\.signed_id = signedId/, source)
+    assert_includes source, "result.signed_id"
   end
 
   def test_create_is_rate_limited_per_user

@@ -235,17 +235,25 @@ export class ChunkedUploader {
           onProgress,
           signal
         })
+        this.adoptSignedId(session, file, result.signed_id)
         return result
       } catch (error) {
         if (error.name === "AbortError") throw error
         if (error.status === 409 && Number.isInteger(error.body?.offset)) {
-          return { offset: error.body.offset }
+          this.adoptSignedId(session, file, error.body?.signed_id)
+          return { offset: error.body.offset, signed_id: error.body?.signed_id }
         }
         lastError = error
         await sleep(500 * (2 ** attempt))
       }
     }
     throw lastError
+  }
+
+  adoptSignedId(session, file, signedId) {
+    if (!signedId || !session) return
+    session.signed_id = signedId
+    if (file) storeSignedId(file, signedId)
   }
 
   async abortSession(session, file) {

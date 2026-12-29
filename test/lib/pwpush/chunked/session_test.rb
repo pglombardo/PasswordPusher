@@ -51,21 +51,38 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
 
   test "append rejects extra bytes past the copy limit" do
     session = create_session(byte_size: 8)
+    path = session.send(:blob_path)
 
     error = assert_raises(Pwpush::Chunked::Session::Error) do
       session.append!(offset: 0, io: StringIO.new("abcdefghXXXX"), max_bytes: 8)
     end
     assert_equal :content_too_large, error.status
-    assert_equal "abcdefgh", File.binread(session.send(:blob_path))
+    assert_not File.exist?(path)
+    assert_equal 0, session.current_offset
+  end
+
+  test "append truncates back to the previous size when a later chunk overflows" do
+    session = create_session(byte_size: 16)
+    session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    path = session.send(:blob_path)
+
+    error = assert_raises(Pwpush::Chunked::Session::Error) do
+      session.append!(offset: 8, io: StringIO.new("ijklmnopXXXX"), max_bytes: 8)
+    end
+    assert_equal :content_too_large, error.status
+    assert_equal "abcdefgh", File.binread(path)
+    assert_equal 8, session.current_offset
   end
 
   test "append rejects an empty chunk while bytes remain" do
     session = create_session(byte_size: 8)
+    path = session.send(:blob_path)
 
     error = assert_raises(Pwpush::Chunked::Session::Error) do
       session.append!(offset: 0, io: StringIO.new(""), max_bytes: 8)
     end
     assert_equal :unprocessable_content, error.status
+    assert_not File.exist?(path)
   end
 
   test "complete verifies size, checksums without loading the file, and does not duplicate bytes" do
@@ -106,6 +123,29 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
 
     assert_not File.exist?(path)
     assert_nil ActiveStorage::Blob.find_signed(signed_id, purpose: :chunked_upload)
+  end
+
+  test "abort after attach returns conflict and keeps the bytes" do
+    session = create_session(byte_size: 8)
+    session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    session.complete!
+    path = session.send(:blob_path)
+    bytes = File.binread(path)
+
+    push = Push.new(kind: :file, user: @user, payload: "note")
+    push.files.attach(session.blob)
+    assert push.save
+    assert session.blob.attachments.exists?
+
+    error = assert_raises(Pwpush::Chunked::Session::Error) do
+      session.abort!
+    end
+    assert_equal :conflict, error.status
+    assert_equal "This upload has already been attached.", error.message
+    assert File.exist?(path)
+    assert_equal bytes, File.binread(path)
+    assert ActiveStorage::Blob.exists?(session.blob.id)
+    assert push.reload.files.attached?
   end
 
   test "find! requires the upload-only signed id" do
@@ -158,6 +198,44 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
 
     assert ActiveStorage::Blob.find_signed(result[:signed_id])
     assert_nil ActiveStorage::Blob.find_signed(result[:signed_id], purpose: :chunked_upload)
+  end
+
+  test "append returns a fresh chunked_upload token and not an attachable blob id" do
+    session = create_session(byte_size: 16)
+    original = session.upload_signed_id
+    result = nil
+
+    travel_to 12.hours.from_now do
+      result = session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    end
+
+    refreshed = result[:signed_id]
+    assert_not_equal original, refreshed
+    found = ActiveStorage::Blob.find_signed(refreshed, purpose: :chunked_upload)
+    assert_equal session.blob.id, found.id
+    assert_nil ActiveStorage::Blob.find_signed(refreshed)
+  end
+
+  test "a refreshed token remains usable after the original expires" do
+    session = create_session(byte_size: 16)
+    original = session.upload_signed_id
+    refreshed = nil
+
+    travel_to 12.hours.from_now do
+      refreshed = session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)[:signed_id]
+      assert Pwpush::Chunked::Session.find!(original, user: @user)
+    end
+
+    travel_to 25.hours.from_now do
+      error = assert_raises(Pwpush::Chunked::Session::Error) do
+        Pwpush::Chunked::Session.find!(original, user: @user)
+      end
+      assert_equal :not_found, error.status
+
+      found = Pwpush::Chunked::Session.find!(refreshed, user: @user)
+      found.append!(offset: 8, io: StringIO.new("ijklmnop"), max_bytes: 8)
+      assert_equal 16, found.current_offset
+    end
   end
 
   test "complete records the sniffed mime type" do
@@ -264,6 +342,28 @@ class Pwpush::Chunked::SessionTest < ActiveSupport::TestCase
       create_session(byte_size: 8)
     end
     assert_equal :conflict, error.status
+  end
+
+  test "cleanup_stale! does not purge an attached incomplete blob" do
+    stale = nil
+    travel_to 2.days.ago do
+      stale = create_session(byte_size: 8)
+      stale.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    end
+    age_on_disk!(stale, 2.days.ago)
+    path = stale.send(:blob_path)
+    bytes = File.binread(path)
+
+    push = Push.create!(kind: :file, payload: "note", user: @user)
+    ActiveStorage::Attachment.create!(name: "files", record: push, blob: stale.blob)
+    stale.blob.reload
+    assert stale.blob.attachments.exists?
+
+    Pwpush::Chunked::Session.cleanup_stale!
+
+    assert ActiveStorage::Blob.exists?(stale.blob.id)
+    assert File.exist?(path)
+    assert_equal bytes, File.binread(path)
   end
 
   test "cleanup_stale! skips a blob whose lock is held" do

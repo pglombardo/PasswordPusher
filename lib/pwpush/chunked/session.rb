@@ -190,8 +190,8 @@ module Pwpush
       def self.purge_if_eligible!(blob, cutoff)
         blob.reload
         return false if Chunked.completed?(blob)
-        return false if blob.attachments.exists?
         return false unless stale_incomplete?(blob, cutoff)
+        return false if blob.attachments.exists?
 
         blob.purge
         true
@@ -279,6 +279,7 @@ module Pwpush
           end
           overflow = io.read(1)
           if overflow.present?
+            rollback_partial_write!(current)
             raise Error.new(I18n._("Chunk is too large."), status: :content_too_large)
           end
 
@@ -303,6 +304,7 @@ module Pwpush
 
       def abort!
         with_lock do
+          refresh_blob!
           abort_locked!
         end
         delete_lock_file
@@ -360,24 +362,39 @@ module Pwpush
         rescue IOError, Errno::ESPIPE
           nil
         end
-        mode = File.exist?(blob_path) ? "ab" : "wb"
-        File.open(blob_path, mode) do |file|
-          copy_stream(io, file, limit)
-        end
+        copy_stream(io, limit)
       end
 
       # Stream at most +limit+ bytes. Never loads the whole request or file
-      # into a Ruby string.
-      def copy_stream(src, dest, limit)
+      # into a Ruby string. The blob file is not created until the first
+      # non-empty buffer is read.
+      def copy_stream(src, limit)
         copied = 0
-        while copied < limit
-          data = src.read([limit - copied, COPY_BUFFER_SIZE].min)
-          break if data.nil? || data.empty?
+        file = nil
+        begin
+          while copied < limit
+            data = src.read([limit - copied, COPY_BUFFER_SIZE].min)
+            break if data.nil? || data.empty?
 
-          dest.write(data)
-          copied += data.bytesize
+            file ||= File.open(blob_path, File.exist?(blob_path) ? "ab" : "wb")
+            file.write(data)
+            copied += data.bytesize
+          end
+        ensure
+          file&.close
         end
         copied
+      end
+
+      def rollback_partial_write!(previous_size)
+        path = blob_path
+        return unless File.exist?(path)
+
+        if previous_size.zero?
+          FileUtils.rm_f(path)
+        else
+          File.truncate(path, previous_size)
+        end
       end
 
       def checksum_for_complete
@@ -423,6 +440,10 @@ module Pwpush
       end
 
       def abort_locked!
+        if blob.attachments.exists?
+          raise Error.new(I18n._("This upload has already been attached."), status: :conflict)
+        end
+
         FileUtils.rm_f(blob_path)
         blob.purge if blob.persisted?
       end
