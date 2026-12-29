@@ -23,7 +23,7 @@
 
 ## What is Password Pusher?
 
-**Password Pusher** is an open source web app for sharing sensitive information safely. You push a password, note, file, or URL; the recipient gets a one-time link that expires after a set number of views and/or time. It supports file uploads up to 100GB. No more sending secrets over chat or email—encrypted, auditable, and auto-self-destruct.
+**Password Pusher** is an open source web app for sharing sensitive information safely. You push a password, note, file, or URL; the recipient gets a one-time link that expires after a set number of views and/or time. It supports [file uploads up to 100GB](https://docs.pwpush.com/docs/self-hosted-large-file-uploads/). No more sending secrets over chat or email—encrypted, auditable, and auto-self-destruct.
 
 Use the [hosted service](https://pwpush.com) or run your own instance with Docker in minutes.
 
@@ -34,7 +34,7 @@ Use the [hosted service](https://pwpush.com) or run your own instance with Docke
 | | |
 |---|---|
 | **🔒 Secure by default** | Encrypted storage, optional passphrase, expiry by views and/or time. Sensitive data is removed entirely once expired. |
-| **📦 Large file uploads** | Supports file uploads up to 100GB, with progress, pause/resume, and automatic cleanup. See [Large file uploads](#large-file-uploads). |
+| **📦 Large file uploads** | Supports file uploads up to 100GB, with progress, pause/resume, and automatic cleanup. See [large file uploads](https://docs.pwpush.com/docs/self-hosted-large-file-uploads/). |
 | **📋 Full audit trail** | See when links were created, viewed, and by whom (with logins). |
 | **🏠 Self-host or use hosted** | Use [pwpush.com](https://pwpush.com) or deploy your own—Docker, Kubernetes, [Helm](https://github.com/apnotic/pwpush-helm), or [one-click cloud](#one-click-deploy). Helm chart: [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm). Docs: [self-hosted Kubernetes](https://docs.pwpush.com/docs/self-hosted-kubernetes/). |
 | **🌐 Ready for teams** | 31 languages, light/dark theme, JSON API, [official CLI & Chrome Extension](#tools--extensions), and [many integrations](https://docs.pwpush.com/docs/3rd-party-tools/). |
@@ -88,6 +88,55 @@ Interested in supporting Password Pusher? Reach out at [support@pwpush.com](mail
 - **Open source** — Apache 2.0; no black box. Written and maintained by [myself](https://github.com/pglombardo) and the team at [Apnotic](https://apnotic.com) with the help of contributors.
 - **15+ years in production** — Used to deliver millions of secrets; [actively maintained](https://github.com/pglombardo/PasswordPusher/graphs/contributors).
 - **Trusted worldwide** — Used by thousands of companies around the globe.
+
+Supported file storage backends:
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#local-disk"><img src="app/assets/images/storage-backends/local-disk.svg#gh-light-mode-only" alt="Local disk" height="40"><img src="app/assets/images/storage-backends/local-disk-dark.svg#gh-dark-mode-only" alt="Local disk" height="40"></a><br>
+      Local disk
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#amazon-s3"><img src="app/assets/images/storage-backends/amazon-s3.svg" alt="Amazon S3" height="40"></a><br>
+      Amazon S3
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#google-cloud-storage"><img src="app/assets/images/storage-backends/google-cloud-storage.svg" alt="Google Cloud Storage" height="40"></a><br>
+      Google Cloud Storage
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#azure-storage"><img src="app/assets/images/storage-backends/azure-blob-storage.svg" alt="Azure Blob Storage" height="40"></a><br>
+      Azure Blob Storage
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#minio"><img src="app/assets/images/storage-backends/minio.svg" alt="MinIO" height="40"></a><br>
+      MinIO
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#backblaze-b2"><img src="app/assets/images/storage-backends/backblaze-b2.svg" alt="Backblaze B2" height="40"></a><br>
+      Backblaze B2
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#cloudflare-r2"><img src="app/assets/images/storage-backends/cloudflare-r2.svg" alt="Cloudflare R2" height="40"></a><br>
+      Cloudflare R2
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#digital-ocean-spaces"><img src="app/assets/images/storage-backends/digitalocean-spaces.svg" alt="DigitalOcean Spaces" height="40"></a><br>
+      DigitalOcean Spaces
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#linode-object-storage"><img src="app/assets/images/storage-backends/linode-akamai.svg" alt="Linode (Akamai) Object Storage" height="40"></a><br>
+      Linode (Akamai)
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#wasabi"><img src="app/assets/images/storage-backends/wasabi.svg" alt="Wasabi" height="40"></a><br>
+      Wasabi
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -262,114 +311,6 @@ docker compose up -d
 Open `https://pwpush.example.com`. The Compose file includes persistent storage, health checks, and is suitable for production.
 
 _Note: If you didn't set `TLS_DOMAIN`, uncomment port 5100 and visit the application on http://your-ip:5100_
-
-### Large file uploads
-
-Supported file storage backends ([configuration](https://docs.pwpush.com/docs/self-hosted-configuration/#file-storage-backends)):
-
-<table>
-  <tr>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#local-disk"><img src="app/assets/images/storage-backends/local-disk.svg#gh-light-mode-only" alt="Local disk" height="40"><img src="app/assets/images/storage-backends/local-disk-dark.svg#gh-dark-mode-only" alt="Local disk" height="40"></a><br>
-      Local disk
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#amazon-s3"><img src="app/assets/images/storage-backends/amazon-s3.svg" alt="Amazon S3" height="40"></a><br>
-      Amazon S3
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#google-cloud-storage"><img src="app/assets/images/storage-backends/google-cloud-storage.svg" alt="Google Cloud Storage" height="40"></a><br>
-      Google Cloud Storage
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#azure-storage"><img src="app/assets/images/storage-backends/azure-blob-storage.svg" alt="Azure Blob Storage" height="40"></a><br>
-      Azure Blob Storage
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#minio"><img src="app/assets/images/storage-backends/minio.svg" alt="MinIO" height="40"></a><br>
-      MinIO
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#backblaze-b2"><img src="app/assets/images/storage-backends/backblaze-b2.svg" alt="Backblaze B2" height="40"></a><br>
-      Backblaze B2
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#cloudflare-r2"><img src="app/assets/images/storage-backends/cloudflare-r2.svg" alt="Cloudflare R2" height="40"></a><br>
-      Cloudflare R2
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#digital-ocean-spaces"><img src="app/assets/images/storage-backends/digitalocean-spaces.svg" alt="DigitalOcean Spaces" height="40"></a><br>
-      DigitalOcean Spaces
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#linode-object-storage"><img src="app/assets/images/storage-backends/linode-akamai.svg" alt="Linode (Akamai) Object Storage" height="40"></a><br>
-      Linode (Akamai)
-    </td>
-    <td align="center" valign="top" width="20%">
-      <a href="https://docs.pwpush.com/docs/self-hosted-configuration/#wasabi"><img src="app/assets/images/storage-backends/wasabi.svg" alt="Wasabi" height="40"></a><br>
-      Wasabi
-    </td>
-  </tr>
-</table>
-
-File pushes accept up to **100GB per file** by default (`PWP__FILES__MAX_FILE_SIZE`). Set that to `0` or `unlimited` for no application-level cap. The web form checks the size before upload starts; the server also rejects oversized direct-upload blob creates and JSON API attachments.
-
-Signed **download** URLs expire after 5 minutes (`PWP__FILES__BLOB_URLS_EXPIRE_IN`). Signed **upload** URLs expire after 1 hour (`PWP__FILES__DIRECT_UPLOAD_URLS_EXPIRE_IN`) so large PUTs can finish. Longer download URLs help big downloads complete; they also leave a leaked link valid longer.
-
-**S3-compatible storage** (`PWP__FILES__STORAGE` of `amazon`, `minio`, or the other S3 entries in `config/storage.yml`) uploads large files in parts directly to the bucket. The browser splits each file into parts of `PWP__FILES__MULTIPART_PART_SIZE` (default `16MB`, minimum `10MB`), PUTs parts in parallel (`PWP__FILES__MULTIPART_CONCURRENCY`, default `4`), shows progress, retries failed parts, and can pause/resume within the same page session. Cancel aborts the in-progress multipart upload. Files smaller than the part size keep the existing single PUT.
-
-**Local disk storage** (`PWP__FILES__STORAGE=local`) uploads large files in 16MB chunks through Password Pusher (not a single PUT of the whole file). The browser shows progress, retries failed chunks, can pause/resume, and cancel cleans up the partial file. Abandoned incomplete uploads are purged automatically after one day. Finalize moves the assembled bytes into the Active Storage blob path (no extra full-file copy). Files smaller than 16MB keep the existing direct-upload path. Google Cloud Storage and Azure Blob are unchanged.
-
-The JSON API and CLI still send files in one request; large API uploads are later work.
-
-S3-compatible buckets need CORS so the browser can PUT parts and read the `ETag` used to complete the upload:
-
-```json
-{
-  "CORSRules": [
-    {
-      "AllowedOrigins": ["https://pwpush.example.com"],
-      "AllowedMethods": ["PUT", "HEAD", "GET"],
-      "AllowedHeaders": ["*"],
-      "ExposeHeaders": ["ETag", "etag"],
-      "MaxAgeSeconds": 3600
-    }
-  ]
-}
-```
-
-Also add a lifecycle rule that aborts incomplete multipart uploads (for example after 1 day) so cancelled or abandoned uploads do not remain in the bucket:
-
-```json
-{
-  "Rules": [
-    {
-      "ID": "abort-incomplete-multipart-uploads",
-      "Status": "Enabled",
-      "Filter": { "Prefix": "" },
-      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
-    }
-  ]
-}
-```
-
-MinIO example (`mc` against alias `pwpush`):
-
-```bash
-mc mb --ignore-existing pwpush/pwpush-files
-mc cors set pwpush/pwpush-files cors.json
-mc ilm import pwpush/pwpush-files < lifecycle.json
-```
-
-A reverse proxy in front of Puma/Thruster must allow the body through:
-
-- nginx: `client_max_body_size` is the whole request (not each file; the nginx default is 1MB). The example uses `1024G` (nginx has no `T` suffix) so 10 × 100GB API uploads plus multipart overhead fit. Local-disk **web** chunked uploads only need the proxy to allow a 16MB chunk (plus JSON create/complete). Also set `proxy_request_buffering off` and long `proxy_*_timeout` / `client_body_timeout` values. See [containers/examples/pwpush-and-nginx](containers/examples/pwpush-and-nginx). Direct-to-bucket multipart PUTs do not pass through nginx.
-- Thruster (`bin/web`): raise `HTTP_IDLE_TIMEOUT`, `HTTP_READ_TIMEOUT`, and `HTTP_WRITE_TIMEOUT` (defaults 60/30/30 seconds) so a slow 16MB chunk is not cut off. `MAX_REQUEST_BODY=0` is already unlimited.
-- Cloudflare: typical plans cap HTTP request bodies at 100MB. Direct uploads to S3, GCS, or Azure PUT to the bucket host and skip that cap. Local-disk **web** uploads send 16MB chunks, which fit under that cap; JSON API attachments that pass through Cloudflare still cannot exceed 100MB.
-
-Azure Blob direct uploads need `azure-blob` 0.10+ (already in this repo). That gem signs SAS URLs as `sv=2024-05-04`, which raises the Put Blob cap from 256MB to 5000 MiB. Larger Azure files still need a later multipart phase.
 
 ### Local development
 
