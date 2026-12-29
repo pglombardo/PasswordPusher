@@ -453,7 +453,7 @@ class Api::V1::PushesController < Api::BaseController
     # - v2 /api/v2/pushes should do the same for auth gating
     ((request.path.include?("/p.json") || params["controller"] == "api/v2/pushes") &&
       permitted_params.key?(:files)) ||
-      permitted_params[:kind] == "file"
+      Push.type_for_attribute(:kind).cast(permitted_params[:kind]) == "file"
   end
 
   def set_push

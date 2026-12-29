@@ -526,6 +526,16 @@ class PushesController < BaseController
       return
     end
 
+    # Only accept the named kinds on create so the checks below always match
+    # the kind that is saved.
+    if action_name == "create"
+      kind = params.dig(:push, :kind)
+      if kind.present? && !(kind.is_a?(String) && Push.kinds.key?(kind))
+        redirect_to new_push_path, alert: _("That push type is not supported.")
+        return
+      end
+    end
+
     @push_kind = if %w[preview print_preview preliminary passphrase access show expire audit edit update delete_file notify_emails].include?(action_name)
       @push.kind
     elsif action_name == "new"
@@ -599,6 +609,9 @@ class PushesController < BaseController
       if %w[new create].include?(action_name) && !Settings.allow_anonymous
         authenticate_user!
       end
+
+    else
+      authenticate_user!
     end
   end
 end
