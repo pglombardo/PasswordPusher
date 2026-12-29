@@ -54,16 +54,50 @@ class FilePushChunkedAttachTest < ActiveSupport::TestCase
     assert push.errors[:files].any? { |msg| msg.include?("incomplete") }
   end
 
+  test "attaches every completed chunked file from concurrent sessions" do
+    alpha = create_completed_session(complete: true, filename: "alpha.bin", payload: "aaaaaaaa")
+    beta = create_completed_session(complete: true, filename: "beta.bin", payload: "bbbbbbbb")
+    push = Push.new(kind: :file, user: @user, payload: "note")
+    push.files.attach([alpha.blob.signed_id, beta.blob.signed_id])
+
+    assert push.valid?
+    assert push.save
+    assert_equal 2, push.files.count
+    names = push.files.map { |file| file.filename.to_s }
+    assert_includes names, "alpha.bin"
+    assert_includes names, "beta.bin"
+    downloaded = push.files.map(&:download).sort
+    assert_equal ["aaaaaaaa", "bbbbbbbb"], downloaded
+  end
+
+  test "the files cap counts several completed chunked files" do
+    Settings.files.max_file_uploads = 1
+    alpha = create_completed_session(complete: true, filename: "alpha.bin", payload: "aaaaaaaa")
+    beta = create_completed_session(complete: true, filename: "beta.bin", payload: "bbbbbbbb")
+
+    over = Push.new(kind: :file, user: @user, payload: "note")
+    over.files.attach([alpha.blob.signed_id, beta.blob.signed_id])
+    assert_not over.valid?
+    assert over.errors[:files].any? { |msg| msg.include?("up to") }
+
+    Settings.files.max_file_uploads = 2
+    allowed = Push.new(kind: :file, user: @user, payload: "note")
+    allowed.files.attach([alpha.blob.signed_id, beta.blob.signed_id])
+    assert allowed.valid?
+    assert allowed.save
+    assert_equal 2, allowed.files.count
+  end
+
   private
 
-  def create_completed_session(complete:)
+  def create_completed_session(complete:, filename: "payload.bin", payload: "abcdefgh")
     session = Pwpush::Chunked::Session.create!(
       user: @user,
-      filename: "payload.bin",
-      byte_size: 8,
+      filename: filename,
+      byte_size: payload.bytesize,
       content_type: "application/octet-stream"
     )
-    session.append!(offset: 0, io: StringIO.new("abcdefgh"), max_bytes: 8)
+    session.append!(offset: 0, io: StringIO.new(payload), max_bytes: 8)
     session.complete! if complete
     session
   end
